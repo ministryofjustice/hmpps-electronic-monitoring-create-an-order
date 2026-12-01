@@ -36,8 +36,8 @@ context('Monitoring type list flow', () => {
   let orderSummaryPage: OrderSummaryPage
 
   const trail = {
-    startDate: new Date(currentDate.getFullYear(), 11, 1),
-    endDate: new Date(currentDate.getFullYear() + 1, 11, 1, 23, 59, 0),
+    startDate: new Date(new Date(Date.now() + 1000 * 60 * 60 * 24 * 15).setHours(0, 0, 0, 0)), // 15 days
+    endDate: new Date(new Date(Date.now() + 1000 * 60 * 60 * 24 * 35).setHours(0, 0, 0, 0)), // 35 days
   }
 
   const alcohol = {
