@@ -46,6 +46,7 @@ executors:
           HMPPS_S3_BUCKETNAME: test_bucket
           SETTINGS_DATA_DICTIONARY_VERSION: DDV6
           MANAGE_USER_URL: http://localhost:9091/manage-user
+          CVL_URL: http://cemo-wiremock:8080/cvl
   intgration-testing:
     docker:
       - image: cimg/node:20.19.0-browsers
