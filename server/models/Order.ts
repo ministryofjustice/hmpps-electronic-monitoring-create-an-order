@@ -77,6 +77,7 @@ const OrderModel = z.object({
   isSentencingAct: z.boolean().nullable().optional(),
   statusUpdates: z.array(StatusUpdateModel).nullable().optional(),
   riskCheck: z.string().nullable().optional(),
+  cvlLicenceApproval: z.string().nullable().optional(),
 })
 
 export type Order = z.infer<typeof OrderModel>

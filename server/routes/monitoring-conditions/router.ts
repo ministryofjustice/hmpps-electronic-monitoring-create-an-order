@@ -29,6 +29,7 @@ import EnforcementZoneAddToListController from './enforcement-zone/controller'
 import MonitoringConditionsCheckAnswersController from './check-your-answers/controller'
 import RemoveMonitoringTypeController from './remove-monitoring-type/controller'
 import paths from '../../constants/paths'
+import CvlLicenceCheckController from './cvl-licence-check/controller'
 
 const createMonitoringConditionsRouter = (
   services: Pick<
@@ -82,6 +83,7 @@ const createMonitoringConditionsRouter = (
     monitoringConditionsStoreService,
     monitoringConditionsUpdateService,
   )
+  const cvlLicenceCheckController = new CvlLicenceCheckController()
   const hdcController = new HdcController(monitoringConditionsStoreService)
   const hdcPauseController = new HdcPauseController(monitoringConditionsStoreService)
   const pilotController = new PilotController(monitoringConditionsStoreService)
@@ -121,6 +123,7 @@ const createMonitoringConditionsRouter = (
   )
 
   viewUpdate(paths.MONITORING_CONDITIONS.ORDER_TYPE_DESCRIPTION.ORDER_TYPE, orderTypeController)
+  viewUpdate(paths.MONITORING_CONDITIONS.CVL_IMPORT_CHECK, cvlLicenceCheckController)
   viewUpdate(paths.MONITORING_CONDITIONS.ORDER_TYPE_DESCRIPTION.SENTENCE_TYPE, sentenceTypeController)
   viewUpdate(paths.MONITORING_CONDITIONS.ORDER_TYPE_DESCRIPTION.HDC, hdcController)
   viewUpdate(paths.MONITORING_CONDITIONS.ORDER_TYPE_DESCRIPTION.HDC_PAUSE, hdcPauseController)
