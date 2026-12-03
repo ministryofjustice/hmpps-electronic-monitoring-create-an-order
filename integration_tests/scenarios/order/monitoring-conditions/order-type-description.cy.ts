@@ -326,7 +326,7 @@ context('Order type descriptions', () => {
     verifyResult({ monitoringOrderTypeDescription })
   })
 
-  it('Notification org is Probation, ordertype Court order, sentence Section SDS, Pilot DAPOL, HDC no', () => {
+  it('Notification org is Probation, order type Court order, sentence Section SDS, Pilot DAPOL, HDC no', () => {
     cy.task('stubSignIn', {
       name: 'Cemor Stubs',
       roles: ['ROLE_EM_CEMO__CREATE_ORDER', 'PROBATION'],
@@ -362,8 +362,7 @@ context('Order type descriptions', () => {
 
     const monitoringOrderTypeDescription = {
       orderType: 'Court order',
-      sentenceType: 'Youth Rehabilitation Order (YRO)',
-      issp: 'Yes',
+      sentenceType: 'Supervision Default Order',
       monitoringCondition: 'Trail monitoring',
     }
 
@@ -379,7 +378,7 @@ context('Order type descriptions', () => {
     verifyResult({ monitoringOrderTypeDescription })
   })
 
-  it('Notification org is Probation, ordertype Court order, sentence Section SDS, Pilot DAPOL, HDC no', () => {
+  it('Notification org is Probation, order type Court order, sentence Section SDS, Pilot DAPOL, HDC no', () => {
     cy.task('stubSignIn', {
       name: 'Cemor Stubs',
       roles: ['ROLE_EM_CEMO__CREATE_ORDER', 'PROBATION'],

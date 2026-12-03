@@ -227,12 +227,11 @@ context('Order type descriptions', () => {
     }).should('be.true')
   })
 
-  it('Notification org is Probation, ordertype community, sentence Section SDS, Pilot DAPOL, HDC no', () => {
+  it('Notification org is Probation, order type community, sentence Section SDS, Pilot DAPOL, HDC no', () => {
     stubGetOrder()
     const monitoringOrderTypeDescription = {
       orderType: 'Court order',
-      sentenceType: 'Youth Rehabilitation Order (YRO)',
-      issp: 'Yes',
+      sentenceType: 'Supervision Default Order',
       monitoringCondition: 'Trail monitoring',
     }
 
@@ -243,7 +242,7 @@ context('Order type descriptions', () => {
       body: {
         orderType: 'COMMUNITY',
         conditionType: 'REQUIREMENT_OF_A_COMMUNITY_ORDER',
-        sentenceType: 'COMMUNITY_YRO',
+        sentenceType: 'COMMUNITY_SDO',
         curfew: null,
         exclusionZone: null,
         trail: null,
@@ -251,12 +250,11 @@ context('Order type descriptions', () => {
         alcohol: null,
         startDate: null,
         endDate: null,
-        issp: 'YES',
       },
     }).should('be.true')
   })
 
-  it('Notification org is Probation, ordertype community, sentence Section SDS, Pilot DAPOL, HDC no', () => {
+  it('Notification org is Probation, order type community, sentence Section SDS, Pilot DAPOL, HDC no', () => {
     stubGetOrder()
     const monitoringOrderTypeDescription = {
       orderType: 'Court order',
