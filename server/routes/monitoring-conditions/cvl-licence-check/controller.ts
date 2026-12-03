@@ -11,6 +11,6 @@ export default class CvlLicenceCheckController {
 
   update: RequestHandler = async (req: Request, res: Response) => {
     const order = req.order!
-      res.redirect(paths.MONITORING_CONDITIONS.ORDER_TYPE_DESCRIPTION.SENTENCE_TYPE.replace(':orderId', order.id))
-    }
+    res.redirect(paths.MONITORING_CONDITIONS.ORDER_TYPE_DESCRIPTION.SENTENCE_TYPE.replace(':orderId', order.id))
   }
+}

@@ -26,7 +26,7 @@ describe('Formats CvlLicenceApproval Correctly when it is set', () => {
       params: {
         orderId: mockId,
       },
-      order: getMockOrder({ id: mockId, cvlLicenceApproval: "2026-01-01T06:40:01" }),
+      order: getMockOrder({ id: mockId, cvlLicenceApproval: '2026-01-01T06:40:01' }),
       user: {
         username: 'fakeUserName',
         token: 'fakeUserToken',
@@ -63,9 +63,12 @@ describe('Formats CvlLicenceApproval Correctly when it is set', () => {
       // When
       await controller.view(req, res, next)
 
-      expect(res.render).toHaveBeenCalledWith('pages/order/monitoring-conditions/order-type-description/cvl-licence-found', {
-        cvlLicenceApproval: "1st January 2026 at 6:40am"
-      })
+      expect(res.render).toHaveBeenCalledWith(
+        'pages/order/monitoring-conditions/order-type-description/cvl-licence-found',
+        {
+          cvlLicenceApproval: '1st January 2026 at 6:40am',
+        },
+      )
     })
   })
 })
