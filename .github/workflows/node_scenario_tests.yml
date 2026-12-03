@@ -79,7 +79,7 @@ jobs:
         run: curl -sf --retry 90 --retry-delay 2 --retry-all-errors -o /dev/null http://localhost:8080/health/ping
 
       - name: Start CEMO UI
-        run: npm run start-scenarios
+        run: npm run start-scenarios > cemo_ui.log 2>&1 &
 
       - name: Wait for CEMO UI
         run: curl -sf --retry 90 --retry-delay 2 --retry-all-errors -o /dev/null http://localhost:3007/ping
