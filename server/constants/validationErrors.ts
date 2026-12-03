@@ -57,6 +57,8 @@ interface ValidationErrors {
     addressLine1Required: string
     addressLine3Required: string
     postcodeRequired: string
+    startTimeInvalid: string
+    endTimeInvalid: string
     addAnotherRequired: string
   }
   contactInformation: {
@@ -114,6 +116,7 @@ interface ValidationErrors {
   }
   installationAppointment: {
     placeNameRequired: string
+    placeNameInvalidPrison: string
     appointmentDate: DateTimeErrorMessages
     appointmentTimeDetailsRequired: string
     appointmentTimeDetailsTooLong: string
@@ -320,6 +323,8 @@ const validationErrors: ValidationErrors = {
     addressLine1Required: 'Enter address line 1',
     addressLine3Required: 'Enter town or city',
     postcodeRequired: 'Enter postcode',
+    startTimeInvalid: 'Start time must be a real time, for example 09:30',
+    endTimeInvalid: 'End time must be a real time, for example 17:00',
     addAnotherRequired: 'Select yes if you need to add another appointment',
   },
   contactInformation: {
@@ -384,6 +389,7 @@ const validationErrors: ValidationErrors = {
   },
   installationAppointment: {
     placeNameRequired: 'Enter name of the place where installation takes place',
+    placeNameInvalidPrison: 'Select the name of the prison from the list',
     appointmentDate: {
       date: {
         mustBeReal: 'Date of installation must be a real date',

@@ -76,7 +76,7 @@ jobs:
       - name: Docker compose up
         run : |
           docker compose -f ./.github/docker-compose-scenario.yml up -d
-          sleep 5 # Give it a few seconds to start
+          sleep 65 # Give it a few seconds to start
           docker ps
     
       - name: Prepare and run integration tests
