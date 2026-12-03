@@ -23,6 +23,7 @@ jobs:
     with:
       repository: ministryofjustice/hmpps-electronic-monitoring-create-an-order
       spec-file-patterns: ${{ inputs.spec-file-patterns }}
+      timings-cache-key: 'cypress-timings-scenarios'
     permissions:
       contents: read
 
@@ -126,3 +127,4 @@ jobs:
       repository: ministryofjustice/hmpps-electronic-monitoring-create-an-order
       initial-timings: ${{ needs.get-timings.outputs.timings }}
       updated-timings: ${{ toJSON(needs.scenario_test.outputs) }}
+      timings-cache-key: 'cypress-timings-scenarios'
