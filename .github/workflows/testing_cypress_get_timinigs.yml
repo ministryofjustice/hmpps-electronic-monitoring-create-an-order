@@ -48,13 +48,12 @@ jobs:
         run: |
           shopt -s globstar
           find ${{ inputs.spec-file-patterns }} -type f \
-            | sort -u \
             | while read -r spec; do \
               hash=$(md5sum "$spec" | cut -d " " -f1); \
               echo "{\"spec\": \"$spec\", \"hash\": \"$hash\"}"; \
             done \
             | jq -s '.' > spec-hashes.json
-          echo "unique spec files: $(jq length spec-hashes.json)"
+          echo "length of spec files: $(jq length spec-hashes.json)"
           echo "spec-hashes file size: $(wc -c < spec-hashes.json) bytes"
           cat spec-hashes.json
       - name: Create timings.json
