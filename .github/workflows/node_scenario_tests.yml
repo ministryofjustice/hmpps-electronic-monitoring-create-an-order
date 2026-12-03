@@ -83,7 +83,7 @@ jobs:
         with:
           browser: chrome
           start: npm run start-scenarios
-          wait-on: 'http://localhost:3007/ping' # Wait on the CEMO UI running in docker
+          wait-on: 'http://127.0.0.1:3007/ping' # Wait on the CEMO UI running in docker
           wait-on-timeout: 100
         env:
           SPEC: ${{ inputs.spec-file-patterns }}
