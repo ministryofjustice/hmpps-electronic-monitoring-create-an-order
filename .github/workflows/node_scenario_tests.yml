@@ -75,12 +75,15 @@ jobs:
       - name: Init testing framework if necessary
         run: npm run int-test-init:ci --if-present
 
+      - name: Wait for CEMO API running in docker
+        run: curl -sf --retry 90 --retry-delay 2 --retry-all-errors -o /dev/null http://localhost:8080/health/ping
+
       - name: Run split Cypress tests 
         uses: cypress-io/github-action@v7.4.1
         with:
           browser: chrome
           start: npm run start-scenarios
-          wait-on: 'http://localhost:8080/health/ping, http://localhost:3007/ping' # Wait on the CEMO API and URL running in docker
+          wait-on: 'http://localhost:3007/ping' # Wait on the CEMO UI running in docker
           wait-on-timeout: 100
         env:
           SPEC: ${{ inputs.spec-file-patterns }}
