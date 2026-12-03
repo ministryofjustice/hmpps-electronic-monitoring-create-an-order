@@ -39,7 +39,7 @@ context('Service-Request-Types', () => {
   }
 
   const trail = {
-    startDate: new Date(new Date(Date.now() + 1000 * 60 * 60 * 24 * 10).setHours(0, 0, 0, 0)), // 10 days
+    startDate: new Date(currentDate.getFullYear(), 11, 1),
     endDate: new Date(currentDate.getFullYear() + 1, 11, 1, 23, 59, 0),
   }
 
@@ -51,7 +51,7 @@ context('Service-Request-Types', () => {
       fileName: 'test.pdf',
     },
   }
-  const interestedParties = createFakeInterestedParties('Prison', 'Probation', undefined, 'Wales')
+  const interestedParties = createFakeInterestedParties('Prison', 'Probation', 'Bedford Prison', 'Wales')
   const pdu = { unit: 'Dyfed Powys' }
 
   const monitoringOrderTypeDescription = {
