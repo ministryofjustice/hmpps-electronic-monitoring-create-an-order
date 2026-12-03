@@ -5,6 +5,7 @@ import { SanitisedError } from '../sanitisedError'
 import OrderService from './orderService'
 import { VersionInformation } from '../models/VersionInformation'
 import mockApiOrder from '../../integration_tests/utils/data/ApiOrder'
+import { isAcceptedOrderForChange } from '../utils/orderVersionEligibility'
 
 jest.mock('../data/restClient')
 
@@ -107,6 +108,24 @@ describe('Order Service', () => {
       })
       expect(mockRestClient.get).toHaveBeenCalledTimes(1)
       expect(order).toEqual(mockNewOrder)
+    })
+
+    it('retains embedded status observations needed for amendment eligibility', async () => {
+      const statusUpdates = [
+        {
+          id: uuidv4(),
+          versionId: mockId,
+          status: 'ACCEPTED',
+          datetimeOfStatusChange: '2026-01-01T12:00:00Z',
+          statusUpdateReasons: [],
+        },
+      ]
+      mockRestClient.get.mockResolvedValue({ ...mockApiResponse, status: 'SUBMITTED', canAmend: true, statusUpdates })
+
+      const order = await new OrderService(mockRestClient).getOrder({ accessToken: 'token', orderId: mockId })
+
+      expect(order.statusUpdates).toEqual(statusUpdates)
+      expect(isAcceptedOrderForChange(order)).toBe(true)
     })
 
     it.each(['REQUEST', 'AMEND_ORIGINAL_REQUEST', 'VARIATION', 'REINSTALL_DEVICE'] as const)(

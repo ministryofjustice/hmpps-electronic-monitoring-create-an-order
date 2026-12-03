@@ -16,12 +16,14 @@ import {
   shouldShowServiceRequestTypeQuestions,
   ORDER_CHANGE_STATUS_CHANGED_MESSAGE,
 } from '../utils/orderVersionEligibility'
+import StatusUpdateService from '../routes/status-updates/service'
 import getIneligibleMonitoringConditionsErrors from '../utils/order/ineligibleMonitoringConditions'
 
 export default class OrderController {
   constructor(
     private readonly orderService: OrderService,
     private readonly sectionService: SectionService,
+    private readonly statusUpdateService: StatusUpdateService,
   ) {}
 
   create: RequestHandler = async (req: Request, res: Response) => {
@@ -95,6 +97,10 @@ export default class OrderController {
       orderId: order.id,
       accessToken: res.locals.user.token,
     })
+    const statusUpdates = await this.statusUpdateService.getStatusUpdates({
+      orderId: order.id,
+      accessToken: res.locals.user.token,
+    })
     const currentVersion = order.versionId
     let isMostRecentVersion: boolean = true
     if (versionId && completedOrderVersions.length > 0) {
@@ -113,10 +119,10 @@ export default class OrderController {
 
       timelineItems: TimelineModel.mapToTimelineItems(
         res.locals.content!,
+        statusUpdates,
         completedOrderVersions,
         order.id,
         currentVersion,
-        order.statusUpdates,
       ),
       isMostRecentVersion,
       isVariationType: isVariationType(order.type),

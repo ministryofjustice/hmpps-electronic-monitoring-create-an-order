@@ -1,14 +1,15 @@
 import { Order } from '../models/Order'
-import { StatusUpdate } from '../models/StatusUpdate'
 import isVariationType from './order/isVariationType'
+
+type OrderStatusUpdate = NonNullable<Order['statusUpdates']>[number]
 
 export const ORDER_CHANGE_STATUS_CHANGED_MESSAGE =
   'The status of this form has changed. Check its current status before making changes.'
 
-const getLatestCurrentVersionStatusUpdate = (order: Order): StatusUpdate | undefined =>
+const getLatestCurrentVersionStatusUpdate = (order: Order): OrderStatusUpdate | undefined =>
   order.statusUpdates
     ?.filter(statusUpdate => statusUpdate.versionId === order.versionId)
-    .reduce<StatusUpdate | undefined>((latest, statusUpdate) => {
+    .reduce<OrderStatusUpdate | undefined>((latest, statusUpdate) => {
       if (!latest || Date.parse(statusUpdate.datetimeOfStatusChange) > Date.parse(latest.datetimeOfStatusChange)) {
         return statusUpdate
       }
