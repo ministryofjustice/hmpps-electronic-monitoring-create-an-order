@@ -22,7 +22,7 @@ export default class StatusUpdateService {
         { err: error, event: 'status_updates_load_failed', orderId: input.orderId },
         'Failed to load order status updates',
       )
-      return []
+      throw error
     }
   }
 }

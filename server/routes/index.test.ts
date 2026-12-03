@@ -74,8 +74,12 @@ const mock404Error: SanitisedError = {
 
 describe('authorised user', () => {
   let app: Express
+  let statusUpdateService: jest.Mocked<StatusUpdateService>
 
   beforeEach(() => {
+    statusUpdateService = {
+      getStatusUpdates: jest.fn().mockResolvedValue([]),
+    } as unknown as jest.Mocked<StatusUpdateService>
     app = appWithAllRoutes({
       services: {
         auditService,
@@ -86,7 +90,7 @@ describe('authorised user', () => {
         sectionService,
         orderChecklistService: mockOrderChecklistService,
         deviceWearerSearchResultsService,
-        statusUpdateService: { getStatusUpdates: jest.fn().mockResolvedValue([]) } as unknown as StatusUpdateService,
+        statusUpdateService,
       },
       userSupplier: () => user,
     })
@@ -202,6 +206,17 @@ describe('authorised user', () => {
         })
     })
   })
+
+  it.each(['/order/:orderId/summary', '/order/:orderId/return-reasons'])(
+    'shows an error when status history cannot be loaded on %s',
+    async path => {
+      orderService.getOrder.mockResolvedValue(mockSubmittedOrder)
+      orderService.getVersionInformations.mockResolvedValue([])
+      statusUpdateService.getStatusUpdates.mockRejectedValue(new Error('Status history unavailable'))
+
+      await request(app).get(path.replace(':orderId', mockSubmittedOrder.id)).expect(500)
+    },
+  )
 
   describe('viewing returned order sections', () => {
     it.each([

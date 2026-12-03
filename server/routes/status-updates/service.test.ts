@@ -32,15 +32,16 @@ describe('StatusUpdateService', () => {
     expect(result).toEqual([statusUpdate])
   })
 
-  it('returns an empty list when the request fails', async () => {
-    get.mockRejectedValue(new Error('boom'))
+  it('propagates a request failure', async () => {
+    const error = new Error('boom')
+    get.mockRejectedValue(error)
 
-    expect(await service.getStatusUpdates({ orderId: statusUpdate.orderId, accessToken: 'token' })).toEqual([])
+    await expect(service.getStatusUpdates({ orderId: statusUpdate.orderId, accessToken: 'token' })).rejects.toBe(error)
   })
 
-  it('returns an empty list when the response is invalid', async () => {
+  it('rejects an invalid response', async () => {
     get.mockResolvedValue([{ id: 'nope' }])
 
-    expect(await service.getStatusUpdates({ orderId: statusUpdate.orderId, accessToken: 'token' })).toEqual([])
+    await expect(service.getStatusUpdates({ orderId: statusUpdate.orderId, accessToken: 'token' })).rejects.toThrow()
   })
 })
