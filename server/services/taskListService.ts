@@ -72,6 +72,7 @@ const PAGES = {
   responsibleOfficer: 'RESPONSIBLE_OFFICER',
   sentencingAct: 'SENTENCING_ACT',
   riskAssessment: 'RISK_ASSESSMENT',
+  cvlImportCheck: 'CVL_IMPORT_CHECK',
 } as const
 
 type Page = (typeof PAGES)[keyof typeof PAGES]
@@ -332,6 +333,16 @@ export default class TaskListService {
       state: STATES.hidden,
       completed: true,
     })
+
+    if (order.cvlLicenceApprovalDateTime != null) {
+      tasks.push({
+        section: SECTIONS.electronicMonitoringCondition,
+        name: PAGES.cvlImportCheck,
+        path: paths.MONITORING_CONDITIONS.CVL_IMPORT_CHECK,
+        state: STATES.required,
+        completed: order.monitoringConditions.isValid,
+      })
+    }
 
     tasks.push({
       section: SECTIONS.electronicMonitoringCondition,

@@ -532,7 +532,7 @@ context('Order Summary', () => {
             hdc: null,
             prarr: null,
             pilot: null,
-            isValid: true,
+            isValid: false,
             offenceType: null,
           },
         },
@@ -549,6 +549,80 @@ context('Order Summary', () => {
         'have.attr',
         'href',
         `/order/${mockOrderId}/monitoring-conditions/order-type-description/order-type`,
+      )
+      page.submitOrderButton.should('be.disabled')
+      cy.task('resetFeatureFlags')
+    })
+
+    it('should display monitoring condition task as Incomplete and link to the cvl check when no monitoring condition chosen and cvlLicenceApprovalDateTime is not null', () => {
+      cy.task('stubCemoGetOrder', {
+        httpStatus: 200,
+        id: mockOrderId,
+        status: 'SUBMITTED',
+        order: {
+          ...mockApiOrder(),
+          id: mockOrderId,
+          status: 'IN_PROGRESS',
+          deviceWearer: {
+            nomisId: '',
+            pncId: null,
+            deliusId: null,
+            prisonNumber: null,
+            homeOfficeReferenceNumber: null,
+            complianceAndEnforcementPersonReference: null,
+            courtCaseReferenceNumber: null,
+            firstName: 'Joe',
+            lastName: 'Bloggs',
+            alias: null,
+            dateOfBirth: null,
+            adultAtTimeOfInstallation: false,
+            sex: null,
+            gender: null,
+            disabilities: '',
+            noFixedAbode: true,
+            interpreterRequired: null,
+          },
+          deviceWearerResponsibleAdult: {
+            contactNumber: null,
+            fullName: null,
+            otherRelationshipDetails: null,
+            relationship: null,
+          },
+          contactDetails: { contactNumber: '', phoneNumberAvailable: false },
+          monitoringConditions: {
+            orderType: null,
+            curfew: false,
+            exclusionZone: false,
+            trail: false,
+            mandatoryAttendance: false,
+            alcohol: false,
+            orderTypeDescription: null,
+            conditionType: null,
+            startDate: null,
+            endDate: null,
+            sentenceType: null,
+            issp: null,
+            hdc: null,
+            prarr: null,
+            pilot: null,
+            isValid: false,
+            offenceType: null,
+          },
+          cvlLicenceApprovalDateTime: '2026-01-01T10:10:10',
+        },
+      })
+      cy.task('stubCemoGetVersions', {
+        httpStatus: 200,
+        versions: [],
+        orderId: mockOrderId,
+      })
+      const page = Page.visit(OrderTasksPage, { orderId: mockOrderId })
+
+      page.electronicMonitoringTask.shouldHaveStatus('Incomplete')
+      page.electronicMonitoringTask.link.should(
+        'have.attr',
+        'href',
+        `/order/${mockOrderId}/monitoring-conditions/cvl-import-check`,
       )
       page.submitOrderButton.should('be.disabled')
       cy.task('resetFeatureFlags')
