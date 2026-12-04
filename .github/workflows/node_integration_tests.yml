@@ -64,6 +64,8 @@ jobs:
       - uses: ministryofjustice/hmpps-assess-risks-and-needs-github-actions/.github/actions/cypress/create_timings_file@v1
         with:
           timings: ${{ needs.get-timings.outputs.timings }}
+      - name: Start Gotenberg service
+        run : docker compose -f ./.github/docker-compose-gotenberg.yml up -d > gotenberg.log 2>&1 & # Run service in background
       - name: Use Node.js ${{ inputs.node_version_file }}
         uses: actions/setup-node@v6
         with:
@@ -84,11 +86,6 @@ jobs:
           key: ${{ runner.os }}-build-${{ env.cache-name }}-${{ hashFiles('**/package-lock.json', '!**/node_modules/**') }}
       - name: Init testing framework if necessary
         run: npm run int-test-init:ci --if-present
-      - name: Start Gotenberg service
-        run : |
-          docker compose -f ./.github/docker-compose-gotenberg.yml up -d
-          sleep 5 # Give it a few seconds to start
-          docker ps
       - name: Get wiremock
         shell: bash
         run: |
@@ -100,6 +97,8 @@ jobs:
           nohup java -jar wiremock.jar --port ${{ inputs.wiremock_port }} &
           nohup npm run start-feature &
           sleep 5
+      - name: Wait for Gotenberg service
+        run: curl -sf --retry 90 --retry-delay 2 --retry-all-errors -o /dev/null http://localhost:3001/health
       - name: Run split Cypress tests
         uses: cypress-io/github-action@v7.4.1
         with:
