@@ -554,7 +554,7 @@ context('Order Summary', () => {
       cy.task('resetFeatureFlags')
     })
 
-    it('should display monitoring condition task as Incomplete and link to the cvl check when no monitoring condition chosen and cvlLicenceApproval is not null', () => {
+    it('should display monitoring condition task as Incomplete and link to the cvl check when no monitoring condition chosen and cvlLicenceApprovalDateTime is not null', () => {
       cy.task('stubCemoGetOrder', {
         httpStatus: 200,
         id: mockOrderId,
@@ -608,7 +608,7 @@ context('Order Summary', () => {
             isValid: false,
             offenceType: null,
           },
-          cvlLicenceApproval: '2026-01-01T10:10:10',
+          cvlLicenceApprovalDateTime: '2026-01-01T10:10:10',
         },
       })
       cy.task('stubCemoGetVersions', {

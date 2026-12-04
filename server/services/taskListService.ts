@@ -334,7 +334,7 @@ export default class TaskListService {
       completed: true,
     })
 
-    if (order.cvlLicenceApproval != null) {
+    if (order.cvlLicenceApprovalDateTime != null) {
       tasks.push({
         section: SECTIONS.electronicMonitoringCondition,
         name: PAGES.cvlImportCheck,
