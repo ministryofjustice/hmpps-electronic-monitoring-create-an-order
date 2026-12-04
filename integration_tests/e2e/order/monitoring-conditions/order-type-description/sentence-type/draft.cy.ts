@@ -82,7 +82,7 @@ context('sentenceType', () => {
     cy.get('h1').should('contain', 'What type of sentence has the device wearer been given?')
     page.form.sentenceTypeField.shouldHaveOption('Supervision Default Order')
     page.form.sentenceTypeField.shouldHaveOption('Suspended Sentence')
-    page.form.sentenceTypeField.shouldHaveOption('Youth Rehabilitation Order (YRO)')
+    page.form.sentenceTypeField.shouldNotHaveOption('Youth Rehabilitation Order (YRO)')
     page.form.sentenceTypeField.shouldHaveOption('The sentence they have been given is not in the list')
   })
 })
