@@ -107,7 +107,7 @@ describe('Formats cvlLicenceApprovalDateTime Correctly when it is set', () => {
           authSource: 'auth',
         },
         flash: jest.fn(),
-    }
+      }
       // When
       await controller.view(req, res, next)
 
@@ -134,7 +134,7 @@ describe('Formats cvlLicenceApprovalDateTime Correctly when it is set', () => {
           authSource: 'auth',
         },
         flash: jest.fn(),
-    }
+      }
       // When
       await controller.view(req, res, next)
 
