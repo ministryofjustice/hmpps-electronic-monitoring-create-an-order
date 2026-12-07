@@ -15,6 +15,12 @@ const incompleteCurfew = {
   endDate: dates.endDate,
   curfewAdditionalDetails: '',
 }
+const completeCurfew = {
+  id: 'trailId',
+  startDate: dates.startDate,
+  endDate: dates.endDate,
+  curfewAdditionalDetails: 'More details',
+}
 const completeTrail = { id: 'trailId', ...dates }
 
 const incompleteAttendance = {
@@ -177,5 +183,31 @@ context('Types of monitoring needed - incomplete monitoring types', () => {
     cy.contains('.govuk-summary-list__row', 'Curfew').find('.govuk-tag').should('exist')
     cy.contains('.govuk-summary-list__row', 'Alcohol monitoring').find('.govuk-tag').should('not.exist')
     page.form.saveAndContinueButton.should('be.disabled')
+  })
+
+  it('Does not tag curfew as incomplete when it is complete', () => {
+    stubGetOrder({ monitoringConditionsAlcohol: completeAlcohol, curfewConditions: completeCurfew, curfewTimeTable: [
+            {
+              orderId: '0',
+              dayOfWeek: 'WEDNESDAY',
+              startTime: '19:00:00',
+              endTime: '23:59:00',
+              curfewAddress: 'PRIMARY_ADDRESS',
+            },
+            {
+              orderId: '0',
+              dayOfWeek: 'FRIDAY',
+              startTime: '00:00:00',
+              endTime: '07:00:00',
+              curfewAddress: 'PRIMARY_ADDRESS',
+            },
+          ]  })
+
+    const page = Page.visit(TypesOfMonitoringNeededPage, { orderId: mockOrderId })
+
+    cy.get('.govuk-summary-list .govuk-tag').should('have.length', 0)
+    cy.contains('.govuk-summary-list__row', 'Curfew').find('.govuk-tag').should('not.exist')
+    cy.contains('.govuk-summary-list__row', 'Alcohol monitoring').find('.govuk-tag').should('not.exist')
+    page.form.saveAndContinueButton.should('be.enabled')
   })
 })
