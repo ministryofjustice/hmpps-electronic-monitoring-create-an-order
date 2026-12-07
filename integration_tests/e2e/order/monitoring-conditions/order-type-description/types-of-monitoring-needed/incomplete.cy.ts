@@ -186,22 +186,26 @@ context('Types of monitoring needed - incomplete monitoring types', () => {
   })
 
   it('Does not tag curfew as incomplete when it is complete', () => {
-    stubGetOrder({ monitoringConditionsAlcohol: completeAlcohol, curfewConditions: completeCurfew, curfewTimeTable: [
-            {
-              orderId: '0',
-              dayOfWeek: 'WEDNESDAY',
-              startTime: '19:00:00',
-              endTime: '23:59:00',
-              curfewAddress: 'PRIMARY_ADDRESS',
-            },
-            {
-              orderId: '0',
-              dayOfWeek: 'FRIDAY',
-              startTime: '00:00:00',
-              endTime: '07:00:00',
-              curfewAddress: 'PRIMARY_ADDRESS',
-            },
-          ]  })
+    stubGetOrder({
+      monitoringConditionsAlcohol: completeAlcohol,
+      curfewConditions: completeCurfew,
+      curfewTimeTable: [
+        {
+          orderId: '0',
+          dayOfWeek: 'WEDNESDAY',
+          startTime: '19:00:00',
+          endTime: '23:59:00',
+          curfewAddress: 'PRIMARY_ADDRESS',
+        },
+        {
+          orderId: '0',
+          dayOfWeek: 'FRIDAY',
+          startTime: '00:00:00',
+          endTime: '07:00:00',
+          curfewAddress: 'PRIMARY_ADDRESS',
+        },
+      ],
+    })
 
     const page = Page.visit(TypesOfMonitoringNeededPage, { orderId: mockOrderId })
 
