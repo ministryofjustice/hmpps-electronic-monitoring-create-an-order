@@ -1,0 +1,24 @@
+{% extends "../../../../partials/form-layout.njk" %}
+{% from "govuk/components/button/macro.njk" import govukButton %}
+{% set section = "Electronic monitoring required" %}
+{% set heading = "Matching licence found" %}
+{% set singleQuestionPage = true %}
+{% block formInputs %}
+    <p class="govuk-body">We found a licence record for this person in CVL.</p>
+
+    <p class="govuk-body">
+      The licence was approved on: {{ cvlLicenceApprovalDateTime }}
+    </p>
+
+    <div class="govuk-inset-text">
+      <p class="govuk-body">
+        Monitoring conditions from this licence have been automatically copied into your order.
+        You will need to check these carefully before submitting.
+      </p>
+      <p class="govuk-body">
+        In particular, check that any Exclusion zones copied in can be electronically monitored.
+        For example, "all Tesco stores in the UK" cannot be monitored electronically.
+      </p>
+    </div>
+
+{% endblock %}

@@ -9,7 +9,9 @@ import PilotPage from '../../e2e/order/monitoring-conditions/order-type-descript
 import PoliceAreaPage from '../../e2e/order/monitoring-conditions/order-type-description/police-area/PoliceAreaPage'
 import PrarrPage from '../../e2e/order/monitoring-conditions/order-type-description/prarr/PrarrPage'
 import SentenceTypePage from '../../e2e/order/monitoring-conditions/order-type-description/sentence-type/SentenceTypePage'
+import TypesOfMonitoringNeededPage from '../../e2e/order/monitoring-conditions/order-type-description/types-of-monitoring-needed/TypesOfMonitoringNeededPage'
 import SingleQuestionFormComponent from '../../pages/components/SingleQuestionFormComponent'
+import CvlLicenceCheckPage from '../../pages/order/monitoring-conditions/cvl-licence-check'
 import Page from '../../pages/page'
 
 const fillinSingleQuestionFormWith = (form: SingleQuestionFormComponent, value: string) => {
@@ -29,6 +31,7 @@ export default function fillInOrderTypeDescriptionsWith({
   monitoringCondition = undefined,
   dapolMissedInError = undefined,
   hdcPause = undefined,
+  cvlCheck = undefined,
 }): void {
   if (orderType) {
     const orderTypePage = Page.verifyOnPage(OrderTypePage)
@@ -97,8 +100,15 @@ export default function fillInOrderTypeDescriptionsWith({
     fillinSingleQuestionFormWith(prarrPage.form, prarr)
   }
 
+  // CVL Check
+  if (cvlCheck) {
+    const cvlCheckPage = Page.verifyOnPage(CvlLicenceCheckPage)
+    cvlCheckPage.continueButton.click()
+    Page.verifyOnPage(TypesOfMonitoringNeededPage)
+  }
+
   // Monitoring conditions
-  if (monitoringCondition && typeof monitoringCondition === 'string') {
+  if (monitoringCondition && typeof monitoringCondition === 'string' && !cvlCheck) {
     const monitoringConditionPage = Page.verifyOnPage(MonitoringTypePage)
     fillinSingleQuestionFormWith(monitoringConditionPage.form, monitoringCondition)
   }

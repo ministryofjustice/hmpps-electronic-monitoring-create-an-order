@@ -40,6 +40,7 @@ services:
       - RETURN_LISTENER_ENABLED=false
       - NOTIFY_API_KEY=mockApiKEy
       - CVL_URL=http://cemo-wiremock:8080/cvl
+      - CVL_INTEGRATION_ENABLED=true
   cemo-db:
     container_name: cemo-db
     image: postgres:18
