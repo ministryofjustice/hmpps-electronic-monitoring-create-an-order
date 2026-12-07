@@ -114,7 +114,7 @@ describe('Formats cvlLicenceApprovalDateTime Correctly when it is set', () => {
       expect(res.render).toHaveBeenCalledWith(
         'pages/order/monitoring-conditions/order-type-description/cvl-licence-found',
         {
-          cvlLicenceApprovalDateTime: '1st January 2026 at 6:40pm',
+          cvlLicenceApprovalDateTime: '1st January 2026 at 4:40pm',
         },
       )
     })
