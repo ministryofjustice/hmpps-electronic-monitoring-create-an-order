@@ -217,6 +217,7 @@ export const getMockOrder = (overrideProperties?: Partial<Order>): Order => ({
   mappa: null,
   offenceAdditionalDetails: null,
   isOwner: true,
+  cvlLicenceApprovalDateTime: null,
   ...overrideProperties,
 })
 
