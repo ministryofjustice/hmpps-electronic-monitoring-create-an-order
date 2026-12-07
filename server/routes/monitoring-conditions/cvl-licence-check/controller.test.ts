@@ -91,5 +91,59 @@ describe('Formats cvlLicenceApprovalDateTime Correctly when it is set', () => {
         },
       )
     })
+
+    it('Should render the page with the approval timestamp formatted in the correct way for pm.', async () => {
+      req = {
+        // @ts-expect-error stubbing session
+        session: {},
+        query: {},
+        params: {
+          orderId: mockId,
+        },
+        order: getMockOrder({ id: mockId, cvlLicenceApprovalDateTime: '2026-01-01T16:40:01' }),
+        user: {
+          username: 'fakeUserName',
+          token: 'fakeUserToken',
+          authSource: 'auth',
+        },
+        flash: jest.fn(),
+    }
+      // When
+      await controller.view(req, res, next)
+
+      expect(res.render).toHaveBeenCalledWith(
+        'pages/order/monitoring-conditions/order-type-description/cvl-licence-found',
+        {
+          cvlLicenceApprovalDateTime: '1st January 2026 at 6:40pm',
+        },
+      )
+    })
+
+    it('Should not render the page when there is no approval time', async () => {
+      req = {
+        // @ts-expect-error stubbing session
+        session: {},
+        query: {},
+        params: {
+          orderId: mockId,
+        },
+        order: getMockOrder({ id: mockId }),
+        user: {
+          username: 'fakeUserName',
+          token: 'fakeUserToken',
+          authSource: 'auth',
+        },
+        flash: jest.fn(),
+    }
+      // When
+      await controller.view(req, res, next)
+
+      expect(res.render).toHaveBeenCalledWith(
+        'pages/order/monitoring-conditions/order-type-description/cvl-licence-found',
+        {
+          cvlLicenceApprovalDateTime: null,
+        },
+      )
+    })
   })
 })
