@@ -83,7 +83,10 @@ const createMonitoringConditionsRouter = (
     monitoringConditionsStoreService,
     monitoringConditionsUpdateService,
   )
-  const cvlLicenceCheckController = new CvlLicenceCheckController()
+  const cvlLicenceCheckController = new CvlLicenceCheckController(
+    monitoringConditionsStoreService,
+    monitoringConditionsUpdateService,
+  )
   const hdcController = new HdcController(monitoringConditionsStoreService)
   const hdcPauseController = new HdcPauseController(monitoringConditionsStoreService)
   const pilotController = new PilotController(monitoringConditionsStoreService)

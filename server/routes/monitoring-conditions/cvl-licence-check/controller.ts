@@ -1,8 +1,8 @@
 import { Request, RequestHandler, Response } from 'express'
 import constructModel from './viewModel'
-import paths from '../../../constants/paths'
+import MonitoringConditionsBaseController from '../base/monitoringConditionBaseController'
 
-export default class CvlLicenceCheckController {
+export default class CvlLicenceCheckController extends MonitoringConditionsBaseController {
   view: RequestHandler = async (req: Request, res: Response) => {
     const cvlApprovalDate = req.order!.cvlLicenceApprovalDateTime
     const model = constructModel(cvlApprovalDate)
@@ -11,6 +11,6 @@ export default class CvlLicenceCheckController {
 
   update: RequestHandler = async (req: Request, res: Response) => {
     const order = req.order!
-    res.redirect(paths.MONITORING_CONDITIONS.ORDER_TYPE_DESCRIPTION.ORDER_TYPE.replace(':orderId', order.id))
+    await super.UpdateMonitoringConditionAndGoToMonitoringTypePage(order, req, res)
   }
 }

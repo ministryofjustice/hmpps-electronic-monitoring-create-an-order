@@ -2,6 +2,10 @@ import type { NextFunction, Request, Response } from 'express'
 import { v4 as uuidv4 } from 'uuid'
 import { getMockOrder } from '../../../../test/mocks/mockOrder'
 import CvlLicenceCheckController from './controller'
+import InMemoryStore from '../../store/inMemoryStore'
+import MonitoringConditionsStoreService from '../monitoringConditionsStoreService'
+import RestClient from '../../../data/restClient'
+import MonitoringConditionsUpdateService from '../monitoringConditionsService'
 
 jest.mock('../../../services/auditService')
 jest.mock('../../../data/hmppsAuditClient')
@@ -16,8 +20,25 @@ describe('Formats cvlLicenceApprovalDateTime Correctly when it is set', () => {
   let res: Response
   let next: NextFunction
 
+  let mockDataStore: InMemoryStore
+  let mockStore: jest.Mocked<MonitoringConditionsStoreService>
+
+  let mockRestClient: jest.Mocked<RestClient>
+  let mockService: jest.Mocked<MonitoringConditionsUpdateService>
+
   beforeEach(() => {
-    controller = new CvlLicenceCheckController()
+    jest.restoreAllMocks()
+    mockDataStore = new InMemoryStore()
+    mockStore = new MonitoringConditionsStoreService(mockDataStore) as jest.Mocked<MonitoringConditionsStoreService>
+    mockRestClient = new RestClient('cemoApi', {
+      url: '',
+      timeout: { response: 0, deadline: 0 },
+      agent: { timeout: 0 },
+    }) as jest.Mocked<RestClient>
+    mockService = new MonitoringConditionsUpdateService(
+      mockRestClient,
+    ) as jest.Mocked<MonitoringConditionsUpdateService>
+    controller = new CvlLicenceCheckController(mockStore, mockService)
 
     req = {
       // @ts-expect-error stubbing session
