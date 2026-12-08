@@ -28,7 +28,7 @@ permissions:
 jobs:
   get-timings:
     name: Get timings
-    uses: ./.github/workflows/cypress_get_timinigs.yml
+    uses: ./.github/workflows/cypress_get_timings.yml
     with:
       repository: ministryofjustice/hmpps-electronic-monitoring-create-an-order
       spec-file-patterns: ${{ inputs.spec-file-patterns }}
