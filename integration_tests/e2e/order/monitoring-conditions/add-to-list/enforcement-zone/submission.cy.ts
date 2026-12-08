@@ -14,6 +14,9 @@ const zoneStartDate = new Date('2035-12-10T00:00:00.000Z')
 const zoneEndDate = new Date('2035-12-11T00:00:00.000Z')
 const zoneStartDatePayload = '2035-12-10T00:00:00.000Z'
 const zoneEndDatePayload = '2035-12-11T23:59:00.000Z'
+const zoneName = 'A test name: Lorem ipsum dolor sit amet...'
+const zoneDesc = 'A test description: Lorem ipsum dolor sit amet...'
+const zoneDuration = 'A test duration: Lorem ipsum dolor sit amet...'
 
 zoneTypes.forEach(type => {
   context(`Monitoring conditions - ${type} Zone`, () => {
@@ -62,9 +65,9 @@ zoneTypes.forEach(type => {
             zoneId: 1,
             startDate: zoneStartDatePayload,
             endDate: zoneEndDatePayload,
-            name: 'A test name: Lorem ipsum dolor sit amet...',
-            description: 'A test description: Lorem ipsum dolor sit amet...',
-            duration: 'A test duration: Lorem ipsum dolor sit amet...',
+            name: zoneName,
+            description: zoneDesc,
+            duration: zoneDuration,
           },
         })
 
@@ -77,9 +80,9 @@ zoneTypes.forEach(type => {
           zoneType,
           startDate: zoneStartDate,
           endDate: zoneEndDate,
-          name: 'A test name: Lorem ipsum dolor sit amet...',
-          description: 'A test description: Lorem ipsum dolor sit amet...',
-          duration: 'A test duration: Lorem ipsum dolor sit amet...',
+          name: zoneName,
+          description: zoneDesc,
+          duration: zoneDuration,
         }
 
         page.form.fillInWith(validFormData)
@@ -93,9 +96,9 @@ zoneTypes.forEach(type => {
 
             startDate: zoneStartDatePayload,
             endDate: zoneEndDatePayload,
-            name: 'A test name: Lorem ipsum dolor sit amet...',
-            description: 'A test description: Lorem ipsum dolor sit amet...',
-            duration: 'A test duration: Lorem ipsum dolor sit amet...',
+            name: zoneName,
+            description: zoneDesc,
+            duration: zoneDuration,
           },
         }).should('be.true')
       })
@@ -143,9 +146,9 @@ zoneTypes.forEach(type => {
         const validFormData = {
           zoneType,
           startDate: zoneStartDate,
-          name: 'A test name: Lorem ipsum dolor sit amet...',
-          description: 'A test description: Lorem ipsum dolor sit amet...',
-          duration: 'A test duration: Lorem ipsum dolor sit amet...',
+          name: zoneName,
+          description: zoneDesc,
+          duration: zoneDuration,
         }
 
         page.form.fillInWith(validFormData)
@@ -157,9 +160,9 @@ zoneTypes.forEach(type => {
             zoneType: zoneTypeId,
             zoneId: 1,
             startDate: zoneStartDatePayload,
-            name: 'A test name: Lorem ipsum dolor sit amet...',
-            description: 'A test description: Lorem ipsum dolor sit amet...',
-            duration: 'A test duration: Lorem ipsum dolor sit amet...',
+            name: zoneName,
+            description: zoneDesc,
+            duration: zoneDuration,
           },
         }).should('be.true')
       })
@@ -171,9 +174,9 @@ zoneTypes.forEach(type => {
           zoneType,
           startDate: zoneStartDate,
           endDate: zoneEndDate,
-          name: 'A test name: Lorem ipsum dolor sit amet...',
-          description: 'A test description: Lorem ipsum dolor sit amet...',
-          duration: 'A test duration: Lorem ipsum dolor sit amet...',
+          name: zoneName,
+          description: zoneDesc,
+          duration: zoneDuration,
         }
 
         page.form.fillInWith(validFormData)
@@ -189,9 +192,9 @@ zoneTypes.forEach(type => {
           zoneType,
           startDate: zoneStartDate,
           endDate: zoneEndDate,
-          name: 'A test name: Lorem ipsum dolor sit amet...',
-          description: 'A test description: Lorem ipsum dolor sit amet...',
-          duration: 'A test duration: Lorem ipsum dolor sit amet...',
+          name: zoneName,
+          description: zoneDesc,
+          duration: zoneDuration,
         }
 
         page.form.fillInWith(validFormData)
@@ -247,9 +250,9 @@ zoneTypes.forEach(type => {
             zoneId,
             startDate: zoneStartDatePayload,
             endDate: zoneEndDatePayload,
-            name: 'A test name: Lorem ipsum dolor sit amet...',
-            description: 'A test description: Lorem ipsum dolor sit amet...',
-            duration: 'A test duration: Lorem ipsum dolor sit amet...',
+            name: zoneName,
+            description: zoneDesc,
+            duration: zoneDuration,
           },
         })
         cy.task('stubCemoSubmitOrder', {
@@ -270,9 +273,9 @@ zoneTypes.forEach(type => {
           zoneType,
           startDate: zoneStartDate,
           endDate: zoneEndDate,
-          name: 'A test name: Lorem ipsum dolor sit amet...',
-          description: 'A test description: Lorem ipsum dolor sit amet...',
-          duration: 'A test duration: Lorem ipsum dolor sit amet...',
+          name: zoneName,
+          description: zoneDesc,
+          duration: zoneDuration,
           uploadFile: {
             fileName: 'test-image.jpeg',
             rawContent: fileContents,
@@ -301,9 +304,9 @@ zoneTypes.forEach(type => {
         const validFormData: EnforcementZoneAddToListFormData = {
           startDate: zoneStartDate,
           endDate: zoneEndDate,
-          name: 'A test name: Lorem ipsum dolor sit amet...',
-          description: 'A test description: Lorem ipsum dolor sit amet...',
-          duration: 'A test duration: Lorem ipsum dolor sit amet...',
+          name: zoneName,
+          description: zoneDesc,
+          duration: zoneDuration,
           uploadFile: {
             fileName: 'test-image.jpeg',
             rawContent: fileContents,
@@ -323,9 +326,9 @@ zoneTypes.forEach(type => {
           zoneType,
           startDate: zoneStartDate,
           endDate: zoneEndDate,
-          name: 'A test name: Lorem ipsum dolor sit amet...',
-          description: 'A test description: Lorem ipsum dolor sit amet...',
-          duration: 'A test duration: Lorem ipsum dolor sit amet...',
+          name: zoneName,
+          description: zoneDesc,
+          duration: zoneDuration,
           uploadFile: {
             fileName: 'test-image.jpeg',
             rawContent: fileContents,
