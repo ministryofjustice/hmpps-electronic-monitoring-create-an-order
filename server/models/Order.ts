@@ -91,6 +91,7 @@ const OrderModel = z.object({
     .nullable()
     .optional(),
   riskCheck: z.string().nullable().optional(),
+  cvlLicenceApprovalDateTime: z.string().nullable().optional(),
 })
 
 export type Order = z.infer<typeof OrderModel>

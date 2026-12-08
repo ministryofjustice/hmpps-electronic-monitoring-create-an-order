@@ -61,7 +61,7 @@ context('Service-Request-Types', () => {
       fileName: 'test.pdf',
     },
   }
-  const interestedParties = createFakeInterestedParties('Prison', 'Probation', undefined, 'Wales')
+  const interestedParties = createFakeInterestedParties('Prison', 'Probation', 'Bedford Prison', 'Wales')
   const probationDeliveryUnit = { unit: 'Wales' }
   const monitoringOrderTypeDescription = {
     sentenceType: 'Standard Determinate Sentence',

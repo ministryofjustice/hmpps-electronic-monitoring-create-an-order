@@ -88,6 +88,7 @@ const mockApiOrder = (status: Order['status'] = 'IN_PROGRESS', type: Order['type
     mappa: null,
     offenceAdditionalDetails: null,
     isOwner: true,
+    cvlLicenceApprovalDateTime: null,
   }
 }
 

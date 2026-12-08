@@ -40,6 +40,10 @@ export default class PrarrController extends MonitoringConditionsBaseController 
 
     await this.montoringConditionsStoreService.updateField(order, 'prarr', formData.prarr)
 
-    await super.UpdateMonitoringConditionAndGoToMonitoringTypePage(order, req, res)
+    if (order.cvlLicenceApprovalDateTime != null) {
+      res.redirect(paths.MONITORING_CONDITIONS.CVL_IMPORT_CHECK.replace(':orderId', order.id))
+    } else {
+      await super.UpdateMonitoringConditionAndGoToMonitoringTypePage(order, req, res)
+    }
   }
 }

@@ -72,6 +72,7 @@ const PAGES = {
   responsibleOfficer: 'RESPONSIBLE_OFFICER',
   sentencingAct: 'SENTENCING_ACT',
   riskAssessment: 'RISK_ASSESSMENT',
+  cvlImportCheck: 'CVL_IMPORT_CHECK',
 } as const
 
 type Page = (typeof PAGES)[keyof typeof PAGES]

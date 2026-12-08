@@ -19,6 +19,7 @@ import { AlcoholMonitoringFormDataValidator } from '../alcohol/formModel'
 import { AttendanceMonitoringAddToListFormDataValidator } from '../attendance-monitoring/formModel'
 import { EnforcementZoneAddToListFormDataValidator } from '../enforcement-zone/formModel'
 import { AddToListEnforcementZoneTypes } from '../model'
+import { CurfewTimetable } from '../../../models/CurfewTimetable'
 
 type MonitoringTypeSummaryItem = Answer
 
@@ -40,7 +41,7 @@ const MONITORING_TYPE_NAMES = {
   alcohol: 'Alcohol monitoring',
 }
 
-const INCOMPLETE_TAG = '<strong class="govuk-tag govuk-tag--blue govuk-!-margin-left-2">Incomplete</strong>'
+const INCOMPLETE_TAG = '<strong class="govuk-tag govuk-tag--blue">Incomplete</strong><br>'
 
 const withIncompleteTag = (answer: Answer, isIncomplete: boolean): Answer => {
   if (!isIncomplete) {
@@ -48,7 +49,7 @@ const withIncompleteTag = (answer: Answer, isIncomplete: boolean): Answer => {
   }
   // Only date text or html built from stored values is passed here, so wrapping text as html is safe
   const existing = answer.value.html ?? answer.value.text ?? ''
-  return { ...answer, value: { html: `${existing}${INCOMPLETE_TAG}` } }
+  return { ...answer, value: { html: `${INCOMPLETE_TAG}<br>${existing}` } }
 }
 
 // Stored ISO dates are converted back to the split date/time parts the form validators expect
@@ -57,6 +58,9 @@ const isCurfewIncomplete = (curfew: CurfewConditions, org: NotifyingOrganisation
     startDate: deserialiseDateTime(curfew.startDate),
     endDate: deserialiseDateTime(curfew.endDate),
   }).success
+
+const isCurfewTimetableIncomplete = (curfewTimetable?: CurfewTimetable): boolean =>
+  curfewTimetable == null || curfewTimetable.length === 0
 
 const isTrailIncomplete = (trail: TrailMonitoring, org: NotifyingOrganisation | null): boolean =>
   !TrailMonitoringFormDataValidator(org).safeParse({
@@ -119,6 +123,7 @@ export const hasIncompleteMonitoringTypes = (order: Order): boolean => {
 
   return (
     (!!order.curfewConditions && isCurfewIncomplete(order.curfewConditions, org)) ||
+    (!!order.curfewConditions && isCurfewTimetableIncomplete(order.curfewTimeTable)) ||
     (!!order.monitoringConditionsTrail && isTrailIncomplete(order.monitoringConditionsTrail, org)) ||
     (!!order.monitoringConditionsAlcohol && isAlcoholIncomplete(order.monitoringConditionsAlcohol)) ||
     (order.enforcementZoneConditions ?? []).some(zone => {
@@ -148,7 +153,7 @@ const getItems = (order: Order): Answer[] => {
             ),
           },
         ),
-        isCurfewIncomplete(order.curfewConditions, org),
+        isCurfewIncomplete(order.curfewConditions, org) || isCurfewTimetableIncomplete(order.curfewTimeTable),
       ),
     )
   }

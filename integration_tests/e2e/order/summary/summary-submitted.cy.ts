@@ -535,7 +535,7 @@ context('Order Summary', () => {
             hdc: null,
             prarr: null,
             pilot: null,
-            isValid: true,
+            isValid: false,
             offenceType: null,
           },
         },

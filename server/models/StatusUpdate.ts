@@ -15,7 +15,8 @@ const StatusUpdateModel = z.object({
   id: z.string().uuid(),
   orderId: z.string().uuid(),
   orderVersionId: z.string().uuid(),
-  orderVersionType: OrderTypeEnum,
+  // explicitly marking CEASE order version type, was failing decoding the way it was coming back
+  orderVersionType: z.union([OrderTypeEnum, z.literal('CEASE')]),
   status: StatusUpdateStatusEnum,
   datetimeOfStatusChange: z.string().datetime({ offset: true }),
   statusUpdatedBy: z.string().nullable().optional(),
