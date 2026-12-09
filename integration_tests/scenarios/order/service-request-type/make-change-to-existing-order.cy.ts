@@ -10,7 +10,6 @@ import SearchPage from '../../../pages/search'
 import ConfirmVariationPage from '../../../pages/order/variation/confirmVariation'
 import ServiceRequestTypePage from '../../../e2e/order/variation/service-request-type/serviceRequestTypePage'
 import DeviceWearerCheckYourAnswersPage from '../../../pages/order/about-the-device-wearer/check-your-answers'
-import MonitoringConditionsCheckYourAnswersPage from '../../../pages/order/monitoring-conditions/check-your-answers'
 import InstallationAndRiskCheckRiskPage from '../../../pages/order/installation-and-risk/check-risk'
 import InstallationAndRiskCheckYourAnswersPage from '../../../pages/order/installation-and-risk/check-your-answers'
 import AttachmentSummaryPage from '../../../pages/order/attachments/summary'
@@ -19,6 +18,9 @@ import ReceiptPage from '../../../pages/order/receipt'
 import IsAddressChangePage from '../../../e2e/order/edit-order/is-address-change/isAddressChangePage'
 import createNewOrder from '../../../utils/scenario-flows/create-new-order.cy'
 import NotifyingOrganisationPage from '../../../e2e/order/interested-parties/notifying-organisation/notifyingOrganisationPage'
+import NewDocumentPage from '../../../pages/order/attachments/newDocument'
+import UploadLicencePage from '../../../pages/order/attachments/uploadLicence'
+import HavePhotoPage from '../../../pages/order/attachments/havePhoto'
 
 context('Service-Request-Types', () => {
   let orderSummaryPage: OrderSummaryPage
@@ -162,9 +164,18 @@ context('Service-Request-Types', () => {
     }
 
     Page.verifyOnPage(InstallationAndRiskCheckYourAnswersPage, 'Check your answers').saveAndReturnButton.click()
-    orderSummaryPage.electronicMonitoringTask.click()
-    Page.verifyOnPage(MonitoringConditionsCheckYourAnswersPage, 'Check your answers').saveAndReturnButton.click()
-    orderSummaryPage.additionalDocumentsTask.click()
+
+    const newDocumentPage = Page.verifyOnPage(NewDocumentPage)
+    newDocumentPage.form.needNewDocumentField.set('Yes')
+    newDocumentPage.form.saveAndContinueButton.click()
+
+    const uploadLicencePage = Page.verifyOnPage(UploadLicencePage)
+    uploadLicencePage.form.fillInWith({ file: files.licence })
+    uploadLicencePage.form.saveAndContinueButton.click()
+
+    const havePhotoPage = Page.verifyOnPage(HavePhotoPage)
+    havePhotoPage.form.havePhotoField.set('No')
+    havePhotoPage.form.saveAndContinueButton.click()
     Page.verifyOnPage(AttachmentSummaryPage).saveAndReturn()
 
     orderSummaryPage.submitOrderButton.click()
