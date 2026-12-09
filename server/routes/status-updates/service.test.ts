@@ -56,6 +56,12 @@ describe('StatusUpdateService', () => {
     await expect(service.getStatusUpdates({ orderId: statusUpdate.orderId, accessToken: 'token' })).rejects.toBe(error)
   })
 
+  it('returns no status updates when the API does not provide the status history endpoint', async () => {
+    get.mockRejectedValue(Object.assign(new Error('Not Found'), { status: 404 }))
+
+    await expect(service.getStatusUpdates({ orderId: statusUpdate.orderId, accessToken: 'token' })).resolves.toEqual([])
+  })
+
   it('rejects an invalid response', async () => {
     get.mockResolvedValue([{ id: 'nope' }])
 

@@ -151,6 +151,20 @@ const getStatusUpdates = (options: GetStatusUpdatesStubOptions): SuperAgentReque
     },
   })
 
+const stubDefaultStatusUpdates = (orderId: string): SuperAgentRequest =>
+  stubFor({
+    priority: 10,
+    request: {
+      method: 'GET',
+      urlPattern: `/cemo/api/orders/${orderId}/status-updates`,
+    },
+    response: {
+      status: 200,
+      headers: { 'Content-Type': 'application/json;charset=UTF-8' },
+      jsonBody: [],
+    },
+  })
+
 const versionStatusToStatusUpdate: Record<string, string> = {
   IN_PROGRESS: 'CREATED',
   SUBMITTED: 'SUBMITTED',
@@ -206,7 +220,7 @@ const defaultGetOrderOptions = {
   type: 'REQUEST',
 }
 
-const getOrder = (options: GetOrderStubOptions = defaultGetOrderOptions): SuperAgentRequest => {
+const getOrder = (options: GetOrderStubOptions = defaultGetOrderOptions): Promise<unknown> => {
   const stubOptions = { ...defaultGetOrderOptions, ...options }
   const order = mockApiOrder()
   const statusUpdates =
@@ -222,7 +236,7 @@ const getOrder = (options: GetOrderStubOptions = defaultGetOrderOptions): SuperA
         ]
       : []
 
-  return stubFor({
+  const orderStub = stubFor({
     request: {
       method: 'GET',
       urlPattern: `/cemo/api/orders/${stubOptions.id}`,
@@ -244,6 +258,7 @@ const getOrder = (options: GetOrderStubOptions = defaultGetOrderOptions): SuperA
           : null,
     },
   })
+  return Promise.all([orderStub, stubDefaultStatusUpdates(stubOptions.id)])
 }
 
 type GetVersionStubOptions = GetOrderStubOptions & {
@@ -329,28 +344,31 @@ type Attachment = {
 
 const getOrderWithAttachments = (
   options: GetOrderWithAttachmentStubOptions = defaultGetOrderOptions,
-): SuperAgentRequest =>
-  stubFor({
-    request: {
-      method: 'GET',
-      urlPattern: `/cemo/api/orders/${options.id}`,
-    },
-    response: {
-      status: options.httpStatus,
-      headers: { 'Content-Type': 'application/json;charset=UTF-8' },
-      jsonBody:
-        options.httpStatus === 200
-          ? {
-              ...mockApiOrder(),
-              id: options.id,
-              status: options.status,
-              additionalDocuments: options.attachments,
-              orderParameters: options.orderParameters,
-              fmsResultDate: options.fmsResultDate,
-            }
-          : null,
-    },
-  })
+): Promise<unknown> =>
+  Promise.all([
+    stubFor({
+      request: {
+        method: 'GET',
+        urlPattern: `/cemo/api/orders/${options.id}`,
+      },
+      response: {
+        status: options.httpStatus,
+        headers: { 'Content-Type': 'application/json;charset=UTF-8' },
+        jsonBody:
+          options.httpStatus === 200
+            ? {
+                ...mockApiOrder(),
+                id: options.id,
+                status: options.status,
+                additionalDocuments: options.attachments,
+                orderParameters: options.orderParameters,
+                fmsResultDate: options.fmsResultDate,
+              }
+            : null,
+      },
+    }),
+    stubDefaultStatusUpdates(options.id),
+  ])
 
 type GetVersionWithAttachmentStubOptions = GetOrderWithAttachmentStubOptions & {
   versionId: string
