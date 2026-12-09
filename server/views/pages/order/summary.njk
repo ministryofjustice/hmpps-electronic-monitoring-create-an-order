@@ -40,6 +40,10 @@
         {{ heading }}
       </h1>
 
+      {% if (order.status == 'SUBMITTED' or order.status == 'REJECTED') and createNewOrderVersionEnabled and not canCreateOrderVersion %}
+        <p class="govuk-body">{{ orderChangeBlockedMessage }}</p>
+      {% endif %}
+
       {% if isOrderRejected %}
         <p class="govuk-body">This form has been returned. You need to review the reason it has been returned, make any necessary changes, and resubmit it.</p>
       {% endif %}
@@ -192,11 +196,19 @@
         <div class="govuk-!-margin-top-5">
       <div class="govuk-button-group">
               {% if createNewOrderVersionEnabled %}
+                {% if canCreateOrderVersion %}
                 {{ govukButton({
                   text: "Make changes to this form",
                   id: "make-changes-button",
                   href: "/order/" + order.id + "/edit"
                 }) }}
+                {% else %}
+                {{ govukButton({
+                  text: "Make changes to this form",
+                  id: "make-changes-button",
+                  disabled: true
+                }) }}
+                {% endif %}
               {% endif %}
         {% if isOrderRejected %}
           {{ govukButton({
@@ -244,21 +256,18 @@
           {% if timelineItems | length %}
             {% set processedTimeLineItems = [] %}
             {% for item in timelineItems %}
-              {% if item.href %}
-                {% set itemHtml %}               
-                 <p> {{ item.text if item.text }} </p>
+              {% set itemHtml %}
+                <p> {{ item.text if item.text }} </p>
+                {% if item.href %}
                   <div class="govuk-!-margin-top-2">
-                    <a href="{{ item.href }}">View submitted form</a>
+                    <a href="{{ item.href }}">View this form</a>
                   </div>
-                {% endset %}
-              {% else %}
-                {% set itemHtml %}              
-                  <p> {{ item.text if item.text }} </p>
+                {% elif item.isCurrentVersion %}
                   <div class="govuk-!-margin-top-2">
                     <p>You are viewing this version of the form</p>
                   </div>
-                {% endset %}
-              {% endif %}
+                {% endif %}
+              {% endset %}
 
               {% set byLineHtml %}
                  {{ item.byline.text}}

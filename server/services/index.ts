@@ -27,7 +27,6 @@ import { createRedisClient } from '../data/redisClient'
 import RedisOrderChecklistStore from '../data/orderChecklistStore/redisOrderChecklistStore'
 import config from '../config'
 import InMemoryOrderChecklistStore from '../data/orderChecklistStore/inMemoryOrderChecklistStore'
-import IsRejectionService from '../routes/is-rejection/service'
 import MonitoringConditionsStoreService from '../routes/monitoring-conditions/monitoringConditionsStoreService'
 import InMemoryStore from '../routes/store/inMemoryStore'
 import MonitoringConditionsUpdateService from '../routes/monitoring-conditions/monitoringConditionsService'
@@ -51,6 +50,7 @@ import UpdateInterestedPartiesService from '../routes/interested-parties/interes
 import PostcodeService from '../routes/postcode-lookup/postcodeService'
 import SentencingActService from '../routes/sentencing-act-selection/SentencingActService'
 import SectionService from './sectionsService'
+import StatusUpdateService from '../routes/status-updates/service'
 import DeviceWearerSearchResultsService from '../routes/about-the-device-wearer/device-wearer-search-results/service'
 import DeviceWearerStoreService from '../routes/about-the-device-wearer/store/deviceWearerStoreService'
 import DeviceWearerAnswersService from '../routes/about-the-device-wearer/deviceWearerAnswersService'
@@ -84,7 +84,6 @@ export const services = () => {
   const curfewAdditionalDetailsService = new CurfewAdditionalDetailsService(cemoApiClient)
   const installationLocationService = new InstallationLocationService(cemoApiClient)
   const installationAppointmentService = new InstallationAppointmentService(cemoApiClient)
-  const isRejectionService = new IsRejectionService(cemoApiClient)
   const store = config.redis.enabled ? new RedisStore(createRedisClient()) : new InMemoryStore()
   const monitoringConditionsStoreService = new MonitoringConditionsStoreService(store)
   const monitoringConditionsUpdateService = new MonitoringConditionsUpdateService(cemoApiClient)
@@ -124,6 +123,7 @@ export const services = () => {
 
   const fmsRequestService = new FmsRequestService(cemoApiClient)
   const featureFlagService = new FeatureFlagService(config.apis.flipt)
+  const statusUpdateService = new StatusUpdateService(cemoApiClient)
   return {
     featureFlagService,
     alcoholMonitoringService,
@@ -151,7 +151,6 @@ export const services = () => {
     installationLocationService,
     installationAppointmentService,
     orderChecklistService,
-    isRejectionService,
     monitoringConditionsStoreService,
     monitoringConditionsUpdateService,
     removeMonitoringTypeService,
@@ -170,6 +169,7 @@ export const services = () => {
     sentencingActService,
     deviceWearerSearchResultsService,
     deviceWearerAnswersService,
+    statusUpdateService,
   }
 }
 
@@ -194,7 +194,6 @@ export {
   ProbationDeliveryUnitService,
   InstallationLocationService,
   OrderChecklistService,
-  IsRejectionService,
   MonitoringConditionsStoreService,
   MonitoringConditionsUpdateService,
   RemoveMonitoringTypeService,
@@ -207,4 +206,5 @@ export {
   MappaService,
   SectionService as SectionsService,
   SentencingActService,
+  StatusUpdateService,
 }

@@ -5,6 +5,7 @@ import { SanitisedError } from '../sanitisedError'
 import OrderService from './orderService'
 import { VersionInformation } from '../models/VersionInformation'
 import mockApiOrder from '../../integration_tests/utils/data/ApiOrder'
+import { isAcceptedOrderForChange } from '../utils/orderVersionEligibility'
 
 jest.mock('../data/restClient')
 
@@ -105,8 +106,77 @@ describe('Order Service', () => {
         path: '/api/orders/123456789',
         token: 'token',
       })
+      expect(mockRestClient.get).toHaveBeenCalledTimes(1)
       expect(order).toEqual(mockNewOrder)
     })
+
+    it('retains embedded status observations needed for amendment eligibility', async () => {
+      const statusUpdates = [
+        {
+          id: uuidv4(),
+          versionId: mockId,
+          status: 'ACCEPTED',
+          datetimeOfStatusChange: '2026-01-01T12:00:00Z',
+          statusUpdateReasons: [],
+        },
+      ]
+      mockRestClient.get.mockResolvedValue({ ...mockApiResponse, status: 'SUBMITTED', canAmend: true, statusUpdates })
+
+      const order = await new OrderService(mockRestClient).getOrder({ accessToken: 'token', orderId: mockId })
+
+      expect(order.statusUpdates).toEqual(statusUpdates)
+      expect(isAcceptedOrderForChange(order)).toBe(true)
+    })
+
+    it.each(['REQUEST', 'AMEND_ORIGINAL_REQUEST', 'VARIATION', 'REINSTALL_DEVICE'] as const)(
+      'should resolve a legacy rejection from the nearest preceding %s version',
+      async sourceType => {
+        const legacyOrder = { ...mockApiResponse, type: 'REJECTED', status: 'REJECTED', canAmend: true }
+        const version = (versionNumber: number, type: VersionInformation['type']): VersionInformation => ({
+          orderId: mockId,
+          versionId: versionNumber === 3 ? mockId : uuidv4(),
+          versionNumber,
+          type,
+          status: 'SUBMITTED',
+        })
+        mockRestClient.get
+          .mockResolvedValueOnce(legacyOrder)
+          .mockResolvedValueOnce([
+            version(0, 'REQUEST'),
+            version(4, 'REQUEST'),
+            version(2, 'REJECTED'),
+            version(3, 'REJECTED'),
+            version(1, sourceType),
+          ])
+
+        const orderService = new OrderService(mockRestClient)
+        const order = await orderService.getOrder({ accessToken: 'token', orderId: mockId })
+
+        expect(order.type).toBe('REJECTED')
+        expect(order.amendmentSourceType).toBe(sourceType)
+        expect(mockRestClient.get).toHaveBeenLastCalledWith({
+          path: `/api/orders/${mockId}/versions`,
+          token: 'token',
+        })
+      },
+    )
+
+    it.each(['unavailable', 'empty'] as const)(
+      'should keep the order viewable without guessing the source type when legacy history is %s',
+      async history => {
+        const legacyOrder = { ...mockApiResponse, type: 'REJECTED', status: 'REJECTED', canAmend: true }
+        mockRestClient.get.mockResolvedValueOnce(legacyOrder)
+        if (history === 'unavailable') mockRestClient.get.mockRejectedValueOnce(mock404Error)
+        else mockRestClient.get.mockResolvedValueOnce([])
+
+        const orderService = new OrderService(mockRestClient)
+
+        const order = await orderService.getOrder({ accessToken: 'token', orderId: mockId })
+
+        expect(order).toEqual(expect.objectContaining({ id: mockId, type: 'REJECTED', canAmend: true }))
+        expect(order.amendmentSourceType).toBeUndefined()
+      },
+    )
 
     it('should throw an error if the api returns an invalid object', async () => {
       expect.assertions(1)
@@ -137,23 +207,22 @@ describe('Order Service', () => {
     })
   })
 
-  describe('createVariationFromExisting', () => {
+  describe('amendOrder', () => {
     const mockAccessToken = 'ABC'
     const mockOrderId = '123456'
 
-    it('should post a "create variation from existing order" request to the api', async () => {
-      mockRestClient.post.mockResolvedValue(mockApiResponse)
+    it('should post without a body and parse the amendment response', async () => {
+      const response = { order: mockApiResponse, outcome: 'ACCEPTED' }
+      mockRestClient.post.mockResolvedValue(response)
 
       const orderService = new OrderService(mockRestClient)
-      await orderService.createVariationFromExisting({
-        accessToken: mockAccessToken,
-        orderId: mockOrderId,
-      })
+      const amendment = await orderService.amendOrder({ accessToken: mockAccessToken, orderId: mockOrderId })
 
       expect(mockRestClient.post).toHaveBeenCalledWith({
-        path: `/api/orders/${mockOrderId}/copy-as-variation`,
+        path: `/api/orders/${mockOrderId}/amend`,
         token: mockAccessToken,
       })
+      expect(amendment).toEqual({ order: mockNewOrder, outcome: 'ACCEPTED' })
     })
 
     it('should propagate errors from the api', async () => {
@@ -161,7 +230,7 @@ describe('Order Service', () => {
 
       try {
         const orderService = new OrderService(mockRestClient)
-        await orderService.createVariationFromExisting({
+        await orderService.amendOrder({
           accessToken: mockAccessToken,
           orderId: mockOrderId,
         })
@@ -171,6 +240,7 @@ describe('Order Service', () => {
       }
     })
   })
+
   describe('get versions', () => {
     const createVersionInformation = (override: Partial<VersionInformation> = {}): VersionInformation => {
       return {
