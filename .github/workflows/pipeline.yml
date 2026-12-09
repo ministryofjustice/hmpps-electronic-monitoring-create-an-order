@@ -49,7 +49,7 @@ jobs:
     needs: [node_build]
     secrets: inherit
     with:      
-      spec-file-patterns: 'integration_tests/e2e/**/*'
+      spec-file-patterns: 'integration_tests/e2e/**/*.cy.ts'
   node_scenario_tests:   
     name: node scenario tests
     uses: ./.github/workflows/node_scenario_tests.yml # WORKFLOW_VERSION

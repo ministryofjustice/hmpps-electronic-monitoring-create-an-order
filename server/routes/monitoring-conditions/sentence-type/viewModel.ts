@@ -1,3 +1,4 @@
+import { NotifyingOrganisation } from '../../../models/NotifyingOrganisation'
 import { MonitoringConditions } from '../model'
 import { ViewModel } from '../../../models/view-models/utils'
 import { ValidationResult } from '../../../models/Validation'
@@ -12,7 +13,18 @@ export type SentenceTypeModel = ViewModel<Pick<MonitoringConditions, 'sentenceTy
   orderType: MonitoringConditions['orderType']
 }
 
-export const getQuestions = (orderType: MonitoringConditions['orderType']): SentenceTypeQuestion[] => {
+const getCommunityYroQuestion = (notifyingOrganisation?: NotifyingOrganisation): SentenceTypeQuestion[] => {
+  if (notifyingOrganisation === 'PROBATION') {
+    return []
+  }
+
+  return [{ question: 'Youth Rehabilitation Order (YRO)', value: 'COMMUNITY_YRO' }]
+}
+
+export const getQuestions = (
+  orderType: MonitoringConditions['orderType'],
+  notifyingOrganisation?: NotifyingOrganisation,
+): SentenceTypeQuestion[] => {
   switch (orderType) {
     case 'POST_RELEASE':
       return [
@@ -34,7 +46,7 @@ export const getQuestions = (orderType: MonitoringConditions['orderType']): Sent
       return [
         { question: 'Supervision Default Order', value: 'COMMUNITY_SDO' },
         { question: 'Suspended Sentence', value: 'COMMUNITY_SUSPENDED_SENTENCE' },
-        { question: 'Youth Rehabilitation Order (YRO)', value: 'COMMUNITY_YRO' },
+        ...getCommunityYroQuestion(notifyingOrganisation),
         { question: 'The sentence they have been given is not in the list', value: 'COMMUNITY' },
       ]
     case 'BAIL':
@@ -52,6 +64,7 @@ const constructModel = (
   orderType: MonitoringConditions['orderType'],
   data: MonitoringConditions,
   errors: ValidationResult,
+  notifyingOrganisation?: NotifyingOrganisation,
 ): SentenceTypeModel => {
   const pageHeading =
     orderType === 'BAIL'
@@ -61,7 +74,7 @@ const constructModel = (
   const model: SentenceTypeModel = {
     pageHeading,
     sentenceType: { value: data.sentenceType || '' },
-    sentenceTypeQuestions: getQuestions(orderType),
+    sentenceTypeQuestions: getQuestions(orderType, notifyingOrganisation),
     errorSummary: null,
     orderType,
   }

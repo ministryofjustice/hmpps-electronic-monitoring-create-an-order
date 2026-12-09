@@ -23,6 +23,7 @@ jobs:
     with:
       repository: ministryofjustice/hmpps-electronic-monitoring-create-an-order
       spec-file-patterns: ${{ inputs.spec-file-patterns }}
+      timings-cache-key: 'cypress-timings-scenarios'
     permissions:
       contents: read
 
@@ -44,10 +45,12 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      - name: Docker compose up
+        run: docker compose -f ./.github/docker-compose-scenario.yml up -d
+
       - uses: ministryofjustice/hmpps-assess-risks-and-needs-github-actions/.github/actions/cypress/create_timings_file@v1
         with:
           timings: ${{ needs.get-timings.outputs.timings }}
-
 
       - name: Use Node.js ${{ inputs.node_version_file }}
         uses: actions/setup-node@v6
@@ -73,18 +76,14 @@ jobs:
       - name: Init testing framework if necessary
         run: npm run int-test-init:ci --if-present
 
-      - name: Docker compose up
-        run : |
-          docker compose -f ./.github/docker-compose-scenario.yml up -d
-          sleep 65 # Give it a few seconds to start
-          docker ps
-    
-      - name: Prepare and run integration tests
-        id: integration-tests
-        shell: bash
-        run: |          
-          nohup npm run start-scenarios &
-          sleep 5
+      - name: Wait for CEMO API running in docker
+        run: curl -sf --retry 90 --retry-delay 2 --retry-all-errors -o /dev/null http://localhost:8080/health/ping
+
+      - name: Start CEMO UI
+        run: npm run start-scenarios > cemo_ui.log 2>&1 &
+
+      - name: Wait for CEMO UI
+        run: curl -sf --retry 90 --retry-delay 2 --retry-all-errors -o /dev/null http://localhost:3007/ping
 
       - name: Run split Cypress tests 
         uses: cypress-io/github-action@v7.4.1
@@ -128,3 +127,4 @@ jobs:
       repository: ministryofjustice/hmpps-electronic-monitoring-create-an-order
       initial-timings: ${{ needs.get-timings.outputs.timings }}
       updated-timings: ${{ toJSON(needs.scenario_test.outputs) }}
+      timings-cache-key: 'cypress-timings-scenarios'
