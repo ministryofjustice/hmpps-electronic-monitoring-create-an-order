@@ -34,7 +34,13 @@ const createOrderRouter = (
     featureFlagService,
   } = services
 
-  const orderController = new OrderController(orderService, sectionService, statusUpdateService, telemetryService, featureFlagService)
+  const orderController = new OrderController(
+    orderService,
+    sectionService,
+    statusUpdateService,
+    telemetryService,
+    featureFlagService,
+  )
 
   const receiptController = new ReceiptController(fmsRequestService)
   const specialOrderController = new SpecialOrderController()

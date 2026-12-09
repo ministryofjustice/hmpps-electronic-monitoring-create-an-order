@@ -126,7 +126,7 @@ export default class OrderController {
       sections,
       submissionEnabled,
       submissionDisabledMessage,
-       error: isStaleProcessingError ? ORDER_CHANGE_STATUS_CHANGED_MESSAGE : error,
+      error: isStaleProcessingError ? ORDER_CHANGE_STATUS_CHANGED_MESSAGE : error,
       createNewOrderVersionEnabled: isMostRecentVersion,
 
       timelineItems: TimelineModel.mapToTimelineItems(

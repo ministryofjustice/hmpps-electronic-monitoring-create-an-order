@@ -49,27 +49,33 @@ describe('OrderController', () => {
       getVariantMessage: jest.fn().mockResolvedValue('Submissions paused'),
     } as unknown as jest.Mocked<FeatureFlagService>
 
-    orderController = new OrderController(mockOrderService, sectionService, telemetryService,featureFlagService)
+    orderController = new OrderController(
+      mockOrderService,
+      sectionService,
+      statusUpdateService,
+      telemetryService,
+      featureFlagService,
+    )
     mockOrderService.amendOrder = jest.fn().mockResolvedValue({ order: getMockOrder(), outcome: 'ACCEPTED' })
+  })
+  describe('summary submission flag', () => {
+    it.each([true, false])('passes submissionEnabled=%s to the view', async enabled => {
+      featureFlagService.isEnabled.mockResolvedValue(enabled)
+      const req = createMockRequest({ order: getMockOrder(), flash: jest.fn() })
+      const res = createMockResponse()
+      req.flash = jest.fn().mockReturnValue([])
 
-    describe('summary submission flag', () => {
-      it.each([true, false])('passes submissionEnabled=%s to the view', async enabled => {
-        featureFlagService.isEnabled.mockResolvedValue(enabled)
-        const req = createMockRequest({ order: getMockOrder(), flash: jest.fn() })
-        const res = createMockResponse()
-        req.flash = jest.fn().mockReturnValue([])
+      await orderController.summary(req, res, jest.fn())
 
-        await orderController.summary(req, res, jest.fn())
-
-        expect(featureFlagService.isEnabled).toHaveBeenCalledWith('submission-enabled', expect.any(String), {}, true)
-        expect(res.render).toHaveBeenCalledWith(
-          'pages/order/summary',
-          expect.objectContaining({
-            submissionEnabled: enabled,
-            submissionDisabledMessage: enabled ? '' : 'Submissions paused',
-          }),
-        )
-      })
+      expect(featureFlagService.isEnabled).toHaveBeenCalledWith('submission-enabled', expect.any(String), {}, true)
+      expect(res.render).toHaveBeenCalledWith(
+        'pages/order/summary',
+        expect.objectContaining({
+          submissionEnabled: enabled,
+          submissionDisabledMessage: enabled ? '' : 'Submissions paused',
+        }),
+      )
+    })
   })
 
   describe('summary', () => {
