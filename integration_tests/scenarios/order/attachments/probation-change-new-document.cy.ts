@@ -106,6 +106,13 @@ context('Attachments', () => {
       response: { result: [{ id: uuidv4(), message: '' }] },
     })
 
+    // Awaiting validation means EMS accepted the order, so it can be amended
+    cy.task('stubFMSGetCaseState', {
+      httpStatus: 200,
+      caseId: fmsCaseId,
+      state: '11',
+    })
+
     stubAttachments(files, fmsCaseId, hmppsDocumentId, true)
   })
 

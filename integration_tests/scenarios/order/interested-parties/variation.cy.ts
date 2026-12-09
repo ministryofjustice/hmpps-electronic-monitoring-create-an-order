@@ -110,7 +110,12 @@ context('Interested parties flow', () => {
       it(`uses the correct replacement family for a ${sourceType} returned order with ${rejectedMarker ? 'a historical REJECTED marker' : 'REJECTED lifecycle status'}`, () => {
         cy.task('setFeatureFlags', { SERVICE_REQUEST_TYPE_ENABLED: false })
         cy.signIn()
-        fillInNewOrder({ files, newDeviceWearerFlow: true })
+        fillInNewOrder({
+          // Fixed future start date so routing does not depend on the month the suite runs in
+          startDate: new Date(new Date(Date.now() + 1000 * 60 * 60 * 24 * 15).setHours(0, 0, 0, 0)),
+          files,
+          newDeviceWearerFlow: true,
+        })
 
         cy.location('pathname').then(pathname => {
           const orderId = pathname.split('/')[2]
@@ -124,7 +129,7 @@ context('Interested parties flow', () => {
             cy.visit(`/order/${orderId}/summary`)
             Page.verifyOnPage(OrderSummaryPage).makeChanges()
             Page.verifyOnPage(ConfirmVariationPage).confirm()
-            Page.verifyOnPage(OrderSummaryPage)
+            Page.verifyOnPage(NotifyingOrganisationPage)
             cy.task('setScenarioOrderVersion', {
               orderId,
               status: 'REJECTED',
