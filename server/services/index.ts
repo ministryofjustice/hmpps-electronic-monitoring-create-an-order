@@ -35,6 +35,7 @@ import RedisStore from '../routes/store/redisStore'
 import RemoveMonitoringTypeService from '../routes/monitoring-conditions/remove-monitoring-type/service'
 import ServiceRequestTypeService from '../routes/variations/serviceRequestTypeService'
 import FmsRequestService from './fmsRequestService'
+import FeatureFlagService from './featureFlagService'
 import DapoService from '../routes/installation-and-risk/dapo/service'
 import OffenceService from '../routes/installation-and-risk/offence/service'
 import UserCohortService from './userCohortService'
@@ -122,7 +123,9 @@ export const services = () => {
   const deviceWearerSearchResultsService = new DeviceWearerSearchResultsService(cemoApiClient)
 
   const fmsRequestService = new FmsRequestService(cemoApiClient)
+  const featureFlagService = new FeatureFlagService(config.apis.flipt)
   return {
+    featureFlagService,
     alcoholMonitoringService,
     applicationInfo,
     attachmentService,

@@ -20,6 +20,7 @@ const createOrderRouter = (
     | 'fmsRequestService'
     | 'isRejectionService'
     | 'serviceRequestTypeService'
+    | 'featureFlagService'
   >,
 ): Router => {
   const { router, get, post, viewUpdate } = createFeatureRouter()
@@ -31,9 +32,10 @@ const createOrderRouter = (
     fmsRequestService,
     isRejectionService,
     serviceRequestTypeService,
+    featureFlagService,
   } = services
 
-  const orderController = new OrderController(orderService, sectionService, telemetryService)
+  const orderController = new OrderController(orderService, sectionService, telemetryService, featureFlagService)
   const receiptController = new ReceiptController(fmsRequestService)
   const isRejectionController = new IsRejectionController(isRejectionService)
   const specialOrderController = new SpecialOrderController()

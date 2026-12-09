@@ -9,6 +9,7 @@ import isVariationType from '../utils/order/isVariationType'
 import TimelineModel from '../models/view-models/timelineModel'
 import { Order } from '../models/Order'
 import SectionService from '../services/sectionsService'
+import FeatureFlagService from '../services/featureFlagService'
 import getIneligibleMonitoringConditionsErrors from '../utils/order/ineligibleMonitoringConditions'
 
 export default class OrderController {
@@ -16,6 +17,7 @@ export default class OrderController {
     private readonly orderService: OrderService,
     private readonly sectionService: SectionService,
     private readonly telemetryService: TelemetryService,
+    private readonly featureFlagService: FeatureFlagService,
   ) {}
 
   create: RequestHandler = async (req: Request, res: Response) => {
@@ -83,9 +85,17 @@ export default class OrderController {
 
     const sections = await this.sectionService.getSectionsForOrder(order, versionId, isNewOrderVariation, cohort)
 
+    const flagEntityId = res.locals.user.username ?? order.id
+    const submissionEnabled = await this.featureFlagService.isEnabled('submission-enabled', flagEntityId, {}, true)
+    const submissionDisabledMessage = submissionEnabled
+      ? ''
+      : await this.featureFlagService.getVariantMessage('submission-disabled-message', flagEntityId)
+
     res.render('pages/order/summary', {
       order: req.order,
       sections,
+      submissionEnabled,
+      submissionDisabledMessage,
       error: error && error.length > 0 ? error[0] : undefined,
       createNewOrderVersionEnabled: isMostRecentVersion,
 

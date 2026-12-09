@@ -1379,6 +1379,68 @@ context('Order Summary', () => {
       page.submitOrderButton.should('not.be.disabled')
     })
 
+    it('should disable submit button and show the message banner when submission is disabled', () => {
+      const message = 'Submissions are paused for maintenance'
+      cy.task('stubFeatureFlags', {
+        booleanFlags: { 'submission-enabled': false },
+        variantFlags: {
+          'submission-disabled-message': `{"message":"${message}"}`,
+        },
+      })
+      // The app polls Flipt every FLIPT_UPDATE_INTERVAL_SECONDS (1s in feature.env)
+      // eslint-disable-next-line cypress/no-unnecessary-waiting
+      cy.wait(2000)
+
+      let page = Page.visit(OrderTasksPage, { orderId: mockOrderId })
+      page.interestedPartiesTask.link.click()
+      const ipCYApage = Page.verifyOnPage(
+        InterestedPartiesCheckYourAnswersPage,
+        { orderId: mockOrderId },
+        {},
+        'Check your answers',
+      )
+      ipCYApage.saveAndReturnButton.click()
+
+      const dwCYApage = Page.verifyOnPage(
+        DeviceWearerCheckYourAnswersPage,
+        { orderId: mockOrderId },
+        {},
+        'Check your answers',
+      )
+      dwCYApage.saveAndReturnButton.click()
+
+      const monitoringConditionCyaPage = Page.verifyOnPage(
+        MonitoringConditionsCheckYourAnswersPage,
+        { orderId: mockOrderId },
+        {},
+        'Check your answers',
+      )
+      monitoringConditionCyaPage.saveAndReturnButton.click()
+
+      const riskInformationCyaPage = Page.verifyOnPage(
+        InstallationAndRiskCheckYourAnswersPage,
+        { orderId: mockOrderId },
+        {},
+        'Check your answers',
+      )
+      riskInformationCyaPage.saveAndReturnButton.click()
+
+      const attachmentSummaryPage = Page.verifyOnPage(
+        AttachmentSummaryPage,
+        { orderId: mockOrderId },
+        {},
+        'Check your answers',
+      )
+      attachmentSummaryPage.backToSummaryButton.click()
+      page = Page.verifyOnPage(OrderTasksPage, { orderId: mockOrderId })
+      page.submitOrderButton.should('be.disabled')
+      page.submissionDisabledBanner.should('contain.text', message)
+
+      cy.task('stubFeatureFlags', { booleanFlags: { 'submission-enabled': true } })
+      // eslint-disable-next-line cypress/no-unnecessary-waiting
+      cy.wait(2000)
+    })
+
     it('does not show the timeline', () => {
       Page.visit(OrderTasksPage, { orderId: mockOrderId })
 
