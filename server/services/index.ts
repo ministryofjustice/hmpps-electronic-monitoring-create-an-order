@@ -194,7 +194,6 @@ export {
   ProbationDeliveryUnitService,
   InstallationLocationService,
   OrderChecklistService,
-  IsRejectionService,
   MonitoringConditionsStoreService,
   MonitoringConditionsUpdateService,
   RemoveMonitoringTypeService,
