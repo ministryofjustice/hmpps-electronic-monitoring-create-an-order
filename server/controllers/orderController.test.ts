@@ -40,7 +40,7 @@ describe('OrderController', () => {
       isEnabled: jest.fn().mockResolvedValue(true),
       getVariantMessage: jest.fn().mockResolvedValue('Submissions paused'),
     } as unknown as jest.Mocked<FeatureFlagService>
-    orderController = new OrderController(mockOrderService, sectionService, telemetryService,featureFlagService)
+    orderController = new OrderController(mockOrderService, sectionService, telemetryService, featureFlagService)
   })
 
   describe('summary submission flag', () => {
