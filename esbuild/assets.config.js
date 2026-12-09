@@ -1,6 +1,6 @@
-const fs = require('node:fs')
-const path = require('node:path')
 
+const path = require('node:path')
+const { clean } = require('esbuild-plugin-clean')
 const { copy } = require('esbuild-plugin-copy')
 const { sassPlugin } = require('esbuild-sass-plugin')
 const manifestPlugin = require('esbuild-plugin-manifest')
@@ -39,14 +39,9 @@ const buildAssets = buildConfig => {
     external: ['/assets/*'],
     bundle: true,
     plugins: [
-      {
-        name: 'clean',
-        setup: build => {
-          build.onStart(() => {
-            glob.sync(buildConfig.assets.clear).forEach(p => fs.rmSync(p, { recursive: true, force: true }))
-          })
-        },
-      },
+     clean({
+        patterns: glob.sync(buildConfig.assets.clear),
+      }),
       manifestPlugin({
         generate: entries =>
           Object.fromEntries(Object.entries(entries).map(paths => paths.map(p => p.replace(/^dist\//, '/')))),
