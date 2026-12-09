@@ -93,6 +93,7 @@
   },
   "dependencies": {
     "@aws-sdk/client-sqs": "^3.1071.0",
+    "@flipt-io/flipt-client-js": "0.7.0",
     "@ministryofjustice/frontend": "^5.2.1",
     "@opentelemetry/resources": "2.12.0",
     "@secretlint/secretlint-rule-pattern": "^11.7.1",
@@ -163,7 +164,6 @@
     "cypress-parallel": "^0.15.0",
     "dotenv": "^17.4.2",
     "esbuild": "0.28.1",
-    "esbuild-plugin-clean": "^1.0.1",
     "esbuild-plugin-copy": "^2.1.1",
     "esbuild-plugin-manifest": "^1.0.5",
     "esbuild-sass-plugin": "^3.7.0",
@@ -218,8 +218,9 @@
       "moment": "^2.31.0"
     },
     "cross-spawn": "7.1.2",
-    "glob@10 || 13": "^14.0.6",
+    "glob@10 || 11 || 13": "^14.0.6",
     "minimatch@10 || 11": "^11.0.9",
-    "tar": "^8.0.5"
+    "tar": "^8.0.5",
+    "@opentelemetry/instrumentation-http": "^0.222.0"
   }
 }

@@ -14,14 +14,26 @@ import ReturnReasonsController from '../return-reasons/controller'
 const createOrderRouter = (
   services: Pick<
     Services,
-    'orderService' | 'sectionService' | 'fmsRequestService' | 'isRejectionService' | 'serviceRequestTypeService'
+    | 'orderService'
+    | 'sectionService'
+    | 'fmsRequestService'
+    | 'isRejectionService'
+    | 'serviceRequestTypeService'
+    | 'featureFlagService'
   >,
 ): Router => {
   const { router, get, post, viewUpdate } = createFeatureRouter()
 
-  const { orderService, sectionService, fmsRequestService, isRejectionService, serviceRequestTypeService } = services
+  const {
+    orderService,
+    sectionService,
+    fmsRequestService,
+    isRejectionService,
+    serviceRequestTypeService,
+    featureFlagService,
+  } = services
 
-  const orderController = new OrderController(orderService, sectionService)
+  const orderController = new OrderController(orderService, sectionService, featureFlagService)
   const receiptController = new ReceiptController(fmsRequestService)
   const isRejectionController = new IsRejectionController(isRejectionService)
   const specialOrderController = new SpecialOrderController()

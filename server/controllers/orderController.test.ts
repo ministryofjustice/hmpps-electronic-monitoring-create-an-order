@@ -7,6 +7,7 @@ import ConfirmationPageViewModel from '../models/view-models/confirmationPage'
 import OrderService from '../services/orderService'
 import OrderController from './orderController'
 import SectionService from '../services/sectionsService'
+import FeatureFlagService from '../services/featureFlagService'
 
 jest.mock('../services/auditService')
 jest.mock('../services/orderService')
@@ -18,6 +19,7 @@ describe('OrderController', () => {
   let mockOrderService: jest.Mocked<OrderService>
   let orderController: OrderController
   let sectionService: jest.Mocked<SectionService>
+  let featureFlagService: jest.Mocked<FeatureFlagService>
 
   beforeEach(() => {
     mockRestClient = new RestClient('cemoApi', {
@@ -30,7 +32,31 @@ describe('OrderController', () => {
     sectionService = {
       getSectionsForOrder: jest.fn().mockReturnValue(Promise.resolve([])),
     } as unknown as jest.Mocked<SectionService>
-    orderController = new OrderController(mockOrderService, sectionService)
+    featureFlagService = {
+      isEnabled: jest.fn().mockResolvedValue(true),
+      getVariantMessage: jest.fn().mockResolvedValue('Submissions paused'),
+    } as unknown as jest.Mocked<FeatureFlagService>
+    orderController = new OrderController(mockOrderService, sectionService, featureFlagService)
+  })
+
+  describe('summary submission flag', () => {
+    it.each([true, false])('passes submissionEnabled=%s to the view', async enabled => {
+      featureFlagService.isEnabled.mockResolvedValue(enabled)
+      const req = createMockRequest({ order: getMockOrder(), flash: jest.fn() })
+      const res = createMockResponse()
+      req.flash = jest.fn().mockReturnValue([])
+
+      await orderController.summary(req, res, jest.fn())
+
+      expect(featureFlagService.isEnabled).toHaveBeenCalledWith('submission-enabled', expect.any(String), {}, true)
+      expect(res.render).toHaveBeenCalledWith(
+        'pages/order/summary',
+        expect.objectContaining({
+          submissionEnabled: enabled,
+          submissionDisabledMessage: enabled ? '' : 'Submissions paused',
+        }),
+      )
+    })
   })
 
   describe('summary', () => {
