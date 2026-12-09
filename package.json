@@ -219,7 +219,7 @@
       "moment": "^2.31.0"
     },
     "cross-spawn": "7.1.2",
-    "glob@10 || 11 || 13": "^14.0.6",
+    "glob@10 || 13": "^14.0.6",
     "minimatch@10 || 11": "^11.0.9",
     "tar": "^8.0.5",
     "@opentelemetry/instrumentation-http": "^0.222.0"
