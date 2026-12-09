@@ -80,9 +80,10 @@ jobs:
         continue-on-error: true
         run: |
           gh extension install actions/gh-actions-cache
-          gh actions-cache delete ${{ inputs.timings-cache-key }} --branch ${{ github.ref }} --confirm
+          gh actions-cache delete ${{ inputs.timings-cache-key }} --branch "$BRANCH_REF"--confirm
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BRANCH_REF: ${{ github.ref }}
       - name: Cache timings
         uses: actions/cache/save@v4
         with:
