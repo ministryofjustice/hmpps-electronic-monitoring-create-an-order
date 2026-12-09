@@ -1,65 +1,83 @@
-
+const { spawn } = require('node:child_process')
 const path = require('node:path')
-const { clean } = require('esbuild-plugin-clean')
-const { copy } = require('esbuild-plugin-copy')
-const { sassPlugin } = require('esbuild-sass-plugin')
-const manifestPlugin = require('esbuild-plugin-manifest')
-const esbuild = require('esbuild')
+
 const { glob } = require('glob')
+const chokidar = require('chokidar')
+const buildAssets = require('./assets.config')
+const buildApp = require('./app.config')
+
+const cwd = process.cwd()
 
 /**
- * Copy additional assets into distribution
- * @type {BuildStep}
+ * Configuration for build steps
+ * @type {BuildConfig}
  */
-const buildAdditionalAssets = buildConfig => {
-  return esbuild.build({
-    outdir: buildConfig.assets.outDir,
-    plugins: [
-      copy({
-        resolveFrom: 'cwd',
-        assets: buildConfig.assets.copy,
-      }),
+const buildConfig = {
+  isProduction: process.env.NODE_ENV === 'production',
+
+  app: {
+    outDir: path.join(cwd, 'dist'),
+    entryPoints: glob
+      .sync([path.join(cwd, '*.ts'), path.join(cwd, 'server/**/*.ts')])
+      .filter(file => !file.endsWith('.test.ts')),
+    copy: [
+      {
+        from: path.join(cwd, 'server/views/**/*'),
+        to: path.join(cwd, 'dist/server/views'),
+      },
     ],
-  })
-}
+  },
 
-/**
- * Build scss and javascript assets
- * @type {BuildStep}
- */
-const buildAssets = buildConfig => {
-  return esbuild.build({
-    entryPoints: buildConfig.assets.entryPoints,
-    outdir: buildConfig.assets.outDir,
-    entryNames: '[ext]/app.[hash]',
-    minify: buildConfig.isProduction,
-    sourcemap: !buildConfig.isProduction,
-    platform: 'browser',
-    target: 'es2018',
-    external: ['/assets/*'],
-    bundle: true,
-    plugins: [
-     clean({
-        patterns: glob.sync(buildConfig.assets.clear),
-      }),
-      manifestPlugin({
-        generate: entries =>
-          Object.fromEntries(Object.entries(entries).map(paths => paths.map(p => p.replace(/^dist\//, '/')))),
-      }),
-      sassPlugin({
-        quietDeps: true,
-        loadPaths: [process.cwd(), path.join(process.cwd(), 'node_modules')],
-      }),
+  assets: {
+    outDir: path.join(cwd, 'dist/assets'),
+    entryPoints: glob.sync([path.join(cwd, 'assets/js/index.js'), path.join(cwd, 'assets/scss/application.scss')]),
+    copy: [
+      {
+        from: path.join(cwd, 'assets/images/**/*'),
+        to: path.join(cwd, 'dist/assets/images'),
+      },
     ],
-  })
+    clear: glob.sync([path.join(cwd, 'dist/assets/{css,js}')]),
+  },
 }
 
-/**
- * @param {BuildConfig} buildConfig
- * @returns {Promise}
- */
-module.exports = buildConfig => {
-  process.stderr.write('\u{1b}[1m\u{2728} Building assets...\u{1b}[0m\n')
+const main = () => {
+  /**
+   * @type {chokidar.WatchOptions}
+   */
+  const chokidarOptions = {
+    persistent: true,
+    ignoreInitial: true,
+  }
 
-  return Promise.all([buildAssets(buildConfig), buildAdditionalAssets(buildConfig)])
+  const args = process.argv
+  if (args.includes('--build')) {
+    Promise.all([buildApp(buildConfig), buildAssets(buildConfig)]).catch(e => {
+      process.stderr.write(`${e}\n`)
+      process.exit(1)
+    })
+  }
+
+  if (args.includes('--dev-server')) {
+    let serverProcess = null
+    chokidar.watch(['dist']).on('all', () => {
+      if (serverProcess) serverProcess.kill()
+      serverProcess = spawn('node', ['-r', 'dotenv/config', 'dist/server.js'], { stdio: 'inherit' })
+    })
+  }
+
+  if (args.includes('--watch')) {
+    process.stderr.write('\u{1b}[1m\u{1F52D} Watching for changes...\u{1b}[0m\n')
+    // Assets
+    chokidar
+      .watch(['assets/**/*'], chokidarOptions)
+      .on('all', () => buildAssets(buildConfig).catch(e => process.stderr.write(`${e}\n`)))
+
+    // App
+    chokidar
+      .watch(['server/**/*'], { ...chokidarOptions, ignored: ['**/*.test.ts'] })
+      .on('all', () => buildApp(buildConfig).catch(e => process.stderr.write(`${e}\n`)))
+  }
 }
+
+main()
