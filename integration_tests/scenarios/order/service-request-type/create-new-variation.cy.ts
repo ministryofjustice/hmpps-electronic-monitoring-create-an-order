@@ -120,6 +120,7 @@ context('Service-Request-Types', () => {
       fillInResponsibleOrganisationDetails: false,
       isPastDatedProbationVariation:
         option === 'I need to change something else in the form' && trail.startDate.getTime() < Date.now(),
+      newDocumentPageRequired: true,
     })
 
     orderSummaryPage.submitOrderButton.click()

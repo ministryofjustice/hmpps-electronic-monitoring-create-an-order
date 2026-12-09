@@ -76,6 +76,7 @@ export default function fillInNewOrderWith({
   newDeviceWearerFlow = false,
   fillInResponsibleOrganisationDetails = true,
   isPastDatedProbationVariation = false,
+  newDocumentPageRequired = false,
 }): void {
   const orderTasksPage = Page.verifyOnPage(OrderTasksPage)
 
@@ -124,7 +125,7 @@ export default function fillInNewOrderWith({
 
   fillInInstallationAndRiskWith({ installationAndRisk, interestedParties, isPastDatedProbationVariation })
 
-  fillInAttachmentDetailsWith({ files })
+  fillInAttachmentDetailsWith({ files, newDocumentPageRequired })
 
   Page.verifyOnPage(OrderTasksPage)
 }
