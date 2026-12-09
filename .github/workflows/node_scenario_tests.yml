@@ -118,7 +118,7 @@ jobs:
 
   save-timings:
     name: Save timings
-    uses: ministryofjustice/hmpps-assess-risks-and-needs-github-actions/.github/workflows/cypress_save_timings.yml@v1
+    uses: ./.github/workflows/cypress_save_timings.yml
     if: success() || failure()
     needs:
       - get-timings
