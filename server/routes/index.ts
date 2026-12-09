@@ -44,6 +44,7 @@ export default function routes({
   monitoringConditionsUpdateService,
   removeMonitoringTypeService,
   serviceRequestTypeService,
+  featureFlagService,
   fmsRequestService,
   statusUpdateService,
   dapoService,
@@ -186,6 +187,7 @@ export default function routes({
       fmsRequestService,
       statusUpdateService,
       serviceRequestTypeService,
+      featureFlagService,
     }),
   )
   return router

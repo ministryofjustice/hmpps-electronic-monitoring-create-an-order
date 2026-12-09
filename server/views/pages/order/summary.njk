@@ -87,6 +87,12 @@
         }) }}
       {% endif %}
 
+      {% if order.status == "IN_PROGRESS" and not isViewOnly and not submissionEnabled %}
+        {{ govukNotificationBanner({
+          text: submissionDisabledMessage
+        }) }}
+      {% endif %}
+
       {% if error %}
         {{ govukErrorSummary({
           titleText: "The form could not be submitted",
@@ -178,7 +184,7 @@
           <div class="govuk-button-group">
             {{ govukButton({
                 text: "Submit form",
-                disabled: not order.isValid or not allChecked,
+                disabled: not order.isValid or not allChecked or not submissionEnabled,
                 preventDoubleClick: true
             }) }}
             <a href="/order/{{ orderId }}/delete" class="govuk-link">Delete form</a>

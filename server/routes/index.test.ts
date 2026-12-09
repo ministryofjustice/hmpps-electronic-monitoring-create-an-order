@@ -13,6 +13,7 @@ import { appWithAllRoutes, flashProvider, probationUser, unauthorisedUser, user 
 import TaskListService from '../services/taskListService'
 import OrderChecklistService from '../services/orderChecklistService'
 import OrderChecklistModel from '../models/OrderChecklist'
+import FeatureFlagService from '../services/featureFlagService'
 import SectionsService from '../services/sectionsService'
 import StatusUpdateService from './status-updates/service'
 import DeviceWearerSearchResultsService from './about-the-device-wearer/device-wearer-search-results/service'
@@ -49,6 +50,10 @@ const sectionService = {
   checkBlankVariationOrNewOrder: jest.fn().mockReturnValue(true),
   getSectionsForOrder: jest.fn().mockReturnValue([]),
 } as unknown as jest.Mocked<SectionsService>
+const featureFlagService = {
+  isEnabled: jest.fn().mockResolvedValue(true),
+  getVariantMessage: jest.fn().mockResolvedValue(''),
+} as unknown as jest.Mocked<FeatureFlagService>
 const deviceWearerSearchResultsService = {
   getSearchResult: jest.fn().mockResolvedValue({ fullName: null, dateOfBirth: null }),
   confirmSearchResult: jest.fn(),
@@ -91,6 +96,7 @@ describe('authorised user', () => {
         sectionService,
         orderChecklistService: mockOrderChecklistService,
         deviceWearerSearchResultsService,
+        featureFlagService,
         statusUpdateService,
       },
       userSupplier: () => user,

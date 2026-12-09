@@ -9,6 +9,7 @@ import isVariationType from '../utils/order/isVariationType'
 import { isStartDateInPast } from '../utils/order/orderStartDate'
 import TimelineModel from '../models/view-models/timelineModel'
 import SectionService from '../services/sectionsService'
+import FeatureFlagService from '../services/featureFlagService'
 import { SanitisedError } from '../sanitisedError'
 import {
   canCreateOrderVersion,
@@ -26,6 +27,7 @@ export default class OrderController {
     private readonly sectionService: SectionService,
     private readonly statusUpdateService: StatusUpdateService,
     private readonly telemetryService: TelemetryService,
+    private readonly featureFlagService: FeatureFlagService,
   ) {}
 
   create: RequestHandler = async (req: Request, res: Response) => {
@@ -113,10 +115,18 @@ export default class OrderController {
 
     const sections = await this.sectionService.getSectionsForOrder(order, versionId, isNewOrderVariation, cohort)
 
+    const flagEntityId = res.locals.user.username ?? order.id
+    const submissionEnabled = await this.featureFlagService.isEnabled('submission-enabled', flagEntityId, {}, true)
+    const submissionDisabledMessage = submissionEnabled
+      ? ''
+      : await this.featureFlagService.getVariantMessage('submission-disabled-message', flagEntityId)
+
     res.render('pages/order/summary', {
       order: req.order,
       sections,
-      error: isStaleProcessingError ? ORDER_CHANGE_STATUS_CHANGED_MESSAGE : error,
+      submissionEnabled,
+      submissionDisabledMessage,
+       error: isStaleProcessingError ? ORDER_CHANGE_STATUS_CHANGED_MESSAGE : error,
       createNewOrderVersionEnabled: isMostRecentVersion,
 
       timelineItems: TimelineModel.mapToTimelineItems(

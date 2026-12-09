@@ -19,6 +19,7 @@ const createOrderRouter = (
     | 'telemetryService'
     | 'fmsRequestService'
     | 'serviceRequestTypeService'
+    | 'featureFlagService'
   >,
 ): Router => {
   const { router, get, post, viewUpdate } = createFeatureRouter()
@@ -30,9 +31,11 @@ const createOrderRouter = (
     telemetryService,
     fmsRequestService,
     serviceRequestTypeService,
+    featureFlagService,
   } = services
 
-  const orderController = new OrderController(orderService, sectionService, statusUpdateService, telemetryService)
+  const orderController = new OrderController(orderService, sectionService, statusUpdateService, telemetryService, featureFlagService)
+
   const receiptController = new ReceiptController(fmsRequestService)
   const specialOrderController = new SpecialOrderController()
   const isAddressChangeController = new IsAddressChangeController(serviceRequestTypeService)
