@@ -1,4 +1,5 @@
 import { defaultClient, getCorrelationContext, setup, TelemetryClient } from 'applicationinsights'
+import { trace } from '@opentelemetry/api'
 import type { HttpInstrumentationConfig } from '@opentelemetry/instrumentation-http'
 import { resourceFromAttributes } from '@opentelemetry/resources'
 import { Request, RequestHandler } from 'express'
@@ -91,6 +92,12 @@ export function appInsightsMiddleware(): RequestHandler {
 
 export function appInsightsUserMiddleware(): RequestHandler {
   return (_req, res, next) => {
+    const { userId, userUuid } = res.locals.user ?? {}
+    const span = trace.getActiveSpan()
+    if (span) {
+      if (userId) span.setAttribute('userId', userId)
+      if (userUuid) span.setAttribute('userUuid', userUuid)
+    }
     telemetryCohort.run(res.locals.user.cohort?.cohort ?? 'unknown', next)
   }
 }
