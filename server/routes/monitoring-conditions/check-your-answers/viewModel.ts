@@ -334,7 +334,14 @@ const createExclusionZoneAnswers = (order: Order, content: I18n, answerOpts: Ans
     .sort((a, b) => ((a.zoneId || 0) > (b.zoneId || 0) ? 1 : -1))
     .filter(it => it.zoneType === 'EXCLUSION')
     .map(enforcementZone => {
-      const fileName = enforcementZone.fileName || 'No file selected'
+      let fileName = 'No file selected'
+      let filenameAnswerOpts = answerOpts
+      if (enforcementZone.fileName) {
+        if (enforcementZone.fileSource === 'CVL') {
+          fileName = `<a href="/order/${order.id}/attachments/download/${enforcementZone.zoneId}/${enforcementZone.fileName}">${enforcementZone.fileName}</a>`
+        }
+        filenameAnswerOpts.valueType = 'html'
+      }
       const zoneId = enforcementZone.zoneId || 0
       const zoneUri = uri ? uri.replace(':zoneId', zoneId.toString()).replace(':zoneType', 'exclusion') : ''
       const items = [createDateAnswer(questions.startDate.text, enforcementZone.startDate, zoneUri, answerOpts)]
@@ -343,7 +350,7 @@ const createExclusionZoneAnswers = (order: Order, content: I18n, answerOpts: Ans
       }
       items.push(createAnswer(questions.description.text, enforcementZone.description, zoneUri, answerOpts))
       items.push(createAnswer(questions.duration.text, enforcementZone.duration, zoneUri, answerOpts))
-      items.push(createAnswer(questions.file.text, fileName, zoneUri, answerOpts))
+      items.push(createAnswer(questions.file.text, fileName, zoneUri, filenameAnswerOpts))
       if (enforcementZone.name) {
         items.push(createAnswer(questions.name.text, enforcementZone.name, zoneUri, answerOpts))
       }

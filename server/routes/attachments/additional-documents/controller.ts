@@ -88,6 +88,26 @@ export default class AttachmentsController {
     })
   }
 
+  downloadCvlFile: RequestHandler = async (req: Request, res: Response) => {
+    const orderId = req.params.orderId as string
+    const zoneId = req.params.zoneId as string
+    const filename = req.params.filename as string
+    await this.attachmentService
+      .downloadCvlAttachment({ accessToken: res.locals.user.token, orderId, zoneId: zoneId })
+      .then(({ stream, headers }) => {
+        res.attachment(filename)
+        if (headers['content-disposition']) {
+          res.setHeader('Content-Disposition', headers['content-disposition'])
+        }
+        stream.pipe(res)
+      })
+    this.auditService.logAuditEvent({
+      who: res.locals.user.username,
+      correlationId: orderId,
+      what: `Downloaded attachment : ${filename}`,
+    })
+  }
+
   confirmDeleteView: RequestHandler = async (req: Request, res: Response) => {
     const fileType = req.params.fileType as string
     const order = req.order!

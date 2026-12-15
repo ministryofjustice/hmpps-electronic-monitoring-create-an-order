@@ -24,6 +24,7 @@ const createAttachmentRouter = (
   get(paths.ATTACHMENT.FILE_VIEW, attachmentsController.uploadFileView)
   post(paths.ATTACHMENT.FILE_VIEW, attachmentsController.uploadFile)
   get(paths.ATTACHMENT.DOWNLOAD_FILE, attachmentsController.downloadFile)
+  get(paths.ATTACHMENT.DOWNLOAD_CVL_FILE, attachmentsController.downloadCvlFile)
   get(paths.ATTACHMENT.NEW_DOCUMENT, newDocumentController.view)
   post(paths.ATTACHMENT.NEW_DOCUMENT, newDocumentController.update)
   get(paths.ATTACHMENT.HAVE_PHOTO, havePhotoController.view)
