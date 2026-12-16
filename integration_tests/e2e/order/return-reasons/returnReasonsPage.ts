@@ -2,8 +2,12 @@ import paths from '../../../../server/constants/paths'
 import Page, { PageElement } from '../../../pages/page'
 
 export default class ReturnReasonsPage extends Page {
-  constructor() {
-    super('EMS gave these reasons for returning this form', paths.ORDER.RETURN_REASONS)
+  constructor(isOldVersionPage: boolean = false) {
+    let path: string = paths.ORDER.RETURN_REASONS
+    if (isOldVersionPage) {
+      path = paths.ORDER.RETURN_REASONS_VERSION
+    }
+    super('EMS gave these reasons for returning this form', path, '')
   }
 
   get sectionHeadings(): PageElement {
