@@ -238,7 +238,11 @@ it('correlates telemetry and enriches custom events with isolated request cohort
         const app = express()
         app.use(appInsightsMiddleware())
         app.use((req, res, next) => {
-          res.locals.user = { cohort: { cohort: req.headers['x-test-cohort'] } }
+          res.locals.user = {
+            userId: 'smoke-user-id',
+            userUuid: '11111111-2222-3333-4444-555555555555',
+            cohort: { cohort: req.headers['x-test-cohort'] },
+          }
           next()
         })
         app.use(appInsightsUserMiddleware())
@@ -326,6 +330,8 @@ it('correlates telemetry and enriches custom events with isolated request cohort
       expect(item?.tags['ai.application.ver']).toBe('telemetry-test-build')
     }
     expect(request?.data.baseData.name).toBe('GET /telemetry-smoke/:section')
+    expect(request?.data.baseData.properties?.userId).toBe('smoke-user-id')
+    expect(request?.data.baseData.properties?.userUuid).toBe('11111111-2222-3333-4444-555555555555')
     expect(request?.tags['ai.operation.name']).toBe('GET /telemetry-smoke/:section')
     expect(log?.tags['ai.operation.parentId']).toBe(request?.data.baseData.id)
     expect(exception?.tags['ai.operation.parentId']).toBe(request?.data.baseData.id)
