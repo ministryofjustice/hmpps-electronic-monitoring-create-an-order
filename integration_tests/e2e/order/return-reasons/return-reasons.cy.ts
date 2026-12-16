@@ -95,7 +95,7 @@ context('Return reasons', () => {
     cy.url().should('include', `/order/${mockOrderId}/summary`)
   })
 
-  it('displays old versionrejected reasons and returns to the summary', () => {
+  it('displays rejected reasons for an old version and returns to the summary', () => {
     stubRejectedOrder()
 
     const page = Page.visit(ReturnReasonsPage, { orderId: mockOrderId, versionId: mockOldVersionId }, {}, true)
