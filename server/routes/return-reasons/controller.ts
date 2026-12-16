@@ -9,15 +9,19 @@ export default class ReturnReasonsController {
 
   view: RequestHandler = async (req: Request, res: Response) => {
     const order = req.order!
+    let versionId: string = req.params.versionId as string
     const orderSummaryUri = res.locals.orderSummaryUri ?? paths.ORDER.SUMMARY.replace(':orderId', order.id)
     const statusUpdates = await this.statusUpdateService.getStatusUpdates({
       orderId: order.id,
       accessToken: res.locals.user.token,
     })
+    if (versionId === undefined) {
+      versionId = order.versionId
+    }
     res.render(
       'pages/order/return-reasons',
       returnReasonsViewModel.construct(
-        statusUpdates.filter(statusUpdate => statusUpdate.orderVersionId === order.versionId),
+        statusUpdates.filter(statusUpdate => statusUpdate.orderVersionId === versionId),
         orderSummaryUri,
       ),
     )
