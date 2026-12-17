@@ -164,18 +164,16 @@ context('Making changes to a previously submitted order as a Probation user', ()
       httpStatus: 200,
       id: mockOriginalId,
       subPath: '/details-of-installation',
-      response: { ...fullyAnsweredDetailsOfInstallation }
+      response: { ...fullyAnsweredDetailsOfInstallation },
     })
-    const page = goToCheckRiskPage(
-      {
-        dataDictionaryVersion: 'DDV6',
-        detailsOfInstallation: fullyAnsweredDetailsOfInstallation,
-      }
-    )
+    const page = goToCheckRiskPage({
+      dataDictionaryVersion: 'DDV6',
+      detailsOfInstallation: fullyAnsweredDetailsOfInstallation,
+    })
     page.form.fillInWith('Yes')
     page.form.continueButton.click()
 
-    const riskBehaviorPage= Page.verifyOnPage(RiskBehaviourPage)
+    const riskBehaviorPage = Page.verifyOnPage(RiskBehaviourPage)
     riskBehaviorPage.form.fillInWith('')
     riskBehaviorPage.form.continueButton.click()
     Page.verifyOnPage(RiskAtAddressPage).form.continueButton.click()
@@ -183,7 +181,7 @@ context('Making changes to a previously submitted order as a Probation user', ()
 
     cy.task('stubCemoVerifyRequestReceived', {
       uri: `/orders/${mockOriginalId}/details-of-installation`,
-      body: { riskCheck: 'YES'}
+      body: { riskCheck: 'YES' },
     }).should('be.true')
   })
 

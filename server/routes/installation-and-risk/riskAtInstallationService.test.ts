@@ -71,28 +71,28 @@ describe('RiskAtInstallationService', () => {
   })
 
   describe('saveRiskCheck', () => {
-
     it('saves YES for riskCheck and reviewingRisks as true', async () => {
       const riskCheck = 'YES'
       const reviewingRisks = true
-      await service.saveRiskCheck(order, { riskCheck: riskCheck })
+      await service.saveRiskCheck(order, { riskCheck })
       expect(await service.getRiskAtInstallation(order)).toEqual(expect.objectContaining({ riskCheck, reviewingRisks }))
     })
-    it('saves NO for riskCheck and reviewingRisks as false', async  () => {
+    it('saves NO for riskCheck and reviewingRisks as false', async () => {
       const riskCheck = 'NO'
       const reviewingRisks = false
-      await service.saveRiskCheck(order, { riskCheck: riskCheck })
+      await service.saveRiskCheck(order, { riskCheck })
       expect(await service.getRiskAtInstallation(order)).toEqual(expect.objectContaining({ riskCheck, reviewingRisks }))
     })
-
   })
 
   describe('finishRiskReview', () => {
     it('saves risk review', async () => {
-      await  service.saveRiskCheck(order, { riskCheck: 'YES' })
+      await service.saveRiskCheck(order, { riskCheck: 'YES' })
       await service.finishRiskReview(order)
 
-      expect(await service.getRiskAtInstallation(order)).toEqual(expect.objectContaining({ riskCheck: 'YES', reviewingRisks: false }))
+      expect(await service.getRiskAtInstallation(order)).toEqual(
+        expect.objectContaining({ riskCheck: 'YES', reviewingRisks: false }),
+      )
     })
   })
 

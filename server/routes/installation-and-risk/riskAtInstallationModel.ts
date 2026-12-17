@@ -7,7 +7,7 @@ const RiskAtInstallationModel = z.object({
   hasOtherRisks: z.enum(['YES', 'NO']).nullable().default(null),
   genderRiskDetails: z.string(),
   riskCheck: z.enum(['YES', 'NO']).nullable().default(null),
-  reviewingRisks: z.boolean().optional()
+  reviewingRisks: z.boolean().optional(),
 })
 
 export type RiskAtInstallation = z.infer<typeof RiskAtInstallationModel>
