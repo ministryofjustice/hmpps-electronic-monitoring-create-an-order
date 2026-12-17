@@ -70,6 +70,32 @@ describe('RiskAtInstallationService', () => {
     })
   })
 
+  describe('saveRiskCheck', () => {
+
+    it('saves YES for riskCheck and reviewingRisks as true', async () => {
+      const riskCheck = 'YES'
+      const reviewingRisks = true
+      await service.saveRiskCheck(order, { riskCheck: riskCheck })
+      expect(await service.getRiskAtInstallation(order)).toEqual(expect.objectContaining({ riskCheck, reviewingRisks }))
+    })
+    it('saves NO for riskCheck and reviewingRisks as false', async  () => {
+      const riskCheck = 'NO'
+      const reviewingRisks = false
+      await service.saveRiskCheck(order, { riskCheck: riskCheck })
+      expect(await service.getRiskAtInstallation(order)).toEqual(expect.objectContaining({ riskCheck, reviewingRisks }))
+    })
+
+  })
+
+  describe('finishRiskReview', () => {
+    it('saves risk review', async () => {
+      await  service.saveRiskCheck(order, { riskCheck: 'YES' })
+      await service.finishRiskReview(order)
+
+      expect(await service.getRiskAtInstallation(order)).toEqual(expect.objectContaining({ riskCheck: 'YES', reviewingRisks: false }))
+    })
+  })
+
   describe('submit', () => {
     it('sends all the answers as details of installation', async () => {
       apiClient.put.mockResolvedValue({ riskCategory: [], riskDetails: '', genderRiskDetails: '' })
@@ -85,6 +111,22 @@ describe('RiskAtInstallationService', () => {
           riskCategory: ['RISK_TO_GENDER', 'DANGEROUS_ANIMALS'],
           riskDetails: 'Aggressive neighbour',
           genderRiskDetails: 'Women',
+        },
+        token: 'token',
+      })
+    })
+
+    it('sends the riskCheck and not reviewingRisks', async () => {
+      apiClient.put.mockResolvedValue({ riskCategory: [], riskDetails: '', genderRiskDetails: '', riskCheck: 'YES' })
+      await service.saveRiskCheck(order, { riskCheck: 'YES' })
+      await service.submit({ accessToken: 'token', order })
+      expect(apiClient.put).toHaveBeenCalledWith({
+        path: `/api/orders/${order.id}/details-of-installation`,
+        data: {
+          riskCategory: [],
+          riskDetails: '',
+          genderRiskDetails: '',
+          riskCheck: 'YES',
         },
         token: 'token',
       })

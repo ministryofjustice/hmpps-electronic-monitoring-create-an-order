@@ -43,19 +43,23 @@ export default class RiskAtInstallationService {
   }
 
   async saveRiskCheck(order: Order, { riskCheck }: Pick<RiskAtInstallation, 'riskCheck'>) {
-    await this.store.update(order, { riskCheck })
+    await this.store.update(order, { riskCheck, reviewingRisks: riskCheck == 'YES' })
+  }
+
+  async finishRiskReview(order: Order) {
+    await this.store.update(order, { reviewingRisks: false })
   }
 
   async submit({
     accessToken,
     order,
   }: SubmitRiskAtInstallationInput): Promise<DetailsOfInstallation | ValidationResult> {
-    const { possibleRisk, riskCategory, riskDetails, genderRiskDetails } = await this.store.getRiskAtInstallation(order)
+    const { possibleRisk, riskCategory, riskDetails, genderRiskDetails, riskCheck } = await this.store.getRiskAtInstallation(order)
 
     try {
       const result = await this.apiClient.put({
         path: `/api/orders/${order.id}/details-of-installation`,
-        data: { riskCategory: [...possibleRisk, ...riskCategory], riskDetails, genderRiskDetails },
+        data: { riskCategory: [...possibleRisk, ...riskCategory], riskDetails, genderRiskDetails, riskCheck },
         token: accessToken,
       })
       return DetailsOfInstallationModel.parse(result)

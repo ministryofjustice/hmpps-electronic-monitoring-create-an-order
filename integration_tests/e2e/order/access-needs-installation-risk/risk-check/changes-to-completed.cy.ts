@@ -7,6 +7,7 @@ import OtherRisksPage from '../other-risks/OtherRisksPage'
 import RiskAtAddressPage from '../risk-at-address/RiskAtAddressPage'
 import RiskBehaviourPage from '../risk-behaviour/RiskBehaviourPage'
 import mockApiOrder from '../../../../utils/data/ApiOrder'
+import { verifyEnforcementZoneInCheckYourAnswersPage } from '../../../../utils/scenario-flows/enforcement-zone.cy'
 
 const mockOriginalId = '00a00000-79cd-49f9-a498-b1f07c543b8a'
 const mockUncachedVersionId = '33a33333-79cd-49f9-a498-b1f07c543b8a'
@@ -156,6 +157,34 @@ context('Making changes to a previously submitted order as a Probation user', ()
     page.form.continueButton.click()
 
     Page.verifyOnPage(RiskBehaviourPage)
+  })
+
+  it('saves YES answer to the API after the risk journey', () => {
+    cy.task('stubCemoSubmitOrder', {
+      httpStatus: 200,
+      id: mockOriginalId,
+      subPath: '/details-of-installation',
+      response: { ...fullyAnsweredDetailsOfInstallation }
+    })
+    const page = goToCheckRiskPage(
+      {
+        dataDictionaryVersion: 'DDV6',
+        detailsOfInstallation: fullyAnsweredDetailsOfInstallation,
+      }
+    )
+    page.form.fillInWith('Yes')
+    page.form.continueButton.click()
+
+    const riskBehaviorPage= Page.verifyOnPage(RiskBehaviourPage)
+    riskBehaviorPage.form.fillInWith('')
+    riskBehaviorPage.form.continueButton.click()
+    Page.verifyOnPage(RiskAtAddressPage).form.continueButton.click()
+    Page.verifyOnPage(OtherRisksPage).form.continueButton.click()
+
+    cy.task('stubCemoVerifyRequestReceived', {
+      uri: `/orders/${mockOriginalId}/details-of-installation`,
+      body: { riskCheck: 'YES'}
+    }).should('be.true')
   })
 
   it('goes to the check your answers page when the user answers No', () => {
