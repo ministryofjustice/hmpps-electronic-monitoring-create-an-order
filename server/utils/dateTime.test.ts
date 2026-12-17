@@ -34,6 +34,9 @@ describe('deserialiseTime', () => {
     ['Undefined', undefined, ['', '']],
     ['Null', null, ['', '']],
     ['Valid date', '10:22:35', ['10', '22']],
+    ['Time without seconds', '09:01', ['09', '01']],
+    ['Midnight without seconds', '00:00', ['00', '00']],
+    ['Invalid time', 'abc', ['', '']],
   ])('%s deserialiseTime(%s, %s)', (_: string, input: string | undefined | null, expected: Array<string>) => {
     expect(deserialiseTime(input)).toEqual(expected)
   })

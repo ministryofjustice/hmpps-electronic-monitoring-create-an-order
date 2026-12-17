@@ -42,7 +42,7 @@ export const deserialiseTime = (timeString?: string | null): [hours: string, min
   if (!timeString || isBlank(timeString)) {
     return ['', '']
   }
-  const timeMatch = timeString.match(/(\d{2}):(\d{2}):\d{2}/)
+  const timeMatch = timeString.match(/^(\d{2}):(\d{2})(?::\d{2})?$/)
   if (!timeMatch) {
     return ['', '']
   }
