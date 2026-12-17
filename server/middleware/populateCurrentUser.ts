@@ -1,4 +1,5 @@
 import { RequestHandler } from 'express'
+import { UUID } from 'crypto'
 import { jwtDecode } from 'jwt-decode'
 import logger from '../../logger'
 import UserCohortService from '../services/userCohortService'
@@ -12,10 +13,12 @@ export default function populateCurrentUser(userCohortService: UserCohortService
       const {
         name,
         user_id: userId,
+        user_uuid: userUuid,
         authorities: roles = [],
       } = jwtDecode(res.locals.user.token) as {
         name?: string
         user_id?: string
+        user_uuid?: UUID
         authorities?: string[]
       }
 
@@ -26,6 +29,7 @@ export default function populateCurrentUser(userCohortService: UserCohortService
       res.locals.user = {
         ...res.locals.user,
         userId,
+        userUuid,
         name,
         displayName: convertToTitleCase(name),
         userRoles: roles.map(role => role.substring(role.indexOf('_') + 1)),

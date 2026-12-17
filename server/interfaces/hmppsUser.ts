@@ -1,3 +1,4 @@
+import { UUID } from 'crypto'
 import { UserCohort } from '../models/UserCohort'
 
 export type AuthSource = 'nomis' | 'delius' | 'external' | 'azuread'
@@ -8,7 +9,8 @@ export type AuthSource = 'nomis' | 'delius' | 'external' | 'azuread'
 export interface BaseUser {
   authSource: AuthSource
   username: string
-  userId: string
+  userId: string // This is an id specific to the authSource, for example for NOMIS users this is the staffId
+  userUuid?: UUID // This is a UUID created by HMPPS Auth upon first user login that is unique to the user across all authSources
   name: string
   displayName: string
   userRoles: string[]
