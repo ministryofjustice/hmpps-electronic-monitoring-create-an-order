@@ -181,7 +181,7 @@ context('Making changes to a previously submitted order as a Probation user', ()
 
     cy.task('stubCemoVerifyRequestReceived', {
       uri: `/orders/${mockOriginalId}/details-of-installation`,
-      body: { riskCheck: 'YES' },
+      body: { ...fullyAnsweredDetailsOfInstallation, riskCheck: 'YES' },
     }).should('be.true')
   })
 

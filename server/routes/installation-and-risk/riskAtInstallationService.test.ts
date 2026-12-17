@@ -111,6 +111,7 @@ describe('RiskAtInstallationService', () => {
           riskCategory: ['RISK_TO_GENDER', 'DANGEROUS_ANIMALS'],
           riskDetails: 'Aggressive neighbour',
           genderRiskDetails: 'Women',
+          riskCheck: null
         },
         token: 'token',
       })
