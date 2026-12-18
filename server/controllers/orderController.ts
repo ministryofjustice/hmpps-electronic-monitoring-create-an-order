@@ -120,7 +120,6 @@ export default class OrderController {
     const submissionDisabledMessage = submissionEnabled
       ? ''
       : await this.featureFlagService.getVariantMessage('submission-disabled-message', flagEntityId)
-
     res.render('pages/order/summary', {
       order: req.order,
       sections,
@@ -141,7 +140,9 @@ export default class OrderController {
       isOrderRejected: order.status === 'REJECTED',
       canCreateOrderVersion: canCreateOrderVersion(order),
       orderChangeBlockedMessage: getOrderChangeBlockedMessage(),
-      returnReasonsUrl: paths.ORDER.RETURN_REASONS.replace(':orderId', order.id),
+      returnReasonsUrl: versionId
+        ? paths.ORDER.RETURN_REASONS_VERSION.replace(':orderId', order.id).replace(':versionId', versionId)
+        : paths.ORDER.RETURN_REASONS.replace(':orderId', order.id),
     })
   }
 

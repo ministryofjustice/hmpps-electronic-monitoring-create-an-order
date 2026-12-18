@@ -55,6 +55,7 @@ const createOrderRouter = (
   get(paths.ORDER.SUMMARY, orderController.summary)
   get(paths.ORDER.SUMMARY_VERSION, orderController.summary)
   viewUpdate(paths.ORDER.RETURN_REASONS, returnReasonsController)
+  viewUpdate(paths.ORDER.RETURN_REASONS_VERSION, returnReasonsController)
   get(paths.ORDER.EDIT, orderController.confirmEdit)
   post(paths.ORDER.VARIATION, orderController.createVariation)
   get(paths.ORDER.DELETE, orderController.confirmDelete)
