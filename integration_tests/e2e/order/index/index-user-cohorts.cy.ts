@@ -91,7 +91,7 @@ context('Index', () => {
       const searchPage = Page.verifyOnPage(SearchPage)
       searchPage.searchBox.should('exist')
 
-      searchPage.subNav.contains('Draft forms').click()
+      searchPage.subNav.contains('My forms').click()
 
       const indexPage = Page.verifyOnPage(IndexPage)
       indexPage.viewFilterButton.should('exist')
