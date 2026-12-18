@@ -84,7 +84,7 @@ context('Making changes to a previously submitted order as a Probation user', ()
       httpStatus: 200,
       id: mockOriginalId,
       subPath: '/details-of-installation',
-      response: { ...completedRiskInformation.detailsOfInstallation, riskCheck: 'No' },
+      response: { ...completedRiskInformation.detailsOfInstallation, riskCheck: 'NO' },
     })
     cy.signIn()
   })
