@@ -36,7 +36,7 @@ export default class CheckRiskController {
 
     await this.riskAtInstallationService.saveRiskCheck(order, { riskCheck: validation.data.checkRisk })
 
-    if (validation.data.checkRisk === 'NO'){
+    if (validation.data.checkRisk === 'NO') {
       // A NO answer skips pages that usually save the riskCheck, so explicitly save/submit it here
       const result = await this.riskAtInstallationService.submit({ accessToken: res.locals.user.token, order })
 
@@ -52,6 +52,5 @@ export default class CheckRiskController {
     }
 
     res.redirect(paths.INSTALLATION_AND_RISK.RISK_BEHAVIOUR.replace(':orderId', order.id))
-    return
   }
 }
