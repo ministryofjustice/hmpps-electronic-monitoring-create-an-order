@@ -7,7 +7,6 @@ import OtherRisksPage from '../other-risks/OtherRisksPage'
 import RiskAtAddressPage from '../risk-at-address/RiskAtAddressPage'
 import RiskBehaviourPage from '../risk-behaviour/RiskBehaviourPage'
 import mockApiOrder from '../../../../utils/data/ApiOrder'
-import { verifyEnforcementZoneInCheckYourAnswersPage } from '../../../../utils/scenario-flows/enforcement-zone.cy'
 
 const mockOriginalId = '00a00000-79cd-49f9-a498-b1f07c543b8a'
 const mockUncachedVersionId = '33a33333-79cd-49f9-a498-b1f07c543b8a'
