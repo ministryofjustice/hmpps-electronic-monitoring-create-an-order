@@ -84,7 +84,7 @@ context('Making changes to a previously submitted order as a Probation user', ()
       httpStatus: 200,
       id: mockOriginalId,
       subPath: '/details-of-installation',
-      response: { ...completedRiskInformation.detailsOfInstallation, riskCheck: 'No' }
+      response: { ...completedRiskInformation.detailsOfInstallation, riskCheck: 'No' },
     })
     cy.signIn()
   })
@@ -197,6 +197,10 @@ context('Making changes to a previously submitted order as a Probation user', ()
     page.form.continueButton.click()
 
     Page.verifyOnPage(InstallationAndRiskCheckYourAnswersPage, { orderId: mockOriginalId }, {}, 'Check your answers')
+    cy.task('stubCemoVerifyRequestReceived', {
+      uri: `/orders/${mockOriginalId}/details-of-installation`,
+      body: { ...completedRiskInformation.detailsOfInstallation, riskCheck: 'NO' },
+    }).should('be.true')
   })
 
   it('goes through the risk journey when the user answers Yes and continues', () => {
