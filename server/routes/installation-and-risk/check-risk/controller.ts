@@ -1,10 +1,11 @@
 import { Request, RequestHandler, Response } from 'express'
 import paths from '../../../constants/paths'
-import { ValidationResult } from '../../../models/Validation'
+import { isValidationResult, ValidationResult } from '../../../models/Validation'
 import { convertZodErrorToValidationError } from '../../../utils/validation/errors'
 import CheckRiskFormModel, { CheckRiskFormValidator, CheckRiskInput } from './formModel'
 import CheckRiskViewModel from './viewModel'
 import RiskAtInstallationService from '../riskAtInstallationService'
+import { pageForErrors } from '../riskAtInstallationPages'
 
 export default class CheckRiskController {
   constructor(private readonly riskAtInstallationService: RiskAtInstallationService) {}
@@ -24,20 +25,33 @@ export default class CheckRiskController {
     const formData = CheckRiskFormModel.parse(req.body)
 
     const validation = CheckRiskFormValidator.safeParse(formData)
+    const checkRiskPath = paths.INSTALLATION_AND_RISK.CHECK_RISK.replace(':orderId', order.id)
+
     if (!validation.success) {
       req.flash('formData', formData)
       req.flash('validationErrors', convertZodErrorToValidationError(validation.error))
-      res.redirect(paths.INSTALLATION_AND_RISK.CHECK_RISK.replace(':orderId', order.id))
+      res.redirect(checkRiskPath)
       return
     }
 
     await this.riskAtInstallationService.saveRiskCheck(order, { riskCheck: validation.data.checkRisk })
 
-    const nextPath =
-      validation.data.checkRisk === 'YES'
-        ? paths.INSTALLATION_AND_RISK.RISK_BEHAVIOUR
-        : paths.INSTALLATION_AND_RISK.CHECK_YOUR_ANSWERS
+    if (validation.data.checkRisk === 'NO'){
+      // A NO answer skips pages that usually save the riskCheck, so explicitly save/submit it here
+      const result = await this.riskAtInstallationService.submit({ accessToken: res.locals.user.token, order })
 
-    res.redirect(nextPath.replace(':orderId', order.id))
+      if (isValidationResult(result)) {
+        const route = pageForErrors(result, order.id) ?? { path: checkRiskPath, errors: result }
+        req.flash('validationErrors', route.errors)
+        res.redirect(route.path)
+        return
+      }
+
+      res.redirect(paths.INSTALLATION_AND_RISK.CHECK_YOUR_ANSWERS.replace(':orderId', order.id))
+      return
+    }
+
+    res.redirect(paths.INSTALLATION_AND_RISK.RISK_BEHAVIOUR.replace(':orderId', order.id))
+    return
   }
 }
