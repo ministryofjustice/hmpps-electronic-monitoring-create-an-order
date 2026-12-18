@@ -191,7 +191,10 @@ context('Making changes to a previously submitted order as a Probation user', ()
   })
 
   it('goes to the check your answers page when the user answers No', () => {
-    const page = goToCheckRiskPage()
+    const page = goToCheckRiskPage({
+      dataDictionaryVersion: 'DDV6',
+      detailsOfInstallation: fullyAnsweredDetailsOfInstallation,
+    })
 
     page.form.fillInWith('No')
     page.form.continueButton.click()
