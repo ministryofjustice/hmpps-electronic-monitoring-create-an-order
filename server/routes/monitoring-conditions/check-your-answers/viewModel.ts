@@ -370,7 +370,14 @@ const createRestrictionZoneAnswers = (order: Order, content: I18n, answerOpts: A
     .sort((a, b) => ((a.zoneId || 0) > (b.zoneId || 0) ? 1 : -1))
     .filter(it => it.zoneType === 'RESTRICTION')
     .map(enforcementZone => {
-      const fileName = enforcementZone.fileName || 'No file selected'
+      let fileName = enforcementZone.fileName || 'No file selected'
+      let filenameAnswerOpts = answerOpts
+      if (enforcementZone.fileName) {
+        if (enforcementZone.fileSource === 'CVL') {
+          fileName = `<a href="/order/${order.id}/attachments/download/${enforcementZone.zoneId}/${enforcementZone.fileName}">${enforcementZone.fileName}</a>`
+        }
+        filenameAnswerOpts.valueType = 'html'
+      }
       const zoneId = enforcementZone.zoneId || 0
       const zoneUri = uri ? uri.replace(':zoneId', zoneId.toString()).replace(':zoneType', 'restriction') : ''
       const items = [createDateAnswer(questions.startDate.text, enforcementZone.startDate, zoneUri, answerOpts)]
