@@ -48,6 +48,7 @@ context('risk behaviour page when the other risk answers are complete', () => {
         riskCategory: ['THREATS_OF_VIOLENCE', 'SEXUAL_OFFENCES', 'DANGEROUS_ANIMALS'],
         riskDetails: '',
         genderRiskDetails: '',
+        riskCheck: null,
       },
     }).should('be.true')
     Page.verifyOnPage(OffencePage)
