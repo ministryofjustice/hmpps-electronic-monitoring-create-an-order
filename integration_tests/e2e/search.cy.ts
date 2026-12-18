@@ -38,8 +38,10 @@ context('Search', () => {
       page.searchHint.contains('For example Bob Smith C4365JN.')
 
       page.subNav.should('exist')
-      page.subNav.contains('Draft forms').should('have.attr', 'href', `/drafts`)
-      page.subNav.contains('Draft forms').should('not.have.attr', 'aria-current', 'page')
+      page.subNav.contains('My forms').should('have.attr', 'href', `/drafts?view=MY_ORDERS`)
+      page.subNav.contains('My forms').should('not.have.attr', 'aria-current', 'page')
+      page.subNav.contains('My team').should('have.attr', 'href', `/drafts?view=MY_TEAM`)
+      page.subNav.contains('My team').should('not.have.attr', 'aria-current', 'page')
       page.subNav.contains('Search for a form').should('have.attr', 'href', `/search`)
       page.subNav.contains('Search for a form').should('have.attr', 'aria-current', `page`)
 
@@ -58,10 +60,10 @@ context('Search', () => {
       page.detailsList.contains('Court Case Reference Number (CCRN)')
     })
 
-    it('should navigate to index when the draft forms nav link is clicked', () => {
+    it('should navigate to index when the My forms nav link is clicked', () => {
       const page = Page.visit(SearchPage)
 
-      page.subNav.contains('Draft forms').click()
+      page.subNav.contains('My forms').click()
 
       Page.verifyOnPage(IndexPage)
     })

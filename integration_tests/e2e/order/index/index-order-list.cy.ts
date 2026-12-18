@@ -70,8 +70,8 @@ context('Index', () => {
 
       // Sub nav
       page.subNav.should('exist')
-      page.subNav.contains('Draft forms').should('have.attr', 'href', `/drafts`)
-      page.subNav.contains('Draft forms').should('have.attr', 'aria-current', 'page')
+      page.subNav.contains('My forms').should('have.attr', 'href', `/drafts?view=MY_ORDERS`)
+      page.subNav.contains('My forms').should('have.attr', 'aria-current', 'page')
       page.subNav.contains('Search for a form').should('have.attr', 'href', `/search`)
       page.subNav.contains('Search for a form').should('not.have.attr', 'aria-current', `page`)
 
@@ -123,8 +123,8 @@ context('Index', () => {
 
       // Sub nav
       page.subNav.should('exist')
-      page.subNav.contains('Draft forms').should('have.attr', 'href', `/drafts`)
-      page.subNav.contains('Draft forms').should('have.attr', 'aria-current', 'page')
+      page.subNav.contains('My forms').should('have.attr', 'href', `/drafts?view=MY_ORDERS`)
+      page.subNav.contains('My forms').should('have.attr', 'aria-current', 'page')
       page.subNav.contains('Search for a form').should('have.attr', 'href', `/search`)
       page.subNav.contains('Search for a form').should('not.have.attr', 'aria-current', `page`)
 
@@ -141,7 +141,7 @@ context('Index', () => {
       cy.task('stubCemoListOrders')
       const page = Page.visit(IndexPage)
 
-      page.subNav.contains('Draft forms').should('have.attr', 'href', `/drafts`)
+      page.subNav.contains('My forms').should('have.attr', 'href', `/drafts?view=MY_ORDERS`)
 
       Page.verifyOnPage(IndexPage)
     })

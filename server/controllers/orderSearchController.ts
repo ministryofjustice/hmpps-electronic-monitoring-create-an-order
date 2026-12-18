@@ -4,7 +4,12 @@ import { Page } from '../services/auditService'
 import { AuditService, OrderSearchService } from '../services'
 import { constructSearchViewModel, constructListViewModel, OrderSearchViewModel } from '../models/form-data/search'
 import logger from '../../logger'
-import { getOrderListViewsForCohort, ListOrdersQueryParser } from '../models/form-data/OrderListView'
+import {
+  getTabsForCohort,
+  getViewsForCohort as getTabViewsForCohort,
+  ListOrdersQueryParser,
+  OrderListView,
+} from '../models/form-data/OrderListView'
 
 const SearchOrderFormDataParser = z.object({
   searchTerm: z.string().nullable().optional(),
@@ -37,31 +42,54 @@ export default class OrderSearchController {
     })
     const cohort = res.locals.user.cohort?.cohort
     const isPrisonOrYouthUser = IsPrisonOrYouthUser(res)
-    const availableViews = getOrderListViewsForCohort(cohort)
+    const availableTabViews: OrderListView[] = getTabViewsForCohort(cohort)
     const { view: requestedView, page, size } = ListOrdersQueryParser.parse(req.query)
-    const view = availableViews.includes(requestedView) ? requestedView : availableViews[0]
-
+    // If avaialable tabs plus failed to submit contain the requested view, use it; otherwise, fall back to My Orders
+    const view = [...availableTabViews, 'FAILED_ORDERS'].includes(requestedView)
+      ? this.getListView(requestedView, cohort)
+      : availableTabViews[0]
+    // If avaialable tabs contain the requested view, use it as the active tab; otherwise, fall back to My Orders
+    const activeTab = availableTabViews.includes(requestedView) ? requestedView : availableTabViews[0]
+    const tabs = getTabsForCohort(activeTab, cohort)
     try {
       const orders = await this.orderSearchService.listOrders({ accessToken: res.locals.user.token }, view, page, size)
 
-      res.render('pages/index', constructListViewModel(orders, view, isPrisonOrYouthUser, availableViews))
+      res.render('pages/index', {
+        tabs,
+        ...constructListViewModel(orders, requestedView, isPrisonOrYouthUser),
+      })
     } catch (e) {
       logger.warn(`List orders ${e} `)
-      res.render(
-        'pages/index',
-        constructListViewModel({ content: [], page, size, hasNext: false }, view, isPrisonOrYouthUser, availableViews),
-      )
+      res.render('pages/index', {
+        tabs,
+        ...constructListViewModel({ content: [], page, size, hasNext: false }, view, isPrisonOrYouthUser),
+      })
     }
+  }
+
+  private getListView(view: OrderListView, cohort?: string): OrderListView {
+    if (view === 'MY_TEAM') {
+      if (cohort === 'PRISON') {
+        return 'PRISON_ORDERS'
+      }
+      if (cohort === 'HOME_OFFICE') {
+        return 'HOME_OFFICE_ORDERS'
+      }
+    }
+    return view
   }
 
   search: RequestHandler = async (req: Request, res: Response) => {
     const formData = SearchOrderFormDataParser.parse(req.query)
 
+    const cohort = res.locals.user.cohort?.cohort
+    const tabs = getTabsForCohort('SEARCH', cohort)
+
     if (formData.searchTerm === undefined || formData.searchTerm === null) {
       const model: OrderSearchViewModel = {
         orders: [],
       }
-      res.render('pages/search', model)
+      res.render('pages/search', { tabs, ...model })
       return
     }
 
@@ -70,7 +98,7 @@ export default class OrderSearchController {
         orders: [],
         emptySearch: true,
       }
-      res.render('pages/search', model)
+      res.render('pages/search', { tabs, ...model })
       return
     }
 
@@ -84,6 +112,7 @@ export default class OrderSearchController {
       model.searchTerm = formData.searchTerm
       model.noResults = true
     }
-    res.render('pages/search', model)
+
+    res.render('pages/search', { tabs, ...model })
   }
 }
