@@ -80,6 +80,12 @@ context('Making changes to a previously submitted order as a Probation user', ()
       },
     })
     cy.task('stubCemoGetVersions', { httpStatus: 200, versions: [], orderId: mockOriginalId })
+    cy.task('stubCemoSubmitOrder', {
+      httpStatus: 200,
+      id: mockOriginalId,
+      subPath: '/details-of-installation',
+      response: { ...completedRiskInformation.detailsOfInstallation, riskCheck: 'No' }
+    })
     cy.signIn()
   })
 
