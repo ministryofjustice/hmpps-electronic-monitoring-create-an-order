@@ -1,4 +1,4 @@
-import { Request, RequestHandler, Response } from 'express'
+import { NextFunction, Request, RequestHandler, Response } from 'express'
 import { AttachmentService, AuditService } from '../../../services'
 import AttachmentType from '../../../models/AttachmentType'
 import paths from '../../../constants/paths'
@@ -88,19 +88,25 @@ export default class AttachmentsController {
     })
   }
 
-  downloadCvlFile: RequestHandler = async (req: Request, res: Response) => {
+  downloadCvlFile: RequestHandler = async (req: Request, res: Response, next: NextFunction) => {
     const orderId = req.params.orderId as string
     const zoneId = req.params.zoneId as string
     const filename = req.params.filename as string
-    await this.attachmentService
-      .downloadCvlAttachment({ accessToken: res.locals.user.token, orderId, zoneId: zoneId })
-      .then(({ stream, headers }) => {
-        res.attachment(filename)
-        if (headers['content-disposition']) {
-          res.setHeader('Content-Disposition', headers['content-disposition'])
-        }
-        stream.pipe(res)
+    try {
+      const { stream, headers } = await this.attachmentService.downloadCvlAttachment({
+        accessToken: res.locals.user.token,
+        orderId,
+        zoneId,
       })
+      res.attachment(filename)
+      if (headers['content-disposition']) {
+        res.setHeader('Content-Disposition', headers['content-disposition'])
+      }
+      stream.pipe(res)
+    } catch (error) {
+      next(error)
+      return
+    }
     this.auditService.logAuditEvent({
       who: res.locals.user.username,
       correlationId: orderId,

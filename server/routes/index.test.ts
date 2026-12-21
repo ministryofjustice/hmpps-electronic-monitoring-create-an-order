@@ -329,6 +329,7 @@ describe('versioned order pages', () => {
     'monitoring-conditions/check-your-answers',
     'interest-parties/check-your-answers',
     'attachments',
+    'attachments/download/7/map.pdf',
     'summary',
   ])('GET /order/:orderId/version/:versionId/%s', page => {
     it('should load the requested version rather than the current order', async () => {
@@ -353,6 +354,7 @@ describe('versioned order pages', () => {
     'interest-parties/check-your-answers',
     'interest-parties/responsible-organisation',
     'attachments',
+    'attachments/download/7/map.pdf',
     'summary',
   ])('GET /order/:orderId/%s', page => {
     it('should load the current order', async () => {
@@ -450,6 +452,11 @@ describe('unauthorised user', () => {
     ['GET /order/delete/failed', 'get', '/order/delete/failed'],
     ['GET /order/:orderId/summary', 'get', '/order/123456789/summary'],
     ['GET /order/:orderId/delete', 'get', '/order/123456789/delete'],
+    [
+      'GET /order/:orderId/attachments/download/:zoneId/:filename',
+      'get',
+      '/order/123456789/attachments/download/7/map.pdf',
+    ],
     ['POST /order/:orderId/summary', 'post', '/order/123456789/delete'],
     ['GET /order/:orderId/about-the-device-wearer', 'get', '/order/123456789/about-the-device-wearer'],
     ['POST /order/:orderId/about-the-device-wearer', 'post', '/order/123456789/about-the-device-wearer'],

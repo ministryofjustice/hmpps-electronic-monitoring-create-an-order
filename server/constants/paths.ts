@@ -156,7 +156,7 @@ const paths = {
     BASE_URL_VERSION: ATTACHMENT_VERSION_BASE,
     FILE_VIEW: `${ATTACHMENT_BASE}/:fileType(photo_Id|licence)`,
     DOWNLOAD_FILE: `${ATTACHMENT_BASE}/:fileType(photo_Id|licence)/:filename`,
-    DOWNLOAD_CVL_FILE: `${ATTACHMENT_BASE}/download/:zoneId/:filename`,
+    DOWNLOAD_CVL_FILE: `${ATTACHMENT_BASE}/download/:zoneId(\\d+)/:filename`,
     DELETE_FILE: `${ATTACHMENT_BASE}/:fileType(photo_Id|licence)/delete`,
     HAVE_PHOTO: `${ATTACHMENT_BASE}/have-photo`,
     NEW_DOCUMENT: `${ATTACHMENT_BASE}/new-document`,
