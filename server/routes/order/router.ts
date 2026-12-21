@@ -4,7 +4,6 @@ import paths from '../../constants/paths'
 import { createFeatureRouter } from '../routeHelpers'
 import OrderController from '../../controllers/orderController'
 import ReceiptController from '../../controllers/receiptController'
-import IsRejectionController from '../is-rejection/controller'
 import SpecialOrderController from '../special-order/controller'
 import IsAddressChangeController from '../variations/is-address-change/controller'
 import NoRefitsController from '../variations/no-refits/controller'
@@ -14,21 +13,41 @@ import ReturnReasonsController from '../return-reasons/controller'
 const createOrderRouter = (
   services: Pick<
     Services,
-    'orderService' | 'sectionService' | 'fmsRequestService' | 'isRejectionService' | 'serviceRequestTypeService'
+    | 'orderService'
+    | 'sectionService'
+    | 'statusUpdateService'
+    | 'telemetryService'
+    | 'fmsRequestService'
+    | 'serviceRequestTypeService'
+    | 'featureFlagService'
   >,
 ): Router => {
   const { router, get, post, viewUpdate } = createFeatureRouter()
 
-  const { orderService, sectionService, fmsRequestService, isRejectionService, serviceRequestTypeService } = services
+  const {
+    orderService,
+    sectionService,
+    statusUpdateService,
+    telemetryService,
+    fmsRequestService,
+    serviceRequestTypeService,
+    featureFlagService,
+  } = services
 
-  const orderController = new OrderController(orderService, sectionService)
+  const orderController = new OrderController(
+    orderService,
+    sectionService,
+    statusUpdateService,
+    telemetryService,
+    featureFlagService,
+  )
+
   const receiptController = new ReceiptController(fmsRequestService)
-  const isRejectionController = new IsRejectionController(isRejectionService)
   const specialOrderController = new SpecialOrderController()
   const isAddressChangeController = new IsAddressChangeController(serviceRequestTypeService)
   const noRefitsController = new NoRefitsController()
   const noChangeResponsibleOfficer = new NoChangeResponsibleOfficerController()
-  const returnReasonsController = new ReturnReasonsController()
+  const returnReasonsController = new ReturnReasonsController(statusUpdateService)
 
   post(paths.ORDER.CREATE, orderController.create)
   get(paths.ORDER.DELETE_SUCCESS, orderController.deleteSuccess)
@@ -36,8 +55,8 @@ const createOrderRouter = (
   get(paths.ORDER.SUMMARY, orderController.summary)
   get(paths.ORDER.SUMMARY_VERSION, orderController.summary)
   viewUpdate(paths.ORDER.RETURN_REASONS, returnReasonsController)
+  viewUpdate(paths.ORDER.RETURN_REASONS_VERSION, returnReasonsController)
   get(paths.ORDER.EDIT, orderController.confirmEdit)
-  viewUpdate(paths.ORDER.IS_REJECTION, isRejectionController)
   post(paths.ORDER.VARIATION, orderController.createVariation)
   get(paths.ORDER.DELETE, orderController.confirmDelete)
   post(paths.ORDER.DELETE, orderController.delete)

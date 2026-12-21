@@ -50,6 +50,10 @@ export default class OrderTasksPage extends AppPage {
     return cy.contains('button', 'Submit form')
   }
 
+  get submissionDisabledBanner(): PageElement {
+    return cy.get('.govuk-notification-banner')
+  }
+
   get backToSearchButton(): PageElement {
     return cy.contains('a', 'Back')
   }

@@ -23,7 +23,7 @@ const createContactDetailsAnswers = (order: Order, content: I18n, answerOpts: An
     ),
     createAnswer(
       content.pages.contactDetails.questions.contactNumber.text,
-      order.contactDetails?.contactNumber,
+      order.contactDetails?.phoneNumberAvailable === false ? null : order.contactDetails?.contactNumber,
       uri,
       answerOpts,
     ),
@@ -276,7 +276,7 @@ const createProbationDeliveryUnitAnswer = (order: Order, content: I18n, answerOp
 
 const createViewModel = (order: Order, content: I18n, goToNextSectionNavigation: boolean) => {
   const answerOpts = {
-    ignoreActions: order.status === 'SUBMITTED' || order.status === 'ERROR' || !order.isOwner,
+    ignoreActions: order.status !== 'IN_PROGRESS' || !order.isOwner,
   }
   return {
     contactDetails: createContactDetailsAnswers(order, content, answerOpts),

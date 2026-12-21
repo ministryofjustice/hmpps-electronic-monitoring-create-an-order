@@ -47,7 +47,7 @@ context('Offence list page', () => {
           ],
         },
       })
-
+      cy.task('stubCemoGetVersions', { httpStatus: 200, versions: [], orderId: mockOrderId })
       cy.signIn()
     })
 
@@ -128,7 +128,7 @@ context('Offence list page', () => {
           ],
         },
       })
-
+      cy.task('stubCemoGetVersions', { httpStatus: 200, versions: [], orderId: mockOrderId })
       cy.signIn()
     })
 
@@ -229,6 +229,7 @@ context('Offence list page', () => {
         },
       })
       stubOrderWithOffences([firstOffence])
+      cy.task('stubCemoGetVersions', { httpStatus: 200, versions: [], orderId: mockOrderId })
       cy.signIn()
     })
 

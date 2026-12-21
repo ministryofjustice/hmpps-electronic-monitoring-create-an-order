@@ -41,6 +41,14 @@ context('Contact information', () => {
           },
         })
 
+        cy.task('stubCemoGetVersion', {
+          httpStatus: 200,
+          id: mockOrderId,
+          versionId: mockOrderId,
+          order: { id: mockOrderId, versionId: mockOrderId, status: 'SUBMITTED', type: 'REQUEST' },
+        })
+
+        cy.task('stubCemoGetVersions', { httpStatus: 200, versions: [], orderId: mockOrderId })
         cy.signIn()
       })
 
@@ -119,7 +127,7 @@ context('Contact information', () => {
             interpreterRequired: null,
           },
         })
-
+        cy.task('stubCemoGetVersions', { httpStatus: 200, versions: [], orderId: mockOrderId })
         cy.signIn()
       })
 

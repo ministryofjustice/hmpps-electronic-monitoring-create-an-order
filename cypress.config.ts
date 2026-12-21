@@ -9,6 +9,7 @@ import { resetStubs } from './integration_tests/mockApis/wiremock'
 import auth from './integration_tests/mockApis/auth'
 import tokenVerification from './integration_tests/mockApis/tokenVerification'
 import cemo from './integration_tests/mockApis/cemo'
+import featureFlags from './integration_tests/mockApis/featureFlags'
 import fms from './integration_tests/mockApis/fms'
 import hmppsDocumentManagement from './integration_tests/mockApis/hmppsDocumentManagement'
 import osDataHub from './integration_tests/mockApis/osDataHub'
@@ -38,6 +39,7 @@ export default defineConfig({
         ...auth,
         ...tokenVerification,
         ...cemo,
+        ...featureFlags,
         ...fms,
         ...hmppsDocumentManagement,
         ...osDataHub,

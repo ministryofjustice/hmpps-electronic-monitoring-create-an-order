@@ -30,6 +30,7 @@ export default function routes({
   deviceWearerService,
   interestedPartiesService,
   orderService,
+  telemetryService,
   orderSearchService,
   taskListService,
   trailMonitoringService,
@@ -39,12 +40,13 @@ export default function routes({
   installationLocationService,
   installationAppointmentService,
   orderChecklistService,
-  isRejectionService,
   monitoringConditionsStoreService,
   monitoringConditionsUpdateService,
   removeMonitoringTypeService,
   serviceRequestTypeService,
+  featureFlagService,
   fmsRequestService,
+  statusUpdateService,
   dapoService,
   offenceService,
   mappaService,
@@ -164,6 +166,7 @@ export default function routes({
       attachmentService,
       orderChecklistService,
       taskListService,
+      telemetryService,
     }),
   )
   router.use(
@@ -180,9 +183,11 @@ export default function routes({
     createOrderRouter({
       orderService,
       sectionService,
+      telemetryService,
       fmsRequestService,
-      isRejectionService,
+      statusUpdateService,
       serviceRequestTypeService,
+      featureFlagService,
     }),
   )
   return router

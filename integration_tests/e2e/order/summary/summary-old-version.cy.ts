@@ -22,7 +22,7 @@ context('Order Summary', () => {
         versionId: versionOneId,
         order: {
           id: mockOrderId,
-          status: 'SUBMITTED',
+          status: 'REJECTED',
           deviceWearer: {
             nomisId: '',
             pncId: null,
@@ -218,6 +218,21 @@ context('Order Summary', () => {
         fmsResultDate: new Date(2025, 0, 3, 10, 30, 0, 0).toISOString(),
       })
 
+      cy.task('stubCemoGetStatusUpdates', {
+        httpStatus: 200,
+        orderId: mockOrderId,
+        statusUpdates: [
+          {
+            id: uuidv4(),
+            orderId: mockOrderId,
+            orderVersionId: uuidv4(),
+            orderVersionType: 'REQUEST' as const,
+            status: 'REJECTED',
+            datetimeOfStatusChange: '2026-01-03T12:00:00Z',
+            reasons: [],
+          },
+        ],
+      })
       cy.task('stubCemoGetVersions', {
         httpStatus: 200,
         versions: [versionTwo, versionOne],
@@ -253,6 +268,11 @@ context('Order Summary', () => {
         'have.attr',
         'href',
         convertToExpectedPath(paths.ATTACHMENT.BASE_URL_VERSION),
+      )
+      page.viewReasonForReturnButton.should(
+        'have.attr',
+        'href',
+        convertToExpectedPath(paths.ORDER.RETURN_REASONS_VERSION),
       )
     })
 

@@ -5,6 +5,7 @@ import ReturnReasonsPage from './returnReasonsPage'
 
 const mockOrder = mockApiOrder('SUBMITTED', 'REJECTED')
 const mockOrderId = mockOrder.id
+const mockOldVersionId = uuidv4()
 const monitoringConditionsSection = 'Incorrect monitoring conditions'
 const monitoringConditionsReasons = [
   'The monitoring conditions do not match the form.',
@@ -17,7 +18,6 @@ const stubRejectedOrder = (additionalReasons = []) => {
   const reasons = [
     ...monitoringConditionsReasons.map(details => ({
       id: uuidv4(),
-      statusUpdateId: uuidv4(),
       section: monitoringConditionsSection,
       details,
     })),
@@ -28,18 +28,43 @@ const stubRejectedOrder = (additionalReasons = []) => {
     httpStatus: 200,
     id: mockOrderId,
     status: mockOrder.status,
-    order: {
-      ...mockOrder,
-      statusUpdates: [
-        {
-          id: uuidv4(),
-          versionId: mockOrder.versionId,
-          status: 'REJECTED',
-          datetimeOfStatusChange: '2026-01-01T12:00:00Z',
-          statusUpdateReasons: reasons,
-        },
-      ],
-    },
+    order: mockOrder,
+  })
+  cy.task('stubCemoGetVersion', {
+    httpStatus: 200,
+    id: mockOrderId,
+    versionId: mockOldVersionId,
+    order: mockOrder,
+  })
+  cy.task('stubCemoGetStatusUpdates', {
+    httpStatus: 200,
+    orderId: mockOrderId,
+    statusUpdates: [
+      {
+        id: uuidv4(),
+        orderId: mockOrderId,
+        orderVersionId: mockOrder.versionId,
+        orderVersionType: 'REQUEST',
+        status: 'REJECTED',
+        datetimeOfStatusChange: '2026-01-01T12:00:00Z',
+        reasons,
+      },
+      {
+        id: uuidv4(),
+        orderId: mockOrderId,
+        orderVersionId: mockOldVersionId,
+        orderVersionType: 'REQUEST',
+        status: 'REJECTED',
+        datetimeOfStatusChange: '2026-01-01T12:00:00Z',
+        reasons: [
+          {
+            id: uuidv4(),
+            section: 'Mock Old Version Section',
+            details: 'Mock Old Version Reason',
+          },
+        ],
+      },
+    ],
   })
 }
 
@@ -68,6 +93,16 @@ context('Return reasons', () => {
     expectReasons(page, 0, monitoringConditionsReasons)
     page.backToFormButton.click()
     cy.url().should('include', `/order/${mockOrderId}/summary`)
+  })
+
+  it('displays rejected reasons for an old version and returns to the summary', () => {
+    stubRejectedOrder()
+
+    const page = Page.visit(ReturnReasonsPage, { orderId: mockOrderId, versionId: mockOldVersionId }, {}, true)
+    page.sectionHeadings.eq(0).should('have.text', 'Mock Old Version Section')
+    expectReasons(page, 0, ['Mock Old Version Reason'])
+    page.backToFormButton.click()
+    cy.url().should('include', `/order/${mockOrderId}/version/${mockOldVersionId}/summary`)
   })
 
   it('displays reasons under separate section headings', () => {

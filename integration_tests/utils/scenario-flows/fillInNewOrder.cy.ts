@@ -46,7 +46,7 @@ const monitoringOrderTypeDescription = {
 }
 
 export default function fillInNewOrder({ startDate = null, files, newDeviceWearerFlow = false }): void {
-  trail.startDate = startDate || trail.startDate
+  const trailMonitoringDetails = { ...trail, startDate: startDate || trail.startDate }
 
   createNewOrder({
     notifyingOrganisation: interestedParties,
@@ -62,7 +62,7 @@ export default function fillInNewOrder({ startDate = null, files, newDeviceWeare
     installationAndRisk,
     monitoringOrderTypeDescription,
     installationAddressDetails: undefined,
-    trailMonitoringDetails: trail,
+    trailMonitoringDetails,
     enforcementZoneDetails: undefined,
     alcoholMonitoringDetails: undefined,
     curfewReleaseDetails: undefined,

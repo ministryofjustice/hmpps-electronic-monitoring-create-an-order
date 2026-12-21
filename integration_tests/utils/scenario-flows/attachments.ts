@@ -3,8 +3,14 @@ import AttachmentSummaryPage from '../../pages/order/attachments/summary'
 import UploadPhotoIdPage from '../../pages/order/attachments/uploadPhotoId'
 import UploadLicencePage from '../../pages/order/attachments/uploadLicence'
 import HavePhotoPage from '../../pages/order/attachments/havePhoto'
+import NewDocumentPage from '../../pages/order/attachments/newDocument'
 
-export default function fillInAttachmentDetailsWith({ files }): void {
+export default function fillInAttachmentDetailsWith({ files, newDocumentPageRequired }): void {
+  if (newDocumentPageRequired) {
+    const newDocumentPage = Page.verifyOnPage(NewDocumentPage)
+    newDocumentPage.form.needNewDocumentField.set('Yes')
+    newDocumentPage.form.saveAndContinueButton.click()
+  }
   if (files.licence !== undefined) {
     const uploadLicencePage = Page.verifyOnPage(UploadLicencePage)
     uploadLicencePage.form.fillInWith({

@@ -5,8 +5,14 @@ import RestClient from '../data/restClient'
 import { Order, OrderStatusEnum } from '../models/Order'
 import ConfirmationPageViewModel from '../models/view-models/confirmationPage'
 import OrderService from '../services/orderService'
+import type { TelemetryService } from '../services/telemetryService'
 import OrderController from './orderController'
 import SectionService from '../services/sectionsService'
+import FeatureFlagService from '../services/featureFlagService'
+import { SanitisedError } from '../sanitisedError'
+import FeatureFlags from '../utils/featureFlags'
+import { getOrderChangeBlockedMessage, ORDER_CHANGE_STATUS_CHANGED_MESSAGE } from '../utils/orderVersionEligibility'
+import StatusUpdateService from '../routes/status-updates/service'
 
 jest.mock('../services/auditService')
 jest.mock('../services/orderService')
@@ -18,8 +24,12 @@ describe('OrderController', () => {
   let mockOrderService: jest.Mocked<OrderService>
   let orderController: OrderController
   let sectionService: jest.Mocked<SectionService>
+  let featureFlagService: jest.Mocked<FeatureFlagService>
+  let statusUpdateService: jest.Mocked<StatusUpdateService>
+  let telemetryService: jest.Mocked<TelemetryService>
 
   beforeEach(() => {
+    jest.spyOn(FeatureFlags.getInstance(), 'get').mockReturnValue(false)
     mockRestClient = new RestClient('cemoApi', {
       url: '',
       timeout: { response: 0, deadline: 0 },
@@ -30,7 +40,42 @@ describe('OrderController', () => {
     sectionService = {
       getSectionsForOrder: jest.fn().mockReturnValue(Promise.resolve([])),
     } as unknown as jest.Mocked<SectionService>
-    orderController = new OrderController(mockOrderService, sectionService)
+    statusUpdateService = {
+      getStatusUpdates: jest.fn().mockResolvedValue([]),
+    } as unknown as jest.Mocked<StatusUpdateService>
+    telemetryService = { trackEvent: jest.fn() } as jest.Mocked<TelemetryService>
+    featureFlagService = {
+      isEnabled: jest.fn().mockResolvedValue(true),
+      getVariantMessage: jest.fn().mockResolvedValue('Submissions paused'),
+    } as unknown as jest.Mocked<FeatureFlagService>
+
+    orderController = new OrderController(
+      mockOrderService,
+      sectionService,
+      statusUpdateService,
+      telemetryService,
+      featureFlagService,
+    )
+    mockOrderService.amendOrder = jest.fn().mockResolvedValue({ order: getMockOrder(), outcome: 'ACCEPTED' })
+  })
+  describe('summary submission flag', () => {
+    it.each([true, false])('passes submissionEnabled=%s to the view', async enabled => {
+      featureFlagService.isEnabled.mockResolvedValue(enabled)
+      const req = createMockRequest({ order: getMockOrder(), flash: jest.fn() })
+      const res = createMockResponse()
+      req.flash = jest.fn().mockReturnValue([])
+
+      await orderController.summary(req, res, jest.fn())
+
+      expect(featureFlagService.isEnabled).toHaveBeenCalledWith('submission-enabled', expect.any(String), {}, true)
+      expect(res.render).toHaveBeenCalledWith(
+        'pages/order/summary',
+        expect.objectContaining({
+          submissionEnabled: enabled,
+          submissionDisabledMessage: enabled ? '' : 'Submissions paused',
+        }),
+      )
+    })
   })
 
   describe('summary', () => {
@@ -69,18 +114,18 @@ describe('OrderController', () => {
     })
 
     it('should indicate when the order has been rejected', async () => {
-      const mockOrder = getMockOrder({
-        status: 'REJECTED',
-        statusUpdates: [
-          {
-            id: randomUUID(),
-            versionId: randomUUID(),
-            status: 'REJECTED',
-            datetimeOfStatusChange: '2026-01-01T12:00:00Z',
-            statusUpdateReasons: [],
-          },
-        ],
-      })
+      const mockOrder = getMockOrder({ status: 'REJECTED', canAmend: true })
+      statusUpdateService.getStatusUpdates.mockResolvedValue([
+        {
+          id: randomUUID(),
+          orderId: mockOrder.id,
+          orderVersionId: randomUUID(),
+          orderVersionType: 'REQUEST',
+          status: 'REJECTED',
+          datetimeOfStatusChange: '2026-01-01T12:00:00Z',
+          reasons: [],
+        },
+      ])
       const req = createMockRequest({ order: mockOrder, flash: jest.fn() })
       const res = createMockResponse()
       const next = jest.fn()
@@ -88,10 +133,15 @@ describe('OrderController', () => {
 
       await orderController.summary(req, res, next)
 
+      expect(statusUpdateService.getStatusUpdates).toHaveBeenCalledWith({
+        orderId: mockOrder.id,
+        accessToken: res.locals.user.token,
+      })
       expect(res.render).toHaveBeenCalledWith(
         'pages/order/summary',
         expect.objectContaining({
           isOrderRejected: true,
+          canCreateOrderVersion: true,
           returnReasonsUrl: `/order/${mockOrder.id}/return-reasons`,
           timelineItems: expect.arrayContaining([
             expect.objectContaining({
@@ -103,6 +153,48 @@ describe('OrderController', () => {
         }),
       )
     })
+
+    it('should block changes while the case is processing', async () => {
+      const mockOrder = getMockOrder({ status: 'SUBMITTED' })
+      const req = createMockRequest({ order: mockOrder, flash: jest.fn() })
+      const res = createMockResponse()
+      req.flash = jest.fn().mockReturnValue([])
+
+      await orderController.summary(req, res, jest.fn())
+
+      expect(res.render).toHaveBeenCalledWith(
+        'pages/order/summary',
+        expect.objectContaining({
+          canCreateOrderVersion: false,
+        }),
+      )
+    })
+
+    it.each<[Order['status'], boolean, string]>([
+      ['SUBMITTED', false, getOrderChangeBlockedMessage()],
+      ['REJECTED', false, getOrderChangeBlockedMessage()],
+      ['SUBMITTED', true, ORDER_CHANGE_STATUS_CHANGED_MESSAGE],
+      ['REJECTED', true, ORDER_CHANGE_STATUS_CHANGED_MESSAGE],
+      ['IN_PROGRESS', false, ORDER_CHANGE_STATUS_CHANGED_MESSAGE],
+    ])(
+      'reconciles a flashed processing lock with current status %s and canAmend %s',
+      async (status, canAmend, error) => {
+        const order = getMockOrder({ status, canAmend })
+        const req = createMockRequest({ order, flash: jest.fn().mockReturnValue([getOrderChangeBlockedMessage()]) })
+        const res = createMockResponse()
+
+        await orderController.summary(req, res, jest.fn())
+
+        expect(res.render).toHaveBeenCalledWith(
+          'pages/order/summary',
+          expect.objectContaining({
+            canCreateOrderVersion: canAmend,
+            orderChangeBlockedMessage: getOrderChangeBlockedMessage(),
+            error,
+          }),
+        )
+      },
+    )
   })
 
   describe('create', () => {
@@ -151,28 +243,211 @@ describe('OrderController', () => {
         }),
       )
     })
+
+    it('should redirect a submitted order with an open case to its summary', async () => {
+      const order = getMockOrder({ status: 'SUBMITTED' })
+      const req = createMockRequest({ order })
+      const res = createMockResponse()
+
+      await orderController.confirmEdit(req, res, jest.fn())
+
+      expect(res.redirect).toHaveBeenCalledWith(`/order/${order.id}/summary`)
+      expect(res.render).not.toHaveBeenCalled()
+    })
+
+    it('should redirect to summary when the case is still processing', async () => {
+      const mockOrder = getMockOrder({ status: 'SUBMITTED' })
+      const req = createMockRequest({ order: mockOrder, flash: jest.fn() })
+      const res = createMockResponse()
+
+      await orderController.confirmEdit(req, res, jest.fn())
+
+      expect(res.redirect).toHaveBeenCalledWith(`/order/${mockOrder.id}/summary`)
+      expect(res.render).not.toHaveBeenCalled()
+    })
   })
 
   describe('createVariation', () => {
-    it('should create a variation order and redirect to its summary page', async () => {
+    it('blocks a submitted order when the API says it cannot be amended', async () => {
       const orderId = randomUUID()
-
-      // Given
-      const req = createMockRequest({
-        body: {
-          action: 'continue',
-        },
-        params: {
-          orderId,
-        },
-      })
+      const order = getMockOrder({ id: orderId, status: 'SUBMITTED', canAmend: false })
+      const req = createMockRequest({ order, body: { action: 'continue' }, params: { orderId }, flash: jest.fn() })
       const res = createMockResponse()
-      const next = jest.fn()
 
-      // When
-      await orderController.createVariation(req, res, next)
+      await orderController.createVariation(req, res, jest.fn())
 
-      // Then
+      expect(mockOrderService.amendOrder).not.toHaveBeenCalled()
+      expect(res.redirect).toHaveBeenCalledWith(`/order/${orderId}/summary`)
+    })
+
+    it('submits an accepted order without an action and follows the API outcome', async () => {
+      const orderId = randomUUID()
+      const order = getMockOrder({ id: orderId, status: 'SUBMITTED', canAmend: true })
+      order.monitoringConditions.startDate = '2000-01-01T00:00:00Z'
+      mockOrderService.amendOrder.mockResolvedValue({ order, outcome: 'ACCEPTED' })
+      order.statusUpdates = [
+        {
+          id: randomUUID(),
+          versionId: order.versionId,
+          status: 'ACCEPTED',
+          datetimeOfStatusChange: '2026-01-01T12:00:00Z',
+          statusUpdateReasons: [],
+        },
+      ]
+      const req = createMockRequest({ order, body: { action: 'continue' }, params: { orderId } })
+      const res = createMockResponse()
+
+      await orderController.createVariation(req, res, jest.fn())
+
+      expect(mockOrderService.amendOrder).toHaveBeenCalledWith({
+        orderId,
+        accessToken: 'fakeUserToken',
+      })
+      expect(res.redirect).toHaveBeenCalledWith(`/order/${orderId}/summary`)
+    })
+
+    it.each([
+      ['SUBMITTED', 'REQUEST', 'ACCEPTED'],
+      ['REJECTED', 'VARIATION', 'REJECTED'],
+      ['SUBMITTED', 'VARIATION', 'REJECTED'],
+    ] as const)('routes a past-dated %s %s with outcome %s into the SR flow', async (status, type, outcome) => {
+      jest.spyOn(FeatureFlags.getInstance(), 'get').mockReturnValue(true)
+      const orderId = randomUUID()
+      const order = getMockOrder({ id: orderId, status, type, canAmend: true })
+      order.monitoringConditions.startDate = '2000-01-01T00:00:00Z'
+      order.statusUpdates = [
+        {
+          id: randomUUID(),
+          versionId: order.versionId,
+          status: outcome,
+          datetimeOfStatusChange: '2026-01-01T12:00:00Z',
+          statusUpdateReasons: [],
+        },
+      ]
+      const req = createMockRequest({ order, body: { action: 'continue' }, params: { orderId } })
+      const res = createMockResponse()
+
+      await orderController.createVariation(req, res, jest.fn())
+
+      expect(mockOrderService.amendOrder).not.toHaveBeenCalled()
+      expect(res.redirect).toHaveBeenCalledWith(`/order/${orderId}/is-address-change`)
+    })
+
+    it('sends an accepted future-dated variation to the notifying organisation page', async () => {
+      jest.spyOn(FeatureFlags.getInstance(), 'get').mockReturnValue(true)
+      const orderId = randomUUID()
+      const order = getMockOrder({ id: orderId, status: 'SUBMITTED', type: 'VARIATION', canAmend: true })
+      order.monitoringConditions.startDate = '2999-01-01T00:00:00Z'
+      order.statusUpdates = [
+        {
+          id: randomUUID(),
+          versionId: order.versionId,
+          status: 'ACCEPTED',
+          datetimeOfStatusChange: '2026-01-01T12:00:00Z',
+          statusUpdateReasons: [],
+        },
+      ]
+      mockOrderService.amendOrder.mockResolvedValue({ order, outcome: 'ACCEPTED' })
+      const req = createMockRequest({ order, body: { action: 'continue' }, params: { orderId } })
+      const res = createMockResponse()
+
+      await orderController.createVariation(req, res, jest.fn())
+
+      expect(mockOrderService.amendOrder).toHaveBeenCalledWith({ orderId, accessToken: 'fakeUserToken' })
+      expect(res.redirect).toHaveBeenCalledWith(`/order/${orderId}/interest-parties/notifying-organisation`)
+    })
+
+    it('uses the API outcome instead of an earlier rejected status observation', async () => {
+      const orderId = randomUUID()
+      const order = getMockOrder({ id: orderId, status: 'SUBMITTED', canAmend: true })
+      order.monitoringConditions.startDate = '2000-01-01T00:00:00Z'
+      order.statusUpdates = [
+        {
+          id: randomUUID(),
+          versionId: order.versionId,
+          status: 'REJECTED',
+          datetimeOfStatusChange: '2026-01-01T12:00:00Z',
+          statusUpdateReasons: [],
+        },
+      ]
+      mockOrderService.amendOrder.mockResolvedValue({ order, outcome: 'ACCEPTED' })
+      const req = createMockRequest({ order, body: { action: 'continue' }, params: { orderId } })
+      const res = createMockResponse()
+      mockOrderService.amendOrder.mockResolvedValue({ order, outcome: 'ACCEPTED' })
+
+      await orderController.createVariation(req, res, jest.fn())
+
+      expect(mockOrderService.amendOrder).toHaveBeenCalledWith({
+        orderId,
+        accessToken: 'fakeUserToken',
+      })
+      expect(res.redirect).toHaveBeenCalledWith(`/order/${orderId}/summary`)
+    })
+
+    it.each([
+      ['REQUEST', '2000-01-01T00:00:00Z'],
+      ['REQUEST', '2999-01-01T00:00:00Z'],
+      ['AMEND_ORIGINAL_REQUEST', '2000-01-01T00:00:00Z'],
+      ['VARIATION', '2999-01-01T00:00:00Z'],
+    ] as const)('routes a rejected %s starting at %s to notifying organisation', async (type, startDate) => {
+      jest.spyOn(FeatureFlags.getInstance(), 'get').mockReturnValue(true)
+      const orderId = randomUUID()
+      const order = getMockOrder({ id: orderId, status: 'REJECTED', type, canAmend: true })
+      order.monitoringConditions.startDate = startDate
+      const req = createMockRequest({ order, body: { action: 'continue' }, params: { orderId } })
+      const res = createMockResponse()
+      mockOrderService.amendOrder.mockResolvedValue({ order, outcome: 'REJECTED' })
+
+      await orderController.createVariation(req, res, jest.fn())
+
+      expect(mockOrderService.amendOrder).toHaveBeenCalledWith({
+        orderId,
+        accessToken: 'fakeUserToken',
+      })
+      expect(res.redirect).toHaveBeenCalledWith(`/order/${orderId}/interest-parties/notifying-organisation`)
+    })
+
+    it.each(['SUBMITTED', 'REJECTED'] as const)(
+      'keeps a %s legacy order on the summary without amending when its source type is unresolved',
+      async status => {
+        const orderId = randomUUID()
+        const order = getMockOrder({ id: orderId, status, type: 'REJECTED', canAmend: true })
+        const req = createMockRequest({ order, body: { action: 'continue' }, params: { orderId }, flash: jest.fn() })
+        const res = createMockResponse()
+
+        await orderController.createVariation(req, res, jest.fn())
+
+        expect(mockOrderService.amendOrder).not.toHaveBeenCalled()
+        expect(req.flash).toHaveBeenCalledWith(
+          'submissionError',
+          'We could not load the history for this form. Try again later.',
+        )
+        expect(res.redirect).toHaveBeenCalledWith(`/order/${orderId}/summary`)
+      },
+    )
+
+    it('returns to the summary when the backend rejects a stale status', async () => {
+      const orderId = randomUUID()
+      const order = getMockOrder({ id: orderId, status: 'SUBMITTED', canAmend: true })
+      order.statusUpdates = [
+        {
+          id: randomUUID(),
+          versionId: order.versionId,
+          status: 'ACCEPTED',
+          datetimeOfStatusChange: '2026-01-01T12:00:00Z',
+          statusUpdateReasons: [],
+        },
+      ]
+      const req = createMockRequest({ order, body: { action: 'continue' }, params: { orderId }, flash: jest.fn() })
+      const res = createMockResponse()
+      mockOrderService.amendOrder.mockRejectedValue({ status: 409 } as SanitisedError)
+
+      await orderController.createVariation(req, res, jest.fn())
+
+      expect(req.flash).toHaveBeenCalledWith(
+        'submissionError',
+        'The status of this form has changed. Check its current status before making changes.',
+      )
       expect(res.redirect).toHaveBeenCalledWith(`/order/${orderId}/summary`)
     })
   })
@@ -341,6 +616,117 @@ describe('OrderController', () => {
       expect(res.redirect).toHaveBeenCalledWith(`/order/${mockOrder.id}/submit/success`)
     })
 
+    it('should emit one successful submission event', async () => {
+      // Given
+      telemetryService.trackEvent.mockClear()
+      const mockOrder = getMockOrder()
+      const req = createMockRequest({
+        order: mockOrder,
+        params: {
+          orderId: mockOrder.id,
+        },
+      })
+      const res = createMockResponse()
+      const next = jest.fn()
+      mockOrderService.submitOrder.mockResolvedValue({
+        submitted: true,
+        data: mockOrder,
+      })
+
+      // When
+      await orderController.submit(req, res, next)
+
+      // Then
+      expect(telemetryService.trackEvent).toHaveBeenCalledTimes(1)
+      expect(telemetryService.trackEvent).toHaveBeenCalledWith('order_submission_attempt', {
+        outcome: 'success',
+        orderType: mockOrder.type,
+        durationMs: expect.any(Number),
+      })
+    })
+
+    it('should emit one blocked submission event when the order is already submitted', async () => {
+      // Given
+      telemetryService.trackEvent.mockClear()
+      const mockOrder = getMockOrder()
+      const req = createMockRequest({ order: mockOrder, flash: jest.fn() })
+      const res = createMockResponse()
+      const next = jest.fn()
+      mockOrderService.submitOrder.mockResolvedValue({
+        submitted: false,
+        error: 'This order has already been submitted',
+        type: 'alreadySubmitted',
+      })
+
+      // When
+      await orderController.submit(req, res, next)
+
+      // Then
+      expect(telemetryService.trackEvent).toHaveBeenCalledTimes(1)
+      expect(telemetryService.trackEvent).toHaveBeenCalledWith(
+        'order_submission_attempt',
+        expect.objectContaining({
+          outcome: 'blocked',
+          reason: 'already_submitted',
+          orderType: mockOrder.type,
+          durationMs: expect.any(Number),
+        }),
+      )
+    })
+
+    it.each([
+      { type: 'incomplete' as const, outcome: 'blocked', reason: 'incomplete' },
+      { type: 'errorStatus' as const, outcome: 'failure', reason: 'error_status' },
+      { type: 'partialSuccess' as const, outcome: 'partial_success', reason: 'attachments_to_serco_failed' },
+    ])(
+      'should emit an $outcome event with reason $reason for a $type submission',
+      async ({ type, outcome, reason }) => {
+        const mockOrder = getMockOrder()
+        const req = createMockRequest({ order: mockOrder, flash: jest.fn() })
+        const res = createMockResponse()
+        mockOrderService.submitOrder.mockResolvedValue({
+          submitted: false,
+          error: 'Submission failed',
+          type,
+        })
+
+        await orderController.submit(req, res, jest.fn())
+
+        expect(telemetryService.trackEvent).toHaveBeenCalledWith(
+          'order_submission_attempt',
+          expect.objectContaining({
+            outcome,
+            reason,
+            orderType: mockOrder.type,
+            durationMs: expect.any(Number),
+          }),
+        )
+      },
+    )
+
+    it('should emit a failed submission event when the submission service rejects', async () => {
+      // Given
+      telemetryService.trackEvent.mockClear()
+      const mockOrder = getMockOrder()
+      const req = createMockRequest({ order: mockOrder })
+      const res = createMockResponse()
+      const next = jest.fn()
+      const submissionError = new Error('Submission failed')
+      mockOrderService.submitOrder.mockRejectedValue(submissionError)
+
+      // When
+      await expect(orderController.submit(req, res, next)).rejects.toBe(submissionError)
+
+      // Then
+      expect(telemetryService.trackEvent).toHaveBeenCalledTimes(1)
+      expect(telemetryService.trackEvent).toHaveBeenCalledWith('order_submission_attempt', {
+        outcome: 'failure',
+        reason: 'unexpected_error',
+        orderType: mockOrder.type,
+        durationMs: expect.any(Number),
+      })
+    })
+
     it('should not submit an order with ineligible monitoring conditions', async () => {
       const mockOrder = {
         ...getMockOrder(),
@@ -360,6 +746,13 @@ describe('OrderController', () => {
         'The device wearer has no fixed address so only Alcohol monitoring is allowed.',
       )
       expect(res.redirect).toHaveBeenCalledWith(`/order/${mockOrder.id}/summary`)
+      expect(telemetryService.trackEvent).toHaveBeenCalledTimes(1)
+      expect(telemetryService.trackEvent).toHaveBeenCalledWith('order_submission_attempt', {
+        outcome: 'blocked',
+        reason: 'ineligible_monitoring_conditions',
+        orderType: mockOrder.type,
+        durationMs: expect.any(Number),
+      })
     })
 
     it('should not submit the order and redirect to a failed page for a submitted order', async () => {

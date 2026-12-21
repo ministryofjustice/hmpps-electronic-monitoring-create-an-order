@@ -109,6 +109,11 @@ export default {
       },
       agent: new AgentConfig(Number(get('CEMO_API_TIMEOUT_RESPONSE', 25000))),
     },
+    flipt: {
+      url: get('FEATURE_FLAGS_URL', 'http://localhost:8080', requiredInProduction),
+      namespace: get('FLIPT_NAMESPACE', 'hmpps-electronic-monitoring-create-an-order'),
+      updateInterval: Number(get('FLIPT_UPDATE_INTERVAL_SECONDS', 30)),
+    },
     osDataHub: {
       url: get('OS_DATA_HUB_API_URL', 'http://localhost:9091/osDataHub', requiredInProduction),
       timeout: {
