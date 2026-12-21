@@ -198,11 +198,15 @@ describe('OrderSearchController', () => {
         expect(res.render).toHaveBeenCalledWith(
           'pages/index',
           expect.objectContaining({
+            tabs: [
+              { active: true, text: 'My forms', href: '/drafts?view=MY_ORDERS' },
+              { active: false, text: 'My team', href: '/drafts?view=MY_TEAM' },
+              { active: false, href: '/search', text: 'Search for a form' },
+            ],
             isPrisonOrYouthUser: true,
             viewOptions: [
-              { value: 'MY_ORDERS', text: 'My drafts', selected: false },
+              { value: 'MY_ORDERS', text: 'My forms', selected: false },
               { value: 'FAILED_ORDERS', text: 'My failed to submit', selected: true },
-              { value: 'PRISON_ORDERS', text: `My prison's forms`, selected: false },
             ],
           }),
         )
@@ -235,11 +239,15 @@ describe('OrderSearchController', () => {
       expect(res.render).toHaveBeenCalledWith(
         'pages/index',
         expect.objectContaining({
+          tabs: [
+            { active: true, text: 'My forms', href: '/drafts?view=MY_ORDERS' },
+            { active: false, text: 'My team', href: '/drafts?view=MY_TEAM' },
+            { active: false, text: 'Search for a form', href: '/search' },
+          ],
           showViewFilter: true,
           viewOptions: [
-            { value: 'MY_ORDERS', text: 'My drafts', selected: true },
+            { value: 'MY_ORDERS', text: 'My forms', selected: true },
             { value: 'FAILED_ORDERS', text: 'My failed to submit', selected: false },
-            { value: 'HOME_OFFICE_ORDERS', text: 'Home Office forms', selected: false },
           ],
         }),
       )
@@ -366,6 +374,10 @@ describe('OrderSearchController', () => {
         'pages/search',
         expect.objectContaining({
           orders: [],
+          tabs: [
+            { active: false, text: 'My forms', href: '/drafts?view=MY_ORDERS' },
+            { active: true, text: 'Search for a form', href: '/search' },
+          ],
           emptySearch: true,
         }),
       )
@@ -378,6 +390,10 @@ describe('OrderSearchController', () => {
       await orderController.search(req, res, next)
 
       expect(res.render).toHaveBeenCalledWith('pages/search', {
+        tabs: [
+          { active: false, text: 'My forms', href: '/drafts?view=MY_ORDERS' },
+          { active: true, text: 'Search for a form', href: '/search' },
+        ],
         orders: [],
       })
     })

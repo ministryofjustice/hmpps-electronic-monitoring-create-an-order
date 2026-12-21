@@ -35,18 +35,13 @@ context('Index', () => {
 
       page.viewFilter.should('exist')
       const options = page.viewFilter.find('option')
-      options.should('have.length', 3)
+      options.should('have.length', 2)
       options.then($options => {
         const optionElements = $options.toArray() as HTMLOptionElement[]
-        expect(optionElements.map(option => option.value)).to.deep.equal([
-          'MY_ORDERS',
-          'FAILED_ORDERS',
-          'PRISON_ORDERS',
-        ])
+        expect(optionElements.map(option => option.value)).to.deep.equal(['MY_ORDERS', 'FAILED_ORDERS'])
         expect(optionElements.map(option => option.textContent?.trim())).to.deep.equal([
-          'My drafts',
+          'My forms',
           'My failed to submit',
-          `My prison's forms`,
         ])
       })
       page.viewFilter.should('have.value', 'MY_ORDERS')
@@ -60,26 +55,21 @@ context('Index', () => {
       const page = Page.visit(IndexPage)
 
       const options = page.viewFilter.find('option')
-      options.should('have.length', 3)
+      options.should('have.length', 2)
       options.then($options => {
         const optionElements = $options.toArray() as HTMLOptionElement[]
-        expect(optionElements.map(option => option.value)).to.deep.equal([
-          'MY_ORDERS',
-          'FAILED_ORDERS',
-          'HOME_OFFICE_ORDERS',
-        ])
+        expect(optionElements.map(option => option.value)).to.deep.equal(['MY_ORDERS', 'FAILED_ORDERS'])
         expect(optionElements.map(option => option.textContent?.trim())).to.deep.equal([
-          'My drafts',
+          'My forms',
           'My failed to submit',
-          'Home Office forms',
         ])
       })
 
-      page.viewFilter.select('HOME_OFFICE_ORDERS')
+      page.viewFilter.select('FAILED_ORDERS')
       page.viewFilterButton.click()
 
-      cy.url().should('include', 'view=HOME_OFFICE_ORDERS')
-      page.viewFilter.should('have.value', 'HOME_OFFICE_ORDERS')
+      cy.url().should('include', 'view=FAILED_ORDERS')
+      page.viewFilter.should('have.value', 'FAILED_ORDERS')
     })
 
     it('Should reload the order list with the selected view', () => {
@@ -199,7 +189,7 @@ context('Index', () => {
 
       const page = Page.visit(IndexPage)
 
-      page.subNav.contains('Draft forms').click()
+      page.subNav.contains('My forms').click()
 
       page.orderListHeaders.should('have.length', 3)
       page.orderListHeaders.eq(0).should('contain.text', 'Name')
@@ -233,23 +223,11 @@ context('Index', () => {
       cy.contains('You have no failed to submit forms').should('exist')
     })
 
-    it('It should show the empty list message for prison orders when no draft forms exist', () => {
+    it('It should show the empty list message for teams orders when no draft forms exist', () => {
       signInWithCohort(prisonCohort, '223456786')
       const page = Page.visit(IndexPage)
 
-      page.viewFilter.select("My prison's forms")
-      page.viewFilterButton.click()
-      const indexPage = Page.verifyOnPage(IndexPage)
-      indexPage.ordersList.get('.govuk-table__body').should('not.exist')
-      cy.contains('Your prison has no draft or returned forms').should('exist')
-    })
-
-    it('It should show the empty list message for home office orders when no draft forms exist', () => {
-      signInWithCohort({ cohort: 'HOME_OFFICE', activeCaseLoadName: 'HMP Court' }, '223456787')
-      const page = Page.visit(IndexPage)
-
-      page.viewFilter.select('Home Office forms')
-      page.viewFilterButton.click()
+      page.subNav.contains('My team').click()
       const indexPage = Page.verifyOnPage(IndexPage)
       indexPage.ordersList.get('.govuk-table__body').should('not.exist')
       cy.contains('Your team has no draft or returned forms').should('exist')
