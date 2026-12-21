@@ -80,6 +80,12 @@ context('Making changes to a previously submitted order as a Probation user', ()
       },
     })
     cy.task('stubCemoGetVersions', { httpStatus: 200, versions: [], orderId: mockOriginalId })
+    cy.task('stubCemoSubmitOrder', {
+      httpStatus: 200,
+      id: mockOriginalId,
+      subPath: '/details-of-installation',
+      response: { ...completedRiskInformation.detailsOfInstallation, riskCheck: 'NO' },
+    })
     cy.signIn()
   })
 
@@ -158,13 +164,46 @@ context('Making changes to a previously submitted order as a Probation user', ()
     Page.verifyOnPage(RiskBehaviourPage)
   })
 
+  it('saves YES answer to the API after the risk journey', () => {
+    cy.task('stubCemoSubmitOrder', {
+      httpStatus: 200,
+      id: mockOriginalId,
+      subPath: '/details-of-installation',
+      response: { ...fullyAnsweredDetailsOfInstallation },
+    })
+    const page = goToCheckRiskPage({
+      dataDictionaryVersion: 'DDV6',
+      detailsOfInstallation: fullyAnsweredDetailsOfInstallation,
+    })
+    page.form.fillInWith('Yes')
+    page.form.continueButton.click()
+
+    const riskBehaviorPage = Page.verifyOnPage(RiskBehaviourPage)
+    riskBehaviorPage.form.fillInWith('')
+    riskBehaviorPage.form.continueButton.click()
+    Page.verifyOnPage(RiskAtAddressPage).form.continueButton.click()
+    Page.verifyOnPage(OtherRisksPage).form.continueButton.click()
+
+    cy.task('stubCemoVerifyRequestReceived', {
+      uri: `/orders/${mockOriginalId}/details-of-installation`,
+      body: { ...fullyAnsweredDetailsOfInstallation, riskCheck: 'YES' },
+    }).should('be.true')
+  })
+
   it('goes to the check your answers page when the user answers No', () => {
-    const page = goToCheckRiskPage()
+    const page = goToCheckRiskPage({
+      dataDictionaryVersion: 'DDV6',
+      detailsOfInstallation: fullyAnsweredDetailsOfInstallation,
+    })
 
     page.form.fillInWith('No')
     page.form.continueButton.click()
 
     Page.verifyOnPage(InstallationAndRiskCheckYourAnswersPage, { orderId: mockOriginalId }, {}, 'Check your answers')
+    cy.task('stubCemoVerifyRequestReceived', {
+      uri: `/orders/${mockOriginalId}/details-of-installation`,
+      body: { ...fullyAnsweredDetailsOfInstallation, riskCheck: 'NO' },
+    }).should('be.true')
   })
 
   it('goes through the risk journey when the user answers Yes and continues', () => {
