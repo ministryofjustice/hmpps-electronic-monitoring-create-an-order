@@ -25,7 +25,10 @@ describe('createAttachmentRouter', () => {
   app.use(
     paths.ATTACHMENT.BASE_URL,
     createAttachmentRouter(
-      {} as Pick<Services, 'attachmentService' | 'taskListService' | 'auditService' | 'orderChecklistService'>,
+      {} as Pick<
+        Services,
+        'attachmentService' | 'taskListService' | 'auditService' | 'orderChecklistService' | 'telemetryService'
+      >,
     ),
   )
 

@@ -13,8 +13,7 @@ import { stubGetLicenceById, stubGetLicenceSummaryByPrisonNumber } from '../../.
 import fillInAboutTheDeviceWearer from '../../../utils/scenario-flows/about-the-device-wearer-flow.cy'
 import DeviceWearerCheckYourAnswersPage from '../../../pages/order/about-the-device-wearer/check-your-answers'
 import fillInOrderTypeDescriptionsWith from '../../../utils/scenario-flows/orderTypeDescription'
-
-const mockLicenceResponse = require('./mock-cvl-licence-response.json') as Record<string, unknown>
+import mockLicenceResponse from './mock-cvl-licence-response.json' 
 
 context('Order type descriptions', () => {
   const mockCprResponse = {
