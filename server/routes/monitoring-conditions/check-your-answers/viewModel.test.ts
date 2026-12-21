@@ -100,7 +100,9 @@ describe('monitoringConditionsCheckAnswers', () => {
     it('links CVL files to the download route as html', () => {
       const answer = findFileAnswer([zone({ fileSource: 'CVL' })])
 
-      expect(answer?.value.html).toEqual('<a href="/order/order-1/attachments/download/1/map.pdf">map.pdf</a>')
+      expect(answer?.value.html).toEqual(
+        '<a href="/order/order-1/attachments/download/1/map.pdf">Download attachment</a>',
+      )
     })
 
     it('shows the plain file name for non-CVL files', () => {

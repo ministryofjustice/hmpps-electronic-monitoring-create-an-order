@@ -62,8 +62,8 @@ context('Check your answers - CVL exclusion zone file', () => {
 
     const page = Page.visit(CheckYourAnswers, { orderId: mockOrderId }, {}, 'Check your answers')
 
-    page.exclusionZoneMonitoringSections().shouldHaveItem('Monitoring zone map (optional)', 'cvl-map.pdf')
-    cy.contains('a', 'cvl-map.pdf')
+    page.exclusionZoneMonitoringSections().shouldHaveItem('Monitoring zone map (optional)', 'Download attachment')
+    cy.contains('a', 'Download attachment')
       .should('have.attr', 'href', `/order/${mockOrderId}/attachments/download/0/cvl-map.pdf`)
       .then($link => {
         cy.request($link.attr('href') as string).then(response => {
