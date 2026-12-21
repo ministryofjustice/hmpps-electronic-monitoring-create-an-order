@@ -1,7 +1,7 @@
 import paths from '../../constants/paths'
 import { AddressTypeEnum } from '../Address'
 import { OrderListInformation, OrderListInformationPage } from '../OrderListInformation'
-import { emptyListMessages, OrderListView, OrderListViewEnum, orderListViewLabels } from './OrderListView'
+import { emptyListMessages, OrderListView, orderListViewLabels } from './OrderListView'
 import { OrderSearchResult } from '../OrderSearchResult'
 
 type OrderListViewModel = {
@@ -112,7 +112,6 @@ export function constructListViewModel(
   ordersPage: OrderListInformationPage,
   view: OrderListView,
   isPrisonOrYouthUser: boolean,
-  availableViews: OrderListView[] = OrderListViewEnum.options,
 ): OrderListViewModel {
   const ordersWithTime = ordersPage.content.map(order => {
     const dateStr = order.monitoringConditions?.startDate
@@ -134,6 +133,7 @@ export function constructListViewModel(
 
   const pagination = ordersPage.page > 0 || ordersPage.hasNext ? constructPagination(ordersPage, view) : undefined
 
+  const viewOptions: OrderListView[] = ['MY_ORDERS', 'FAILED_ORDERS']
   return {
     orders: ordersWithTime.map(({ order }, index) => ({
       name: formatName(order.firstName, order.lastName),
@@ -148,8 +148,8 @@ export function constructListViewModel(
     })),
     isPrisonOrYouthUser,
     emptyListMessage: emptyListMessages[view],
-    showViewFilter: availableViews.length > 1,
-    viewOptions: availableViews.map(value => ({
+    showViewFilter: view === 'MY_ORDERS' || view === 'FAILED_ORDERS',
+    viewOptions: viewOptions.map(value => ({
       value,
       text: orderListViewLabels[value],
       selected: value === view,

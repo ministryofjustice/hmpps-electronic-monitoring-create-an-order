@@ -128,7 +128,7 @@ describe('authorised user', () => {
             .expect('Content-Type', /html/)
             .expect(res => {
               expect(res.text).toContain('Electronic Monitoring Order (EMO) forms')
-              expect(res.text).toContain('Draft forms')
+              expect(res.text).toContain('My forms')
             }),
         )
     })
