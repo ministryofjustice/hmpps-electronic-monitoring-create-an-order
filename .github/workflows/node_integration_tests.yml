@@ -67,7 +67,7 @@ jobs:
       - name: Start Gotenberg service
         run : docker compose -f ./.github/docker-compose-gotenberg.yml up -d > gotenberg.log 2>&1 & # Run service in background
       - name: Use Node.js ${{ inputs.node_version_file }}
-        uses: actions/setup-node@v6
+        uses: actions/setup-node@v7
         with:
           node-version-file: ${{ inputs.node_version_file }}
       - name: download artifacts
