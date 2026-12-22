@@ -100,7 +100,7 @@ jobs:
       - name: Wait for Gotenberg service
         run: curl -sf --retry 90 --retry-delay 2 --retry-all-errors -o /dev/null http://localhost:3001/health
       - name: Run split Cypress tests
-        uses: cypress-io/github-action@v7.4.1
+        uses: cypress-io/github-action@v7.4.11
         with:
           browser: chrome
         env:
