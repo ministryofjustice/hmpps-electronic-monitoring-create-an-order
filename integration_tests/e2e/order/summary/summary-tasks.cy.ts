@@ -118,6 +118,36 @@ context('Order Summary', () => {
       page.submitOrderButton.should('be.disabled')
     })
 
+    it('shows the about the order section after the device wearer section', () => {
+      const page = Page.visit(OrderTasksPage, { orderId: mockOrderId })
+
+      page.aboutTheOrderTask.link.should('have.attr', 'href', `/order/${mockOrderId}/summary`)
+      cy.get('.govuk-task-list__item')
+        .eq(2)
+        .contains('.govuk-task-list__name-and-hint', 'About the order')
+        .should('exist')
+    })
+
+    it('does not show the about the order section for the Home Office', () => {
+      cy.task('stubCemoGetOrder', {
+        httpStatus: 200,
+        id: mockOrderId,
+        status: 'IN_PROGRESS',
+        order: {
+          dataDictionaryVersion: 'DDV6',
+          interestedParties: {
+            notifyingOrganisation: 'HOME_OFFICE',
+            notifyingOrganisationName: '',
+            notifyingOrganisationEmail: 'test@test.com',
+          },
+        },
+      })
+
+      Page.visit(OrderTasksPage, { orderId: mockOrderId })
+
+      new OrderTasksPage().aboutTheOrderSection(false).shouldNotExist()
+    })
+
     it('Should have interested parties section at top of section list', () => {
       Page.visit(OrderTasksPage, { orderId: mockOrderId })
       cy.get('.govuk-task-list__item')

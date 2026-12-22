@@ -116,14 +116,64 @@ describe('task list service', () => {
 
       const sections = await service.getSectionsForOrder(order)
 
-      expect(sections).toHaveLength(5)
+      expect(sections).toHaveLength(6)
       containsSections(sections, [
         'ABOUT_THE_NOTIFYING_AND_RESPONSIBLE_ORGANISATIONS',
         'ABOUT_THE_DEVICE_WEARER',
+        'ABOUT_THE_ORDER',
         'RISK_INFORMATION',
         'ELECTRONIC_MONITORING_CONDITIONS',
         'ADDITIONAL_DOCUMENTS',
       ])
+    })
+
+    it.each(['PRISON', 'PROBATION', 'YOUTH_CUSTODY_SERVICE'])(
+      'shows about the order after the device wearer when the notifying organisation is %s',
+      async notifyingOrganisation => {
+        const order = { id: 'order-1', interestedParties: { notifyingOrganisation } } as Order
+
+        const sections = await service.getSectionsForOrder(order)
+
+        const names = sections.map(section => section.name)
+        expect(names.indexOf('ABOUT_THE_ORDER')).toBe(names.indexOf('ABOUT_THE_DEVICE_WEARER') + 1)
+      },
+    )
+
+    it.each(['HOME_OFFICE', 'YOUTH_JUSTICE_SERVICE', 'CIVIL_COUNTY_COURT', undefined])(
+      'does not show about the order when the notifying organisation is %s',
+      async notifyingOrganisation => {
+        const order = { id: 'order-1', interestedParties: { notifyingOrganisation } } as Order
+
+        const sections = await service.getSectionsForOrder(order)
+
+        expect(sections.map(section => section.name)).not.toContain('ABOUT_THE_ORDER')
+      },
+    )
+
+    it('about the order has no tasks so is complete and links to the order summary', async () => {
+      const order = { id: 'order-1', interestedParties: { notifyingOrganisation: 'PRISON' } } as Order
+
+      const sections = await service.getSectionsForOrder(order)
+      const section = sections.find(it => it.name === 'ABOUT_THE_ORDER')
+
+      expect(section).toEqual({
+        name: 'ABOUT_THE_ORDER',
+        completed: false,
+        checked: true,
+        hasProblem: false,
+        isReady: true,
+        path: paths.ORDER.SUMMARY.replace(':orderId', 'order-1'),
+      })
+    })
+
+    it('about the order links to the versioned order summary', async () => {
+      const order = { id: 'order-1', interestedParties: { notifyingOrganisation: 'PRISON' } } as Order
+
+      const sections = await service.getSectionsForOrder(order, 'v-1')
+
+      expect(sections.find(it => it.name === 'ABOUT_THE_ORDER')?.path).toBe(
+        paths.ORDER.SUMMARY_VERSION.replace(':orderId', 'order-1').replace(':versionId', 'v-1'),
+      )
     })
 
     it('the start date is in the future', async () => {

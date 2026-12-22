@@ -12,6 +12,7 @@ import paths from '../constants/paths'
 export const SECTIONS = {
   interestedParties: 'ABOUT_THE_NOTIFYING_AND_RESPONSIBLE_ORGANISATIONS',
   aboutTheDeviceWearer: 'ABOUT_THE_DEVICE_WEARER',
+  aboutTheOrder: 'ABOUT_THE_ORDER',
   riskInformation: 'RISK_INFORMATION',
   electronicMonitoringCondition: 'ELECTRONIC_MONITORING_CONDITIONS',
   additionalDocuments: 'ADDITIONAL_DOCUMENTS',
@@ -74,6 +75,7 @@ export default class SectionService {
   private getRelevantSections(order: Order, isNewOrderVariation?: boolean): SectionName[] {
     let sections: SectionName[] = [
       SECTIONS.aboutTheDeviceWearer,
+      ...(this.shouldShowAboutTheOrder(order) ? [SECTIONS.aboutTheOrder] : []),
       SECTIONS.electronicMonitoringCondition,
       SECTIONS.riskInformation,
       SECTIONS.additionalDocuments,
@@ -101,6 +103,10 @@ export default class SectionService {
 
     const optionalVariationSection = this.isOptionalVariationSection(sectionName, order)
     const completed = this.isSectionComplete(sectionTasks, order, sectionName)
+
+    if (sectionName === SECTIONS.aboutTheOrder && sectionTasks.length === 0) {
+      return this.getEmptySectionDetails(sectionName, order, versionId)
+    }
 
     let path: string
 
@@ -134,6 +140,19 @@ export default class SectionService {
     }
   }
 
+  // Sections without tasks yet have nothing to complete or check, so they link back to the summary
+  private getEmptySectionDetails(sectionName: SectionName, order: Order, versionId?: string): TaskSection {
+    const summaryPath = versionId ? paths.ORDER.SUMMARY_VERSION : paths.ORDER.SUMMARY
+    return {
+      name: sectionName,
+      completed: false,
+      checked: true,
+      hasProblem: false,
+      path: summaryPath.replace(':orderId', order.id).replace(':versionId', versionId ?? ''),
+      isReady: true,
+    }
+  }
+
   private isSectionComplete(tasks: Task[], order: Order, section: SectionName): boolean {
     if (this.isOptionalVariationSection(section, order)) {
       return true
@@ -164,6 +183,11 @@ export default class SectionService {
       return this.isSectionComplete(deviceWearerTasks, order, SECTIONS.aboutTheDeviceWearer)
     }
     return true
+  }
+
+  private shouldShowAboutTheOrder(order: Order): boolean {
+    const organisation = order.interestedParties?.notifyingOrganisation
+    return organisation === 'PRISON' || organisation === 'PROBATION' || organisation === 'YOUTH_CUSTODY_SERVICE'
   }
 
   private shouldShowInterestedParties(order: Order): boolean {
