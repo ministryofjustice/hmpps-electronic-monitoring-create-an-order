@@ -95,6 +95,11 @@ export default function routes({
 
   router.use(
     [paths.MONITORING_CONDITIONS.BASE_URL, paths.MONITORING_CONDITIONS.BASE_URL_VERSION],
+    createAboutTheOrderRouter({ monitoringConditionsStoreService, monitoringConditionsUpdateService }),
+  )
+
+  router.use(
+    [paths.MONITORING_CONDITIONS.BASE_URL, paths.MONITORING_CONDITIONS.BASE_URL_VERSION],
     createMonitoringConditionsRouter({
       alcoholMonitoringService,
       attendanceMonitoringAddToListService,
