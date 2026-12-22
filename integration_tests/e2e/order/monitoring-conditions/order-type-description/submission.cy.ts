@@ -1,6 +1,6 @@
 import { v4 as uuidv4 } from 'uuid'
 import fillInOrderTypeDescriptionsWith from '../../../../utils/scenario-flows/orderTypeDescription'
-import OrderTypePage from './order-type/OrderTypePage'
+import OrderTypePage from '../../about-the-order/order-type/OrderTypePage'
 import Page from '../../../../pages/page'
 
 const mockOrderId = uuidv4()

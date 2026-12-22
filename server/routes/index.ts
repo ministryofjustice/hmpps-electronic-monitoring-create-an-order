@@ -6,6 +6,7 @@ import populateOrder from '../middleware/populateCurrentOrder'
 import { type Services } from '../services'
 import paths from '../constants/paths'
 import createMonitoringConditionsRouter from './monitoring-conditions/router'
+import createAboutTheOrderRouter from './about-the-order/router'
 import createPostcodeLookupRouter from './postcode-lookup/router'
 import createInstallationAndRiskRouter from './installation-and-risk/router'
 import createAttachmentRouter from './attachments/router'
@@ -80,6 +81,11 @@ export default function routes({
   get('/', orderSearchController.home)
   get('/drafts', orderSearchController.list)
   get('/search', orderSearchController.search)
+
+  router.use(
+    [paths.MONITORING_CONDITIONS.BASE_URL, paths.MONITORING_CONDITIONS.BASE_URL_VERSION],
+    createAboutTheOrderRouter({ monitoringConditionsStoreService, monitoringConditionsUpdateService }),
+  )
 
   router.use(
     [paths.MONITORING_CONDITIONS.BASE_URL, paths.MONITORING_CONDITIONS.BASE_URL_VERSION],
