@@ -48,7 +48,7 @@ export default class AttendanceMonitoringAddToListController {
 
       res.redirect(paths.MONITORING_CONDITIONS.ATTENDANCE_ADD_TO_LIST.replace(':orderId', orderId))
     }
-    if (formData.action === 'continue') {
+    else if (formData.action === 'continue') {
       res.redirect(
         paths.MONITORING_CONDITIONS.ORDER_TYPE_DESCRIPTION.TYPES_OF_MONITORING_NEEDED.replace(
           ':orderId',
