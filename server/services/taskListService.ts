@@ -12,6 +12,7 @@ import { convertBooleanToEnum, isNotNullOrEmptyString, isNotNullOrUndefined } fr
 import { isPastDatedLicenceVariation } from '../utils/order/orderStartDate'
 import { shouldAskResponsibleAdultQuestion } from '../utils/order/responsibleAdultQuestion'
 import { Cohort } from '../models/UserCohort'
+import anyConditionCompleted from '../utils/order/anyConditionCompleted'
 
 const CYA_PREFIX = 'CHECK_ANSWERS'
 
@@ -74,6 +75,8 @@ const PAGES = {
   sentencingAct: 'SENTENCING_ACT',
   riskAssessment: 'RISK_ASSESSMENT',
   cvlImportCheck: 'CVL_IMPORT_CHECK',
+  monitoringType: 'MONITORING_TYPE',
+  typesOfMonitoringNeeded: 'TYPES_OF_MONITORING_NEEDED',
 } as const
 
 type Page = (typeof PAGES)[keyof typeof PAGES]
@@ -343,11 +346,24 @@ export default class TaskListService {
     })
 
     tasks.push({
-      section: SECTIONS.electronicMonitoringCondition,
+      section: SECTIONS.aboutTheOrder,
       name: PAGES.monitoringConditions,
       path: paths.MONITORING_CONDITIONS.ORDER_TYPE_DESCRIPTION.ORDER_TYPE,
       state: STATES.required,
       completed: order.monitoringConditions.isValid,
+    })
+
+    tasks.push({
+      section: SECTIONS.electronicMonitoringCondition,
+      name: PAGES.monitoringType,
+      path: paths.MONITORING_CONDITIONS.ORDER_TYPE_DESCRIPTION.MONITORING_TYPE,
+      state: convertBooleanToEnum<State>(
+        anyConditionCompleted(order),
+        STATES.required,
+        STATES.notRequired,
+        STATES.required,
+      ),
+      completed: anyConditionCompleted(order),
     })
 
     tasks.push({
@@ -432,7 +448,11 @@ export default class TaskListService {
       availableNextSectionTasks.every(task => task.completed)
     ) {
       path = availableTasks[nextCheckYourAnswersPageIndex].path.replace(':orderId', order.id)
-    } else if (!currentPage.startsWith(CYA_PREFIX) && availableCurrentSectionTasks.every(task => task.completed)) {
+    } else if (
+      !currentPage.startsWith(CYA_PREFIX) &&
+      availableCurrentSectionTasks[0]?.section !== SECTIONS.aboutTheOrder && // no check your answers page yet
+      availableCurrentSectionTasks.every(task => task.completed)
+    ) {
       // If not on a CYA page or the variation details page, and the current section is complete, navigate to the current section's CYA page
       path = this.getCheckYourAnswersPathForSection(availableCurrentSectionTasks).replace(':orderId', order.id)
     } else {

@@ -12,6 +12,19 @@ import { Order } from '../models/Order'
 describe('TaskListService', () => {
   const monitoringConditionsPath = paths.MONITORING_CONDITIONS.ORDER_TYPE_DESCRIPTION.ORDER_TYPE
 
+  describe('about the order tasks', () => {
+    it('puts the order type task under the about the order section', () => {
+      const tasks = new TaskListService().getTasks(getMockOrder())
+
+      expect(tasks.filter(task => task.section === 'ABOUT_THE_ORDER').map(task => [task.name, task.path])).toEqual([
+        ['MONITORING_CONDITIONS', monitoringConditionsPath],
+      ])
+      expect(
+        tasks.filter(task => task.section === 'ELECTRONIC_MONITORING_CONDITIONS').map(task => task.name),
+      ).not.toContain('MONITORING_CONDITIONS')
+    })
+  })
+
   describe('risk information tasks', () => {
     it.each([
       ['PRISON', ['DETAILS_OF_INSTALLATION', 'OFFENCE', 'OFFENCE_OTHER_INFO', 'CHECK_ANSWERS_INSTALLATION_AND_RISK']],
@@ -331,7 +344,6 @@ describe('TaskListService', () => {
     it.each([
       ['DEVICE_WEARER', paths.ABOUT_THE_DEVICE_WEARER.CHECK_YOUR_ANSWERS],
       ['DETAILS_OF_INSTALLATION', paths.INSTALLATION_AND_RISK.CHECK_YOUR_ANSWERS],
-      ['MONITORING_CONDITIONS', paths.MONITORING_CONDITIONS.CHECK_YOUR_ANSWERS],
     ])(
       'should return check your answers if all pages have been completed for that section',
       (page: string, url: string) => {
@@ -358,6 +370,16 @@ describe('TaskListService', () => {
         // Then
         expect(nextPage).toBe(url.replace(':orderId', order.id))
       },
+    )
+  })
+
+  it('should go to the next task after the order type page, as about the order has no check your answers page', () => {
+    const order = getFilledMockOrder({ monitoringConditions: createMonitoringConditions({ isValid: true }) })
+
+    const nextPage = new TaskListService().getNextPage('MONITORING_CONDITIONS', order)
+
+    expect(nextPage).toBe(
+      paths.MONITORING_CONDITIONS.ORDER_TYPE_DESCRIPTION.MONITORING_TYPE.replace(':orderId', order.id),
     )
   })
 

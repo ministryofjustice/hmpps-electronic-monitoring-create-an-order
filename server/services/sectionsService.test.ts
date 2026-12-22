@@ -150,6 +150,25 @@ describe('task list service', () => {
       },
     )
 
+    it('about the order is treated as checked and links to its task when incomplete', async () => {
+      const order = { id: 'order-1', interestedParties: { notifyingOrganisation: 'PRISON' } } as Order
+      mockTaskListService.getTasks.mockReturnValue([
+        {
+          section: 'ABOUT_THE_ORDER',
+          name: 'MONITORING_CONDITIONS',
+          path: paths.MONITORING_CONDITIONS.ORDER_TYPE_DESCRIPTION.ORDER_TYPE,
+          state: 'REQUIRED',
+          completed: false,
+        },
+      ])
+
+      const sections = await service.getSectionsForOrder(order)
+      const section = sections.find(it => it.name === 'ABOUT_THE_ORDER')
+
+      expect(section?.completed).toBe(false)
+      expect(section?.checked).toBe(true)
+    })
+
     it('about the order has no tasks so is complete and links to the order summary', async () => {
       const order = { id: 'order-1', interestedParties: { notifyingOrganisation: 'PRISON' } } as Order
 

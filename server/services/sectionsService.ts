@@ -133,7 +133,8 @@ export default class SectionService {
     return {
       name: sectionName,
       completed,
-      checked: checkList[sectionName],
+      // About the order has no check your answers page yet, so it can't be explicitly checked
+      checked: sectionName === SECTIONS.aboutTheOrder || checkList[sectionName],
       hasProblem,
       path,
       isReady: this.isSectionReady(sectionName, tasks, order),
