@@ -346,6 +346,7 @@ describe('attendanceMonitoringAddToListController', () => {
           field: 'startDate',
         },
       ])
+      expect(res.redirect).toHaveBeenCalledTimes(1)
       expect(res.redirect).toHaveBeenCalledWith(`/order/${mockOrder.id}/monitoring-conditions/add-to-list/attendance`)
     })
 
