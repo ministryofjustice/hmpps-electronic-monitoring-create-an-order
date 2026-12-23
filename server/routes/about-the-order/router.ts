@@ -16,11 +16,24 @@ import AboutTheOrderCheckAnswersController from './check-your-answers/controller
 import paths from '../../constants/paths'
 
 const createAboutTheOrderRouter = (
-  services: Pick<Services, 'monitoringConditionsStoreService' | 'monitoringConditionsUpdateService'>,
+  services: Pick<
+    Services,
+    | 'monitoringConditionsStoreService'
+    | 'monitoringConditionsUpdateService'
+    | 'taskListService'
+    | 'orderChecklistService'
+    | 'sectionService'
+  >,
 ): Router => {
-  const { router, get, viewUpdate } = createFeatureRouter(paths.MONITORING_CONDITIONS.BASE_URL)
+  const { router, get, viewUpdate } = createFeatureRouter(paths.ABOUT_THE_ORDER.BASE_URL)
 
-  const { monitoringConditionsStoreService, monitoringConditionsUpdateService } = services
+  const {
+    monitoringConditionsStoreService,
+    monitoringConditionsUpdateService,
+    taskListService,
+    orderChecklistService,
+    sectionService,
+  } = services
 
   const orderTypeController = new OrderTypeController(
     monitoringConditionsStoreService,
@@ -40,31 +53,18 @@ const createAboutTheOrderRouter = (
   const prarrController = new PrarrController(monitoringConditionsStoreService, monitoringConditionsUpdateService)
   const policeAreaController = new PoliceAreaController(monitoringConditionsStoreService)
 
-  viewUpdate(paths.MONITORING_CONDITIONS.ORDER_TYPE_DESCRIPTION.ORDER_TYPE, orderTypeController)
-  viewUpdate(paths.MONITORING_CONDITIONS.ORDER_TYPE_DESCRIPTION.SENTENCE_TYPE, sentenceTypeController)
-  viewUpdate(paths.MONITORING_CONDITIONS.ORDER_TYPE_DESCRIPTION.HDC, hdcController)
-  viewUpdate(paths.MONITORING_CONDITIONS.ORDER_TYPE_DESCRIPTION.HDC_PAUSE, hdcPauseController)
-  viewUpdate(paths.MONITORING_CONDITIONS.ORDER_TYPE_DESCRIPTION.PILOT, pilotController)
-  viewUpdate(paths.MONITORING_CONDITIONS.ORDER_TYPE_DESCRIPTION.PATHFINDER_PROGRAMME, pilotController)
-  viewUpdate(paths.MONITORING_CONDITIONS.ORDER_TYPE_DESCRIPTION.DAPOL_MISSED_IN_ERROR, dapolMissedInErrorController)
-  viewUpdate(paths.MONITORING_CONDITIONS.ORDER_TYPE_DESCRIPTION.OFFENCE_TYPE, offenceTypeController)
-  viewUpdate(paths.MONITORING_CONDITIONS.ORDER_TYPE_DESCRIPTION.ISSP, isspController)
-  viewUpdate(paths.MONITORING_CONDITIONS.ORDER_TYPE_DESCRIPTION.PRARR, prarrController)
-  viewUpdate(paths.MONITORING_CONDITIONS.ORDER_TYPE_DESCRIPTION.POLICE_AREA, policeAreaController)
-  get(paths.MONITORING_CONDITIONS.ORDER_TYPE_DESCRIPTION.HARD_STOP, hardStopController.view)
-
-  return router
-}
-
-export default createAboutTheOrderRouter
-
-export const createAboutTheOrderCheckYourAnswersRouter = (
-  services: Pick<Services, 'taskListService' | 'orderChecklistService' | 'sectionService'>,
-): Router => {
-  const { router, viewUpdate } = createFeatureRouter(paths.ABOUT_THE_ORDER.BASE_URL)
-
-  const { taskListService, orderChecklistService, sectionService } = services
-
+  viewUpdate(paths.ABOUT_THE_ORDER.ORDER_TYPE, orderTypeController)
+  viewUpdate(paths.ABOUT_THE_ORDER.SENTENCE_TYPE, sentenceTypeController)
+  viewUpdate(paths.ABOUT_THE_ORDER.HDC, hdcController)
+  viewUpdate(paths.ABOUT_THE_ORDER.HDC_PAUSE, hdcPauseController)
+  viewUpdate(paths.ABOUT_THE_ORDER.PILOT, pilotController)
+  viewUpdate(paths.ABOUT_THE_ORDER.PATHFINDER_PROGRAMME, pilotController)
+  viewUpdate(paths.ABOUT_THE_ORDER.DAPOL_MISSED_IN_ERROR, dapolMissedInErrorController)
+  viewUpdate(paths.ABOUT_THE_ORDER.OFFENCE_TYPE, offenceTypeController)
+  viewUpdate(paths.ABOUT_THE_ORDER.ISSP, isspController)
+  viewUpdate(paths.ABOUT_THE_ORDER.PRARR, prarrController)
+  viewUpdate(paths.ABOUT_THE_ORDER.POLICE_AREA, policeAreaController)
+  get(paths.ABOUT_THE_ORDER.HARD_STOP, hardStopController.view)
   viewUpdate(
     paths.ABOUT_THE_ORDER.CHECK_YOUR_ANSWERS,
     new AboutTheOrderCheckAnswersController(taskListService, orderChecklistService, sectionService),
@@ -72,3 +72,5 @@ export const createAboutTheOrderCheckYourAnswersRouter = (
 
   return router
 }
+
+export default createAboutTheOrderRouter

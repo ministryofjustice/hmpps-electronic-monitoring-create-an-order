@@ -6,9 +6,6 @@ export default class PilotPage extends AppFormPage {
   public form = new PilotComponent()
 
   constructor() {
-    super(
-      'What pathfinder or programme is the device wearer part of?',
-      paths.MONITORING_CONDITIONS.ORDER_TYPE_DESCRIPTION.PATHFINDER_PROGRAMME,
-    )
+    super('What pathfinder or programme is the device wearer part of?', paths.ABOUT_THE_ORDER.PATHFINDER_PROGRAMME)
   }
 }

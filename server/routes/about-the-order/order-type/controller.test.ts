@@ -69,10 +69,7 @@ describe('order type controller', () => {
 
     await controller.view(req, res, next)
 
-    expect(res.render).toHaveBeenCalledWith(
-      'pages/order/monitoring-conditions/order-type-description/order-type',
-      expect.anything(),
-    )
+    expect(res.render).toHaveBeenCalledWith('pages/order/about-the-order/order-type', expect.anything())
   })
 
   it('should construct the correct model when there is no data in the store', async () => {
@@ -164,9 +161,7 @@ describe('order type controller', () => {
       orderType: 'POST_RELEASE',
     })
 
-    expect(res.redirect).toHaveBeenCalledWith(
-      paths.MONITORING_CONDITIONS.ORDER_TYPE_DESCRIPTION.SENTENCE_TYPE.replace(':orderId', mockOrder.id),
-    )
+    expect(res.redirect).toHaveBeenCalledWith(paths.ABOUT_THE_ORDER.SENTENCE_TYPE.replace(':orderId', mockOrder.id))
   })
 
   it('should save order type and redirect if notifyingOrg is ycs', async () => {
@@ -179,9 +174,7 @@ describe('order type controller', () => {
       orderType: 'POST_RELEASE',
     })
 
-    expect(res.redirect).toHaveBeenCalledWith(
-      paths.MONITORING_CONDITIONS.ORDER_TYPE_DESCRIPTION.SENTENCE_TYPE.replace(':orderId', mockOrder.id),
-    )
+    expect(res.redirect).toHaveBeenCalledWith(paths.ABOUT_THE_ORDER.SENTENCE_TYPE.replace(':orderId', mockOrder.id))
   })
 
   it('should render the order type page when notifyingOrg is probation', async () => {
@@ -208,10 +201,7 @@ describe('order type controller', () => {
       errorSummary: null,
     }
 
-    expect(res.render).toHaveBeenCalledWith(
-      'pages/order/monitoring-conditions/order-type-description/order-type',
-      expectedViewObject,
-    )
+    expect(res.render).toHaveBeenCalledWith('pages/order/about-the-order/order-type', expectedViewObject)
   })
 
   it.each<{ notifyingOrg: NotifyingOrganisation }>([
@@ -271,9 +261,7 @@ describe('order type controller', () => {
 
     await controller.update(req, res, next)
 
-    expect(res.redirect).toHaveBeenCalledWith(
-      paths.MONITORING_CONDITIONS.ORDER_TYPE_DESCRIPTION.ORDER_TYPE.replace(':orderId', mockOrder.id),
-    )
+    expect(res.redirect).toHaveBeenCalledWith(paths.ABOUT_THE_ORDER.ORDER_TYPE.replace(':orderId', mockOrder.id))
   })
 
   it('should flash the request with the correct errors when orderType is missing', async () => {

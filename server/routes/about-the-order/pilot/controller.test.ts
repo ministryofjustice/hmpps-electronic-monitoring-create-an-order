@@ -53,10 +53,7 @@ describe('pilot controller', () => {
   it('calls render with the correct view', async () => {
     await controller.view(req, res, next)
 
-    expect(res.render).toHaveBeenCalledWith(
-      'pages/order/monitoring-conditions/order-type-description/pilot',
-      expect.anything(),
-    )
+    expect(res.render).toHaveBeenCalledWith('pages/order/about-the-order/pilot', expect.anything())
   })
 
   describe('view', () => {
@@ -416,7 +413,7 @@ describe('pilot controller', () => {
       ])
 
       expect(res.redirect).toHaveBeenCalledWith(
-        paths.MONITORING_CONDITIONS.ORDER_TYPE_DESCRIPTION.PATHFINDER_PROGRAMME.replace(':orderId', req.order!.id),
+        paths.ABOUT_THE_ORDER.PATHFINDER_PROGRAMME.replace(':orderId', req.order!.id),
       )
     })
 
@@ -433,9 +430,7 @@ describe('pilot controller', () => {
         'ACQUISITIVE_CRIME_PROJECT',
       )
 
-      expect(res.redirect).toHaveBeenCalledWith(
-        paths.MONITORING_CONDITIONS.ORDER_TYPE_DESCRIPTION.PRARR.replace(':orderId', req.order!.id),
-      )
+      expect(res.redirect).toHaveBeenCalledWith(paths.ABOUT_THE_ORDER.PRARR.replace(':orderId', req.order!.id))
     })
 
     it('redirects to offence type if gps acquisitive crime', async () => {
@@ -445,9 +440,7 @@ describe('pilot controller', () => {
       }
       await controller.update(req, res, next)
 
-      expect(res.redirect).toHaveBeenCalledWith(
-        paths.MONITORING_CONDITIONS.ORDER_TYPE_DESCRIPTION.OFFENCE_TYPE.replace(':orderId', req.order!.id),
-      )
+      expect(res.redirect).toHaveBeenCalledWith(paths.ABOUT_THE_ORDER.OFFENCE_TYPE.replace(':orderId', req.order!.id))
     })
 
     it('redirects to DAPOL error missed page when conditions are met (ddv6, notifyOrg is probation, DAPOL pilot)', async () => {
@@ -474,7 +467,7 @@ describe('pilot controller', () => {
       await controller.update(req, res, next)
 
       expect(res.redirect).toHaveBeenCalledWith(
-        paths.MONITORING_CONDITIONS.ORDER_TYPE_DESCRIPTION.DAPOL_MISSED_IN_ERROR.replace(':orderId', req.order!.id),
+        paths.ABOUT_THE_ORDER.DAPOL_MISSED_IN_ERROR.replace(':orderId', req.order!.id),
       )
     })
 
@@ -500,9 +493,7 @@ describe('pilot controller', () => {
 
       await controller.update(req, res, next)
 
-      expect(res.redirect).toHaveBeenCalledWith(
-        paths.MONITORING_CONDITIONS.ORDER_TYPE_DESCRIPTION.PRARR.replace(':orderId', req.order!.id),
-      )
+      expect(res.redirect).toHaveBeenCalledWith(paths.ABOUT_THE_ORDER.PRARR.replace(':orderId', req.order!.id))
     })
 
     it('redirects to PRARR if DAPOL pilot selected but notify org is not probation', async () => {
@@ -528,9 +519,7 @@ describe('pilot controller', () => {
 
       await controller.update(req, res, next)
 
-      expect(res.redirect).toHaveBeenCalledWith(
-        paths.MONITORING_CONDITIONS.ORDER_TYPE_DESCRIPTION.PRARR.replace(':orderId', req.order!.id),
-      )
+      expect(res.redirect).toHaveBeenCalledWith(paths.ABOUT_THE_ORDER.PRARR.replace(':orderId', req.order!.id))
     })
   })
 })

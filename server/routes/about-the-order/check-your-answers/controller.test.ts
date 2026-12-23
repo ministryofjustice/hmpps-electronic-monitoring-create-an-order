@@ -59,7 +59,7 @@ describe('AboutTheOrderCheckAnswersController', () => {
             actions: {
               items: [
                 {
-                  href: paths.MONITORING_CONDITIONS.ORDER_TYPE_DESCRIPTION.SENTENCE_TYPE.replace(':orderId', order.id),
+                  href: paths.ABOUT_THE_ORDER.SENTENCE_TYPE.replace(':orderId', order.id),
                   text: 'Change',
                   visuallyHiddenText: 'what type of sentence has the device wearer been given?',
                 },
@@ -76,7 +76,7 @@ describe('AboutTheOrderCheckAnswersController', () => {
             actions: {
               items: [
                 {
-                  href: paths.MONITORING_CONDITIONS.ORDER_TYPE_DESCRIPTION.HDC.replace(':orderId', order.id),
+                  href: paths.ABOUT_THE_ORDER.HDC.replace(':orderId', order.id),
                   text: 'Change',
                   visuallyHiddenText: 'is the device wearer on a home detention curfew (hdc)?',
                 },
@@ -93,7 +93,7 @@ describe('AboutTheOrderCheckAnswersController', () => {
             actions: {
               items: [
                 {
-                  href: paths.MONITORING_CONDITIONS.ORDER_TYPE_DESCRIPTION.ISSP.replace(':orderId', order.id),
+                  href: paths.ABOUT_THE_ORDER.ISSP.replace(':orderId', order.id),
                   text: 'Change',
                   visuallyHiddenText:
                     'is the device wearer on the intensive supervision and surveillance programme (issp)?',
@@ -111,10 +111,7 @@ describe('AboutTheOrderCheckAnswersController', () => {
             actions: {
               items: [
                 {
-                  href: paths.MONITORING_CONDITIONS.ORDER_TYPE_DESCRIPTION.PATHFINDER_PROGRAMME.replace(
-                    ':orderId',
-                    order.id,
-                  ),
+                  href: paths.ABOUT_THE_ORDER.PATHFINDER_PROGRAMME.replace(':orderId', order.id),
                   text: 'Change',
                   visuallyHiddenText: 'what pathfinder or programme is the device wearer part of?',
                 },
@@ -131,7 +128,7 @@ describe('AboutTheOrderCheckAnswersController', () => {
             actions: {
               items: [
                 {
-                  href: paths.MONITORING_CONDITIONS.ORDER_TYPE_DESCRIPTION.PRARR.replace(':orderId', order.id),
+                  href: paths.ABOUT_THE_ORDER.PRARR.replace(':orderId', order.id),
                   text: 'Change',
                   visuallyHiddenText:
                     'has the device wearer been released on a presumptive risk assessed release review (p-rarr)?',

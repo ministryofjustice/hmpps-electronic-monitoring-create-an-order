@@ -10,6 +10,6 @@ export default class HardStopController {
     const monitoringConditions = await this.monitoringConditionsStoreService.getMonitoringConditions(order)
     const model = constructModel(order, monitoringConditions)
 
-    res.render('pages/order/monitoring-conditions/order-type-description/hard-stop', model)
+    res.render('pages/order/about-the-order/hard-stop', model)
   }
 }

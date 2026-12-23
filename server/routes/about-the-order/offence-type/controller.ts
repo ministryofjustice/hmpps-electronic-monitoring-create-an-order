@@ -17,7 +17,7 @@ export default class OffenceTypeController {
     const data = await this.store.getMonitoringConditions(order)
 
     const model = constructModel(data, errors)
-    res.render('pages/order/monitoring-conditions/order-type-description/offence-type', model)
+    res.render('pages/order/about-the-order/offence-type', model)
   }
 
   update: Handler = async (req: Request, res: Response) => {
@@ -32,18 +32,18 @@ export default class OffenceTypeController {
           field: 'offenceType',
         },
       ])
-      res.redirect(paths.MONITORING_CONDITIONS.ORDER_TYPE_DESCRIPTION.OFFENCE_TYPE.replace(':orderId', order.id))
+      res.redirect(paths.ABOUT_THE_ORDER.OFFENCE_TYPE.replace(':orderId', order.id))
       return
     }
 
     if (formData.offenceType === 'They did not commit one of these offences') {
       await this.store.updateField(order, 'offenceType', formData.offenceType)
-      res.redirect(paths.MONITORING_CONDITIONS.ORDER_TYPE_DESCRIPTION.HARD_STOP.replace(':orderId', order.id))
+      res.redirect(paths.ABOUT_THE_ORDER.HARD_STOP.replace(':orderId', order.id))
       return
     }
 
     await this.store.updateField(order, 'offenceType', formData.offenceType)
 
-    res.redirect(paths.MONITORING_CONDITIONS.ORDER_TYPE_DESCRIPTION.POLICE_AREA.replace(':orderId', order.id))
+    res.redirect(paths.ABOUT_THE_ORDER.POLICE_AREA.replace(':orderId', order.id))
   }
 }

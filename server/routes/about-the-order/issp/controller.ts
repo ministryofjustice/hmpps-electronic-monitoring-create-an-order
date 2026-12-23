@@ -23,7 +23,7 @@ export default class IsspController extends MonitoringConditionsBaseController {
     const monitoringConditions = await this.montoringConditionsStoreService.getMonitoringConditions(order)
 
     const model = constructModel(monitoringConditions, errors)
-    res.render('pages/order/monitoring-conditions/order-type-description/issp', model)
+    res.render('pages/order/about-the-order/issp', model)
   }
 
   update: RequestHandler = async (req: Request, res: Response) => {
@@ -37,12 +37,12 @@ export default class IsspController extends MonitoringConditionsBaseController {
           focusTarget: 'issp',
         },
       ])
-      res.redirect(paths.MONITORING_CONDITIONS.ORDER_TYPE_DESCRIPTION.ISSP.replace(':orderId', order.id))
+      res.redirect(paths.ABOUT_THE_ORDER.ISSP.replace(':orderId', order.id))
     } else {
       await this.montoringConditionsStoreService.updateField(order, 'issp', formData.issp)
       const monitoringConditions = await this.montoringConditionsStoreService.getMonitoringConditions(order)
       if (monitoringConditions.sentenceType === 'DTO')
-        res.redirect(paths.MONITORING_CONDITIONS.ORDER_TYPE_DESCRIPTION.PRARR.replace(':orderId', order.id))
+        res.redirect(paths.ABOUT_THE_ORDER.PRARR.replace(':orderId', order.id))
       else await super.UpdateMonitoringConditionAndGoToMonitoringTypePage(order, req, res)
     }
   }

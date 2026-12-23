@@ -37,10 +37,7 @@ describe('offence type controller', () => {
     it('renders the correct view', async () => {
       await controller.view(req, res, next)
 
-      expect(res.render).toHaveBeenCalledWith(
-        'pages/order/monitoring-conditions/order-type-description/offence-type',
-        expect.anything(),
-      )
+      expect(res.render).toHaveBeenCalledWith('pages/order/about-the-order/offence-type', expect.anything())
     })
 
     it('render with the model', async () => {
@@ -75,9 +72,7 @@ describe('offence type controller', () => {
       }
       await controller.update(req, res, next)
 
-      expect(res.redirect).toHaveBeenCalledWith(
-        paths.MONITORING_CONDITIONS.ORDER_TYPE_DESCRIPTION.POLICE_AREA.replace(':orderId', req.order!.id),
-      )
+      expect(res.redirect).toHaveBeenCalledWith(paths.ABOUT_THE_ORDER.POLICE_AREA.replace(':orderId', req.order!.id))
     })
     it('validates', async () => {
       req.body = {

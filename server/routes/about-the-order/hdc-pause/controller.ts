@@ -13,7 +13,7 @@ export default class HdcPauseController {
     const errors = req.flash('validationErrors') as unknown as ValidationResult
 
     const model = constructModel(errors)
-    res.render('pages/order/monitoring-conditions/order-type-description/hdc-pause', model)
+    res.render('pages/order/about-the-order/hdc-pause', model)
   }
 
   update: RequestHandler = async (req: Request, res: Response) => {
@@ -27,10 +27,10 @@ export default class HdcPauseController {
           focusTarget: 'hdc',
         },
       ])
-      res.redirect(paths.MONITORING_CONDITIONS.ORDER_TYPE_DESCRIPTION.HDC_PAUSE.replace(':orderId', order.id))
+      res.redirect(paths.ABOUT_THE_ORDER.HDC_PAUSE.replace(':orderId', order.id))
     } else {
       await this.montoringConditionsStoreService.updateField(order, 'hdc', formData.hdcPause)
-      res.redirect(paths.MONITORING_CONDITIONS.ORDER_TYPE_DESCRIPTION.PILOT.replace(':orderId', order.id))
+      res.redirect(paths.ABOUT_THE_ORDER.PILOT.replace(':orderId', order.id))
     }
   }
 }

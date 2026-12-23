@@ -6,9 +6,6 @@ export default class HdcPage extends AppFormPage {
   public form = new HdcComponent()
 
   constructor() {
-    super(
-      'Is the device wearer on a Home Detention Curfew (HDC)?',
-      paths.MONITORING_CONDITIONS.ORDER_TYPE_DESCRIPTION.HDC,
-    )
+    super('Is the device wearer on a Home Detention Curfew (HDC)?', paths.ABOUT_THE_ORDER.HDC)
   }
 }

@@ -31,7 +31,7 @@ export default class SentenceTypeController extends MonitoringConditionsBaseCont
     const notifyingOrganisation = order.interestedParties?.notifyingOrganisation || undefined
     const model = constructModel(monitoringConditions.orderType, monitoringConditions, errors, notifyingOrganisation)
 
-    res.render('pages/order/monitoring-conditions/order-type-description/sentence-type', model)
+    res.render('pages/order/about-the-order/sentence-type', model)
   }
 
   update: RequestHandler = async (req: Request, res: Response): Promise<void> => {
@@ -46,7 +46,7 @@ export default class SentenceTypeController extends MonitoringConditionsBaseCont
           focusTarget: 'sentenceType',
         },
       ])
-      res.redirect(paths.MONITORING_CONDITIONS.ORDER_TYPE_DESCRIPTION.SENTENCE_TYPE.replace(':orderId', order.id))
+      res.redirect(paths.ABOUT_THE_ORDER.SENTENCE_TYPE.replace(':orderId', order.id))
       return
     }
 
@@ -60,13 +60,13 @@ export default class SentenceTypeController extends MonitoringConditionsBaseCont
       if (monitoringConditions.orderType === 'POST_RELEASE') {
         switch (formData.sentenceType) {
           case 'STANDARD_DETERMINATE_SENTENCE':
-            res.redirect(paths.MONITORING_CONDITIONS.ORDER_TYPE_DESCRIPTION.HDC.replace(':orderId', order.id))
+            res.redirect(paths.ABOUT_THE_ORDER.HDC.replace(':orderId', order.id))
             return
           case 'DTO':
-            res.redirect(paths.MONITORING_CONDITIONS.ORDER_TYPE_DESCRIPTION.ISSP.replace(':orderId', order.id))
+            res.redirect(paths.ABOUT_THE_ORDER.ISSP.replace(':orderId', order.id))
             return
           default:
-            res.redirect(paths.MONITORING_CONDITIONS.ORDER_TYPE_DESCRIPTION.PRARR.replace(':orderId', order.id))
+            res.redirect(paths.ABOUT_THE_ORDER.PRARR.replace(':orderId', order.id))
             return
         }
       }
@@ -74,7 +74,7 @@ export default class SentenceTypeController extends MonitoringConditionsBaseCont
       if (monitoringConditions.orderType === 'COMMUNITY') {
         switch (formData.sentenceType) {
           case 'COMMUNITY_YRO':
-            res.redirect(paths.MONITORING_CONDITIONS.ORDER_TYPE_DESCRIPTION.ISSP.replace(':orderId', order.id))
+            res.redirect(paths.ABOUT_THE_ORDER.ISSP.replace(':orderId', order.id))
             return
           default:
             await super.UpdateMonitoringConditionAndGoToMonitoringTypePage(order, req, res)
@@ -83,7 +83,7 @@ export default class SentenceTypeController extends MonitoringConditionsBaseCont
       }
 
       if (monitoringConditions.orderType === 'BAIL') {
-        res.redirect(paths.MONITORING_CONDITIONS.ORDER_TYPE_DESCRIPTION.ISSP.replace(':orderId', order.id))
+        res.redirect(paths.ABOUT_THE_ORDER.ISSP.replace(':orderId', order.id))
         return
       }
 

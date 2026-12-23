@@ -6,6 +6,6 @@ export default class DapolMissedInErrorPage extends AppFormPage {
   public form = new DapolMissedInErrorComponent()
 
   constructor() {
-    super('', paths.MONITORING_CONDITIONS.ORDER_TYPE_DESCRIPTION.DAPOL_MISSED_IN_ERROR)
+    super('', paths.ABOUT_THE_ORDER.DAPOL_MISSED_IN_ERROR)
   }
 }

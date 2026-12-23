@@ -68,11 +68,7 @@ context('About the order - check your answers', () => {
       const page = Page.visit(AboutTheOrderCheckYourAnswersPage, { orderId: mockOrderId }, {}, 'Check your answers')
       page
         .changeLinkByQuestion('Is the device wearer on the Intensive Supervision and Surveillance Programme (ISSP)?')
-        .should(
-          'have.attr',
-          'href',
-          paths.MONITORING_CONDITIONS.ORDER_TYPE_DESCRIPTION.ISSP.replace(':orderId', mockOrderId),
-        )
+        .should('have.attr', 'href', paths.ABOUT_THE_ORDER.ISSP.replace(':orderId', mockOrderId))
     })
 
     it('shows the continue and return buttons', () => {

@@ -24,7 +24,7 @@ export default class PrarrController extends MonitoringConditionsBaseController 
 
     const model = constructModel(data, errors)
 
-    res.render('pages/order/monitoring-conditions/order-type-description/prarr', model)
+    res.render('pages/order/about-the-order/prarr', model)
   }
 
   update: Handler = async (req: Request, res: Response) => {
@@ -34,7 +34,7 @@ export default class PrarrController extends MonitoringConditionsBaseController 
 
     if (formData.prarr === null || formData.prarr === undefined) {
       req.flash('validationErrors', [{ error: validationErrors.monitoringConditions.prarrRequired, field: 'prarr' }])
-      res.redirect(paths.MONITORING_CONDITIONS.ORDER_TYPE_DESCRIPTION.PRARR.replace(':orderId', order.id))
+      res.redirect(paths.ABOUT_THE_ORDER.PRARR.replace(':orderId', order.id))
       return
     }
 

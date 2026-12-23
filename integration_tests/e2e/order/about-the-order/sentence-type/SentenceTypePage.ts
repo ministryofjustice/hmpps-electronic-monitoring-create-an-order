@@ -6,6 +6,6 @@ export default class SentenceTypePage extends AppFormPage {
   public form = new SentenceTypeComponent()
 
   constructor() {
-    super('', paths.MONITORING_CONDITIONS.ORDER_TYPE_DESCRIPTION.SENTENCE_TYPE)
+    super('', paths.ABOUT_THE_ORDER.SENTENCE_TYPE)
   }
 }

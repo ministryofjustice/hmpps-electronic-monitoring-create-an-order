@@ -350,7 +350,7 @@ export default class TaskListService {
     tasks.push({
       section: SECTIONS.aboutTheOrder,
       name: PAGES.orderTypeDescriptionsOrderType,
-      path: paths.MONITORING_CONDITIONS.ORDER_TYPE_DESCRIPTION.ORDER_TYPE,
+      path: paths.ABOUT_THE_ORDER.ORDER_TYPE,
       state: STATES.required,
       completed: order.monitoringConditions.isValid,
     })

@@ -10,7 +10,7 @@ const createAboutTheOrderAnswers = (order: Order, content: I18n, answerOpts: Ans
   const data = order.monitoringConditions
   const notifyingOrg = order.interestedParties?.notifyingOrganisation
   if (notifyingOrg === 'PROBATION' && data.orderType !== null) {
-    const path = paths.MONITORING_CONDITIONS.ORDER_TYPE_DESCRIPTION.ORDER_TYPE
+    const path = paths.ABOUT_THE_ORDER.ORDER_TYPE
     answers.push(
       createAnswer(
         content.pages.monitoringConditions.questions.orderType.text,
@@ -27,7 +27,7 @@ const createAboutTheOrderAnswers = (order: Order, content: I18n, answerOpts: Ans
         ? 'What type of bail has the device wearer been given?'
         : 'What type of sentence has the device wearer been given?'
 
-    const path = paths.MONITORING_CONDITIONS.ORDER_TYPE_DESCRIPTION.SENTENCE_TYPE
+    const path = paths.ABOUT_THE_ORDER.SENTENCE_TYPE
     answers.push(
       createAnswer(
         question,
@@ -39,7 +39,7 @@ const createAboutTheOrderAnswers = (order: Order, content: I18n, answerOpts: Ans
   }
 
   if (data.hdc !== undefined && data.hdc !== null && data.hdc !== 'UNKNOWN' && data.sentenceType !== 'SECTION_91') {
-    const hdcPath = paths.MONITORING_CONDITIONS.ORDER_TYPE_DESCRIPTION.HDC
+    const hdcPath = paths.ABOUT_THE_ORDER.HDC
     answers.push(
       createAnswer(
         content.pages.monitoringConditions.questions.hdc.text,
@@ -51,7 +51,7 @@ const createAboutTheOrderAnswers = (order: Order, content: I18n, answerOpts: Ans
   }
 
   if (data.issp !== undefined && data.issp !== null && data.issp !== 'UNKNOWN') {
-    const isspPath = paths.MONITORING_CONDITIONS.ORDER_TYPE_DESCRIPTION.ISSP
+    const isspPath = paths.ABOUT_THE_ORDER.ISSP
     answers.push(
       createAnswer(
         content.pages.monitoringConditions.questions.issp.text,
@@ -64,7 +64,7 @@ const createAboutTheOrderAnswers = (order: Order, content: I18n, answerOpts: Ans
 
   if (data.pilot !== undefined && data.pilot !== null && data.pilot !== 'DOMESTIC_ABUSE_PROTECTION_ORDER') {
     let text = lookup(content.reference.pilots, data.pilot)
-    const pilotPath = paths.MONITORING_CONDITIONS.ORDER_TYPE_DESCRIPTION.PATHFINDER_PROGRAMME
+    const pilotPath = paths.ABOUT_THE_ORDER.PATHFINDER_PROGRAMME
     if (data.pilot === 'GPS_ACQUISITIVE_CRIME_HOME_DETENTION_CURFEW' || data.pilot === 'GPS_ACQUISITIVE_CRIME_PAROLE') {
       text = 'GPS acquisitive crime (EMAC)'
     }
@@ -79,7 +79,7 @@ const createAboutTheOrderAnswers = (order: Order, content: I18n, answerOpts: Ans
   }
 
   if (data.offenceType !== undefined && data.offenceType !== null && data.offenceType !== '') {
-    const offenceTypePath = paths.MONITORING_CONDITIONS.ORDER_TYPE_DESCRIPTION.OFFENCE_TYPE
+    const offenceTypePath = paths.ABOUT_THE_ORDER.OFFENCE_TYPE
     const offenceTypeText =
       data.offenceType === 'Theft from a Motor Vehicle (excl. aggravated vehicle taking) - Triable either way (MOT)'
         ? 'Theft of a Motor Vehicle (excl. aggravated vehicle taking) - Triable either way (MOT)'
@@ -96,7 +96,7 @@ const createAboutTheOrderAnswers = (order: Order, content: I18n, answerOpts: Ans
 
   if (data.policeArea !== undefined && data.policeArea !== null && data.policeArea !== '') {
     const text = lookup(content.reference.policeAreas, data.policeArea)
-    const policeAreaPath = paths.MONITORING_CONDITIONS.ORDER_TYPE_DESCRIPTION.POLICE_AREA
+    const policeAreaPath = paths.ABOUT_THE_ORDER.POLICE_AREA
     answers.push(
       createAnswer(
         content.pages.monitoringConditions.questions.policeArea.text,
@@ -108,7 +108,7 @@ const createAboutTheOrderAnswers = (order: Order, content: I18n, answerOpts: Ans
   }
 
   if (data.prarr !== undefined && data.prarr !== null && data.prarr !== 'UNKNOWN') {
-    const prarrPath = paths.MONITORING_CONDITIONS.ORDER_TYPE_DESCRIPTION.PRARR
+    const prarrPath = paths.ABOUT_THE_ORDER.PRARR
     answers.push(
       createAnswer(
         content.pages.monitoringConditions.questions.prarr.text,
@@ -124,7 +124,7 @@ const createAboutTheOrderAnswers = (order: Order, content: I18n, answerOpts: Ans
     data.dapolMissedInError !== null &&
     data.dapolMissedInError !== 'UNKNOWN'
   ) {
-    const dapolMissedInErrorPath = paths.MONITORING_CONDITIONS.ORDER_TYPE_DESCRIPTION.DAPOL_MISSED_IN_ERROR
+    const dapolMissedInErrorPath = paths.ABOUT_THE_ORDER.DAPOL_MISSED_IN_ERROR
     answers.push(
       createAnswer(
         content.pages.monitoringConditions.questions.dapolMissedInError.text,

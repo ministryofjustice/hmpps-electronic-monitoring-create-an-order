@@ -6,9 +6,6 @@ export default class PoliceAreaPage extends AppFormPage {
   public form = new PoliceArea()
 
   constructor() {
-    super(
-      "Which police force area is the device wearer's release address in?",
-      paths.MONITORING_CONDITIONS.ORDER_TYPE_DESCRIPTION.POLICE_AREA,
-    )
+    super("Which police force area is the device wearer's release address in?", paths.ABOUT_THE_ORDER.POLICE_AREA)
   }
 }

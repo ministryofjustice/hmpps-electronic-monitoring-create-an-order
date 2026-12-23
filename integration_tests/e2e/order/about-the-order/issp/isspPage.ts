@@ -6,6 +6,6 @@ export default class IsspPage extends AppFormPage {
   public form = new IsspComponent()
 
   constructor() {
-    super('', paths.MONITORING_CONDITIONS.ORDER_TYPE_DESCRIPTION.ISSP)
+    super('', paths.ABOUT_THE_ORDER.ISSP)
   }
 }

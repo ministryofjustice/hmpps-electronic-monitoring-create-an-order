@@ -10,7 +10,7 @@ import TaskListService, { Page, Task } from './taskListService'
 import { Order } from '../models/Order'
 
 describe('TaskListService', () => {
-  const monitoringConditionsPath = paths.MONITORING_CONDITIONS.ORDER_TYPE_DESCRIPTION.ORDER_TYPE
+  const monitoringConditionsPath = paths.ABOUT_THE_ORDER.ORDER_TYPE
 
   describe('about the order tasks', () => {
     it('puts the order type task under the about the order section', () => {

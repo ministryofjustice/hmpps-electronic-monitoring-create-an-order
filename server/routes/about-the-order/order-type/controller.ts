@@ -30,7 +30,7 @@ export default class OrderTypeController extends MonitoringConditionsBaseControl
 
     if (notifyingOrganisation === 'PRISON' || notifyingOrganisation === 'YOUTH_CUSTODY_SERVICE') {
       this.montoringConditionsStoreService.updateOrderType(order, { orderType: 'POST_RELEASE' })
-      res.redirect(paths.MONITORING_CONDITIONS.ORDER_TYPE_DESCRIPTION.SENTENCE_TYPE.replace(':orderId', order.id))
+      res.redirect(paths.ABOUT_THE_ORDER.SENTENCE_TYPE.replace(':orderId', order.id))
       return
     }
     if (notifyingOrganisation === 'HOME_OFFICE') {
@@ -42,7 +42,7 @@ export default class OrderTypeController extends MonitoringConditionsBaseControl
       const errors = req.flash('validationErrors') as unknown as ValidationResult
       const model = constructModel(notifyingOrganisation, monitoringConditions, errors)
 
-      res.render('pages/order/monitoring-conditions/order-type-description/order-type', model)
+      res.render('pages/order/about-the-order/order-type', model)
       return
     }
     if (notifyingOrganisationCourts.includes(notifyingOrganisation)) {
@@ -64,7 +64,7 @@ export default class OrderTypeController extends MonitoringConditionsBaseControl
           focusTarget: 'orderType',
         },
       ])
-      res.redirect(paths.MONITORING_CONDITIONS.ORDER_TYPE_DESCRIPTION.ORDER_TYPE.replace(':orderId', order.id))
+      res.redirect(paths.ABOUT_THE_ORDER.ORDER_TYPE.replace(':orderId', order.id))
       return
     }
     await this.montoringConditionsStoreService.updateOrderType(order, formData)
@@ -73,7 +73,7 @@ export default class OrderTypeController extends MonitoringConditionsBaseControl
       case 'POST_RELEASE':
       case 'COMMUNITY':
       case 'BAIL':
-        res.redirect(paths.MONITORING_CONDITIONS.ORDER_TYPE_DESCRIPTION.SENTENCE_TYPE.replace(':orderId', order.id))
+        res.redirect(paths.ABOUT_THE_ORDER.SENTENCE_TYPE.replace(':orderId', order.id))
         return
       case 'IMMIGRATION':
       case 'CIVIL':

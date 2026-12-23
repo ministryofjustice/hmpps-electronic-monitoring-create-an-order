@@ -50,10 +50,7 @@ describe('prarr controller', () => {
     it('renders the correct view', async () => {
       await controller.view(req, res, next)
 
-      expect(res.render).toHaveBeenCalledWith(
-        'pages/order/monitoring-conditions/order-type-description/prarr',
-        expect.anything(),
-      )
+      expect(res.render).toHaveBeenCalledWith('pages/order/about-the-order/prarr', expect.anything())
     })
 
     it('render with the model', async () => {

@@ -54,10 +54,7 @@ describe('SentenceTypeController', () => {
 
       await controller.view(req, res, next)
 
-      expect(res.render).toHaveBeenCalledWith(
-        'pages/order/monitoring-conditions/order-type-description/sentence-type',
-        expect.anything(),
-      )
+      expect(res.render).toHaveBeenCalledWith('pages/order/about-the-order/sentence-type', expect.anything())
     })
 
     it('should construct the correct model when there is data in the store', async () => {
@@ -164,9 +161,7 @@ describe('SentenceTypeController', () => {
       req.body = { action: 'continue' }
       const controller = new SentenceTypeController(mockMonitoringConditionsStoreService, mockService)
       await controller.update(req, res, next)
-      expect(res.redirect).toHaveBeenCalledWith(
-        paths.MONITORING_CONDITIONS.ORDER_TYPE_DESCRIPTION.SENTENCE_TYPE.replace(':orderId', mockOrder.id),
-      )
+      expect(res.redirect).toHaveBeenCalledWith(paths.ABOUT_THE_ORDER.SENTENCE_TYPE.replace(':orderId', mockOrder.id))
     })
 
     it('should flash the request with the correct errors when sentenceType is missing', async () => {
@@ -194,9 +189,7 @@ describe('SentenceTypeController', () => {
         expect(mockMonitoringConditionsStoreService.updateSentenceType).toHaveBeenCalledWith(mockOrder, {
           sentenceType: 'STANDARD_DETERMINATE_SENTENCE',
         })
-        expect(res.redirect).toHaveBeenCalledWith(
-          paths.MONITORING_CONDITIONS.ORDER_TYPE_DESCRIPTION.HDC.replace(':orderId', mockOrder.id),
-        )
+        expect(res.redirect).toHaveBeenCalledWith(paths.ABOUT_THE_ORDER.HDC.replace(':orderId', mockOrder.id))
       })
 
       it("should save and redirect to PRARR page for 'SECTION_91'", async () => {
@@ -210,9 +203,7 @@ describe('SentenceTypeController', () => {
         expect(mockMonitoringConditionsStoreService.updateSentenceType).toHaveBeenCalledWith(mockOrder, {
           sentenceType: 'SECTION_91',
         })
-        expect(res.redirect).toHaveBeenCalledWith(
-          paths.MONITORING_CONDITIONS.ORDER_TYPE_DESCRIPTION.PRARR.replace(':orderId', mockOrder.id),
-        )
+        expect(res.redirect).toHaveBeenCalledWith(paths.ABOUT_THE_ORDER.PRARR.replace(':orderId', mockOrder.id))
       })
     })
 
@@ -227,9 +218,7 @@ describe('SentenceTypeController', () => {
       expect(mockMonitoringConditionsStoreService.updateSentenceType).toHaveBeenCalledWith(mockOrder, {
         sentenceType: 'COMMUNITY_YRO',
       })
-      expect(res.redirect).toHaveBeenCalledWith(
-        paths.MONITORING_CONDITIONS.ORDER_TYPE_DESCRIPTION.ISSP.replace(':orderId', mockOrder.id),
-      )
+      expect(res.redirect).toHaveBeenCalledWith(paths.ABOUT_THE_ORDER.ISSP.replace(':orderId', mockOrder.id))
     })
   })
 })

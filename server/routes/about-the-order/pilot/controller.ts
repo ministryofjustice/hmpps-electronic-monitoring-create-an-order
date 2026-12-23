@@ -18,7 +18,7 @@ export default class PilotController {
 
     const model = constructModel(order, data, errors)
 
-    res.render('pages/order/monitoring-conditions/order-type-description/pilot', model)
+    res.render('pages/order/about-the-order/pilot', model)
   }
 
   update: RequestHandler = async (req: Request, res: Response) => {
@@ -27,9 +27,7 @@ export default class PilotController {
 
     if (formData.pilot === null || formData.pilot === undefined) {
       req.flash('validationErrors', [{ error: validationErrors.monitoringConditions.pilotRequired, field: 'pilot' }])
-      res.redirect(
-        paths.MONITORING_CONDITIONS.ORDER_TYPE_DESCRIPTION.PATHFINDER_PROGRAMME.replace(':orderId', order.id),
-      )
+      res.redirect(paths.ABOUT_THE_ORDER.PATHFINDER_PROGRAMME.replace(':orderId', order.id))
       return
     }
 
@@ -48,17 +46,15 @@ export default class PilotController {
     const isDDv6OrNewer = isOrderDataDictionarySameOrAbove('DDV6', order)
 
     if (isAcquisitiveCrime) {
-      res.redirect(paths.MONITORING_CONDITIONS.ORDER_TYPE_DESCRIPTION.OFFENCE_TYPE.replace(':orderId', order.id))
+      res.redirect(paths.ABOUT_THE_ORDER.OFFENCE_TYPE.replace(':orderId', order.id))
       return
     }
 
     if (isDapol && isProbation && isDDv6OrNewer) {
-      res.redirect(
-        paths.MONITORING_CONDITIONS.ORDER_TYPE_DESCRIPTION.DAPOL_MISSED_IN_ERROR.replace(':orderId', order.id),
-      )
+      res.redirect(paths.ABOUT_THE_ORDER.DAPOL_MISSED_IN_ERROR.replace(':orderId', order.id))
       return
     }
 
-    res.redirect(paths.MONITORING_CONDITIONS.ORDER_TYPE_DESCRIPTION.PRARR.replace(':orderId', order.id))
+    res.redirect(paths.ABOUT_THE_ORDER.PRARR.replace(':orderId', order.id))
   }
 }

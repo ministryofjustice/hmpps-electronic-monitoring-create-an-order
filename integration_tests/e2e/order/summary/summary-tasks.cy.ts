@@ -125,7 +125,7 @@ context('Order Summary', () => {
       page.aboutTheOrderTask.link.should(
         'have.attr',
         'href',
-        `/order/${mockOrderId}/monitoring-conditions/order-type-description/order-type`,
+        `/order/${mockOrderId}/about-the-order/order-type-description/order-type`,
       )
       cy.get('.govuk-task-list__item')
         .eq(2)

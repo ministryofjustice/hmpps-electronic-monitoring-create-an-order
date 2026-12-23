@@ -41,10 +41,7 @@ describe('dapol missed in error controller', () => {
     it('renders the correct view', async () => {
       await controller.view(req, res, next)
 
-      expect(res.render).toHaveBeenCalledWith(
-        'pages/order/monitoring-conditions/order-type-description/dapol-missed-in-error',
-        expect.anything(),
-      )
+      expect(res.render).toHaveBeenCalledWith('pages/order/about-the-order/dapol-missed-in-error', expect.anything())
     })
 
     it('render with the model', async () => {
@@ -68,9 +65,7 @@ describe('dapol missed in error controller', () => {
       }
       await controller.update(req, res, next)
 
-      expect(res.redirect).toHaveBeenCalledWith(
-        paths.MONITORING_CONDITIONS.ORDER_TYPE_DESCRIPTION.PRARR.replace(':orderId', req.order!.id),
-      )
+      expect(res.redirect).toHaveBeenCalledWith(paths.ABOUT_THE_ORDER.PRARR.replace(':orderId', req.order!.id))
     })
 
     it('validates', async () => {

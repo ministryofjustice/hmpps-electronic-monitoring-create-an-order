@@ -6,9 +6,6 @@ export default class OffenceTypePage extends AppFormPage {
   public form = new OffenceType()
 
   constructor() {
-    super(
-      'What type of acquisitive crime offence did the device wearer commit?',
-      paths.MONITORING_CONDITIONS.ORDER_TYPE_DESCRIPTION.OFFENCE_TYPE,
-    )
+    super('What type of acquisitive crime offence did the device wearer commit?', paths.ABOUT_THE_ORDER.OFFENCE_TYPE)
   }
 }

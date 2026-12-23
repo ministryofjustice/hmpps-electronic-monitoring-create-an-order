@@ -16,7 +16,7 @@ export default class HdcController {
     const monitoringConditions = await this.montoringConditionsStoreService.getMonitoringConditions(order)
 
     const model = constructModel(monitoringConditions, errors)
-    res.render('pages/order/monitoring-conditions/order-type-description/hdc', model)
+    res.render('pages/order/about-the-order/hdc', model)
   }
 
   update: RequestHandler = async (req: Request, res: Response) => {
@@ -30,15 +30,12 @@ export default class HdcController {
           focusTarget: 'hdc',
         },
       ])
-      res.redirect(paths.MONITORING_CONDITIONS.ORDER_TYPE_DESCRIPTION.HDC.replace(':orderId', order.id))
+      res.redirect(paths.ABOUT_THE_ORDER.HDC.replace(':orderId', order.id))
     } else {
       await this.montoringConditionsStoreService.updateField(order, 'hdc', formData.hdc)
       if (formData.hdc === 'YES' && order.isSentencingAct === true)
-        res.redirect(paths.MONITORING_CONDITIONS.ORDER_TYPE_DESCRIPTION.HDC_PAUSE.replace(':orderId', order.id))
-      else
-        res.redirect(
-          paths.MONITORING_CONDITIONS.ORDER_TYPE_DESCRIPTION.PATHFINDER_PROGRAMME.replace(':orderId', order.id),
-        )
+        res.redirect(paths.ABOUT_THE_ORDER.HDC_PAUSE.replace(':orderId', order.id))
+      else res.redirect(paths.ABOUT_THE_ORDER.PATHFINDER_PROGRAMME.replace(':orderId', order.id))
     }
   }
 }

@@ -5,7 +5,7 @@ export default class HardStopPage extends AppFormPage {
   constructor() {
     super(
       'Device wearer is not eligible for the acquisitive crime pathfinder or programme',
-      paths.MONITORING_CONDITIONS.ORDER_TYPE_DESCRIPTION.HARD_STOP,
+      paths.ABOUT_THE_ORDER.HARD_STOP,
     )
   }
 }

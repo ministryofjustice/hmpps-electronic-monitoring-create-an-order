@@ -17,7 +17,7 @@ export default class PoliceAreaController {
     const errors = req.flash('validationErrors') as unknown as ValidationResult
 
     const model = constructModel(data, errors, res.locals.content!)
-    res.render('pages/order/monitoring-conditions/order-type-description/police-area', model)
+    res.render('pages/order/about-the-order/police-area', model)
   }
 
   update: RequestHandler = async (req: Request, res: Response) => {
@@ -32,18 +32,18 @@ export default class PoliceAreaController {
           field: 'policeArea',
         },
       ])
-      res.redirect(paths.MONITORING_CONDITIONS.ORDER_TYPE_DESCRIPTION.POLICE_AREA.replace(':orderId', order.id))
+      res.redirect(paths.ABOUT_THE_ORDER.POLICE_AREA.replace(':orderId', order.id))
       return
     }
 
     if (formData.policeArea === 'DIFFERENT_POLICE_AREA') {
       await this.store.updateField(order, 'policeArea', formData.policeArea)
-      res.redirect(paths.MONITORING_CONDITIONS.ORDER_TYPE_DESCRIPTION.HARD_STOP.replace(':orderId', order.id))
+      res.redirect(paths.ABOUT_THE_ORDER.HARD_STOP.replace(':orderId', order.id))
       return
     }
 
     await this.store.updateField(order, 'policeArea', formData.policeArea)
 
-    res.redirect(paths.MONITORING_CONDITIONS.ORDER_TYPE_DESCRIPTION.PRARR.replace(':orderId', order.id))
+    res.redirect(paths.ABOUT_THE_ORDER.PRARR.replace(':orderId', order.id))
   }
 }

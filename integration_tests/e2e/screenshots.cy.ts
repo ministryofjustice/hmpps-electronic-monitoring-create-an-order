@@ -52,25 +52,25 @@ context('Screenshots', () => {
 
     // monitoring conditions
 
-    cy.visit(paths.MONITORING_CONDITIONS.ORDER_TYPE_DESCRIPTION.ORDER_TYPE.replace(':orderId', mockOrderId))
+    cy.visit(paths.ABOUT_THE_ORDER.ORDER_TYPE.replace(':orderId', mockOrderId))
     cy.screenshot('OrderTypePage', { overwrite: true })
 
-    cy.visit(paths.MONITORING_CONDITIONS.ORDER_TYPE_DESCRIPTION.SENTENCE_TYPE.replace(':orderId', mockOrderId))
+    cy.visit(paths.ABOUT_THE_ORDER.SENTENCE_TYPE.replace(':orderId', mockOrderId))
     cy.screenshot('SentenceTypePage', { overwrite: true })
 
-    cy.visit(paths.MONITORING_CONDITIONS.ORDER_TYPE_DESCRIPTION.HDC.replace(':orderId', mockOrderId))
+    cy.visit(paths.ABOUT_THE_ORDER.HDC.replace(':orderId', mockOrderId))
     cy.screenshot('HdcPage', { overwrite: true })
 
-    cy.visit(paths.MONITORING_CONDITIONS.ORDER_TYPE_DESCRIPTION.PATHFINDER_PROGRAMME.replace(':orderId', mockOrderId))
+    cy.visit(paths.ABOUT_THE_ORDER.PATHFINDER_PROGRAMME.replace(':orderId', mockOrderId))
     cy.screenshot('PilotPage', { overwrite: true })
 
-    cy.visit(paths.MONITORING_CONDITIONS.ORDER_TYPE_DESCRIPTION.OFFENCE_TYPE.replace(':orderId', mockOrderId))
+    cy.visit(paths.ABOUT_THE_ORDER.OFFENCE_TYPE.replace(':orderId', mockOrderId))
     cy.screenshot('OffenceTypePage', { overwrite: true })
 
-    cy.visit(paths.MONITORING_CONDITIONS.ORDER_TYPE_DESCRIPTION.POLICE_AREA.replace(':orderId', mockOrderId))
+    cy.visit(paths.ABOUT_THE_ORDER.POLICE_AREA.replace(':orderId', mockOrderId))
     cy.screenshot('PoliceAreaPage', { overwrite: true })
 
-    cy.visit(paths.MONITORING_CONDITIONS.ORDER_TYPE_DESCRIPTION.PRARR.replace(':orderId', mockOrderId))
+    cy.visit(paths.ABOUT_THE_ORDER.PRARR.replace(':orderId', mockOrderId))
     cy.screenshot('PrarrPage', { overwrite: true })
 
     cy.visit(paths.MONITORING_CONDITIONS.ORDER_TYPE_DESCRIPTION.MONITORING_TYPE.replace(':orderId', mockOrderId))

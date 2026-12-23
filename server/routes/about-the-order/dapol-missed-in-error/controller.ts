@@ -17,7 +17,7 @@ export default class DapolMissedInErrorController {
 
     const model = constructModel(monitoringConditions, errors)
 
-    res.render('pages/order/monitoring-conditions/order-type-description/dapol-missed-in-error', model)
+    res.render('pages/order/about-the-order/dapol-missed-in-error', model)
   }
 
   update: RequestHandler = async (req: Request, res: Response) => {
@@ -32,12 +32,10 @@ export default class DapolMissedInErrorController {
           focusTarget: 'dapolMissedInError',
         },
       ])
-      res.redirect(
-        paths.MONITORING_CONDITIONS.ORDER_TYPE_DESCRIPTION.DAPOL_MISSED_IN_ERROR.replace(':orderId', order.id),
-      )
+      res.redirect(paths.ABOUT_THE_ORDER.DAPOL_MISSED_IN_ERROR.replace(':orderId', order.id))
     } else {
       await this.montoringConditionsStoreService.updateField(order, 'dapolMissedInError', formData.dapolMissedInError)
-      res.redirect(paths.MONITORING_CONDITIONS.ORDER_TYPE_DESCRIPTION.PRARR.replace(':orderId', order.id))
+      res.redirect(paths.ABOUT_THE_ORDER.PRARR.replace(':orderId', order.id))
     }
   }
 }

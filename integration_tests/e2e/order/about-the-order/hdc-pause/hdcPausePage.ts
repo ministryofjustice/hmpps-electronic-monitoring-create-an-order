@@ -6,6 +6,6 @@ export default class HdcPausePage extends AppFormPage {
   public form = new HdcPauseComponent()
 
   constructor() {
-    super('', paths.MONITORING_CONDITIONS.ORDER_TYPE_DESCRIPTION.HDC_PAUSE)
+    super('', paths.ABOUT_THE_ORDER.HDC_PAUSE)
   }
 }

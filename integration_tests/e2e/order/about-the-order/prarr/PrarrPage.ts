@@ -8,7 +8,7 @@ export default class PrarrPage extends AppFormPage {
   constructor() {
     super(
       'Has the device wearer been released on a Presumptive Risk Assessed Release Review (P-RARR)?',
-      paths.MONITORING_CONDITIONS.ORDER_TYPE_DESCRIPTION.PRARR,
+      paths.ABOUT_THE_ORDER.PRARR,
     )
   }
 }
