@@ -347,22 +347,22 @@ export default class TaskListService {
       completed: true,
     })
 
-    tasks.push({
-      section: SECTIONS.aboutTheOrder,
-      name: PAGES.orderTypeDescriptionsOrderType,
-      path: paths.ABOUT_THE_ORDER.ORDER_TYPE,
-      state: STATES.required,
-      completed: order.monitoringConditions.isValid,
-    })
-
-    tasks.push({
-      section: SECTIONS.aboutTheOrder,
-      name: PAGES.checkAnswersAboutTheOrder,
-      path: paths.ABOUT_THE_ORDER.CHECK_YOUR_ANSWERS,
-      state: STATES.hidden,
-      completed: true,
-    })
-
+    if (cohort === 'STANDARD') {
+      tasks.push({
+        section: SECTIONS.aboutTheOrder,
+        name: PAGES.orderTypeDescriptionsOrderType,
+        path: paths.ABOUT_THE_ORDER.ORDER_TYPE,
+        state: STATES.required,
+        completed: order.monitoringConditions.isValid,
+      })
+      tasks.push({
+        section: SECTIONS.aboutTheOrder,
+        name: PAGES.checkAnswersAboutTheOrder,
+        path: paths.ABOUT_THE_ORDER.CHECK_YOUR_ANSWERS,
+        state: STATES.hidden,
+        completed: true,
+      })
+    }
     tasks.push({
       section: SECTIONS.electronicMonitoringCondition,
       name: PAGES.monitoringType,
