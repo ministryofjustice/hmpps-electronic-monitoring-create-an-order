@@ -10,10 +10,10 @@ import fillInInterestedPartiesWith from '../../../utils/scenario-flows/intereste
 import { fillInGeneralOrderDetailsWith } from '../../../utils/scenario-flows/general-order-details'
 import { stubGetPersonByPrisonNumber } from '../../../mockApis/corePersonRecord'
 import { stubGetLicenceById, stubGetLicenceSummaryByPrisonNumber } from '../../../mockApis/cvl'
-import mockLicenceResponse from './mock-cvl-licence-response.json'
 import fillInAboutTheDeviceWearer from '../../../utils/scenario-flows/about-the-device-wearer-flow.cy'
 import DeviceWearerCheckYourAnswersPage from '../../../pages/order/about-the-device-wearer/check-your-answers'
 import fillInOrderTypeDescriptionsWith from '../../../utils/scenario-flows/orderTypeDescription'
+import mockLicenceResponse from './mock-cvl-licence-response.json'
 
 context('Order type descriptions', () => {
   const mockCprResponse = {

@@ -13,6 +13,10 @@ type AttachmentRequestInput = AuthenticatedRequestInput & {
   orderId: string
   fileType: string
 }
+type CvlAttachmentRequestInput = AuthenticatedRequestInput & {
+  orderId: string
+  zoneId: string
+}
 type UploadAttachmentRequestInput = AttachmentRequestInput & {
   file: Express.Multer.File | undefined
 }
@@ -58,6 +62,15 @@ export default class AttachmentService {
   async downloadAttachment(input: AttachmentRequestInput): Promise<Readable> {
     return this.apiClient.stream({
       path: `/api/orders/${input.orderId}/document-type/${input.fileType}/raw`,
+      token: input.accessToken,
+    })
+  }
+
+  async downloadCvlAttachment(
+    input: CvlAttachmentRequestInput,
+  ): Promise<{ stream: Readable; headers: Record<string, string> }> {
+    return this.apiClient.streamWithHeaders({
+      path: `/api/orders/${input.orderId}/enforcementZone/${input.zoneId}/raw`,
       token: input.accessToken,
     })
   }

@@ -381,6 +381,59 @@ describe('AttachmentController', () => {
     })
   })
 
+  describe('downloadCvlFile', () => {
+    beforeEach(() => {
+      req.params.zoneId = '7'
+      req.params.filename = 'map.pdf'
+      res.setHeader = jest.fn()
+    })
+
+    it('streams the CVL file, sets the filename and logs an audit event', async () => {
+      const stream = Readable.from('pdf')
+      const pipe = jest.spyOn(stream, 'pipe').mockReturnValue(res)
+      mockAttachmentService.downloadCvlAttachment.mockResolvedValue({ stream, headers: {} })
+
+      await controller.downloadCvlFile(req, res, next)
+
+      expect(mockAttachmentService.downloadCvlAttachment).toHaveBeenCalledWith({
+        accessToken: 'fakeUserToken',
+        orderId: mockId,
+        zoneId: '7',
+      })
+      expect(res.attachment).toHaveBeenCalledWith('map.pdf')
+      expect(res.setHeader).not.toHaveBeenCalled()
+      expect(pipe).toHaveBeenCalledWith(res)
+      expect(mockAuditService.logAuditEvent).toHaveBeenCalledWith({
+        who: 'fakeUserName',
+        correlationId: mockId,
+        what: 'Downloaded attachment : map.pdf',
+      })
+    })
+
+    it('uses the content-disposition header from the API when present', async () => {
+      const stream = Readable.from('pdf')
+      jest.spyOn(stream, 'pipe').mockReturnValue(res)
+      mockAttachmentService.downloadCvlAttachment.mockResolvedValue({
+        stream,
+        headers: { 'content-disposition': 'attachment; filename="original.pdf"' },
+      })
+
+      await controller.downloadCvlFile(req, res, next)
+
+      expect(res.setHeader).toHaveBeenCalledWith('Content-Disposition', 'attachment; filename="original.pdf"')
+    })
+
+    it('passes API failures to next and does not log an audit event', async () => {
+      const error = new Error('not found')
+      mockAttachmentService.downloadCvlAttachment.mockRejectedValue(error)
+
+      await controller.downloadCvlFile(req, res, next)
+
+      expect(next).toHaveBeenCalledWith(error)
+      expect(mockAuditService.logAuditEvent).not.toHaveBeenCalled()
+    })
+  })
+
   describe('deletion process', () => {
     describe('confirmDeleteLicence', () => {
       it('renders a confirmation page where the user is asked to confirm the request for deletion of their licence', async () => {
