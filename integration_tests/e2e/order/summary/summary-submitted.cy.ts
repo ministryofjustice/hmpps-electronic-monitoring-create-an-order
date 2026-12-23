@@ -478,7 +478,7 @@ context('Order Summary', () => {
       page.electronicMonitoringTask.link.should(
         'have.attr',
         'href',
-        `/order/${mockOrderId}/monitoring-conditions/order-type-description/monitoring-type`,
+        `/order/${mockOrderId}/about-the-order/order-type-description/order-type`,
       )
       page.submitOrderButton.should('be.disabled')
       cy.task('resetFeatureFlags')
