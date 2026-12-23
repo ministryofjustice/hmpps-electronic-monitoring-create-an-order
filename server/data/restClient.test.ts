@@ -239,3 +239,36 @@ describe.each(['get', 'patch', 'post', 'put', 'delete'] as const)('Method: %s', 
     expect(nock.isDone()).toBe(true)
   })
 })
+
+describe('streaming', () => {
+  const readAll = async (stream: NodeJS.ReadableStream) => {
+    const chunks: Buffer[] = []
+    for await (const chunk of stream) chunks.push(Buffer.from(chunk))
+    return Buffer.concat(chunks).toString()
+  }
+
+  it('streamWithHeaders returns the body and response headers', async () => {
+    nock('http://localhost:8080', { reqheaders: { authorization: 'Bearer token-1' } })
+      .get('/api/file')
+      .reply(200, 'file-content', { 'Content-Disposition': 'attachment; filename="a.pdf"' })
+
+    const { stream, headers } = await restClient.streamWithHeaders({ path: '/file', token: 'token-1' })
+
+    expect(await readAll(stream)).toBe('file-content')
+    expect(headers['content-disposition']).toBe('attachment; filename="a.pdf"')
+  })
+
+  it('stream still resolves to only the stream', async () => {
+    nock('http://localhost:8080').get('/api/file').reply(200, 'file-content')
+
+    const stream = await restClient.stream({ path: '/file', token: 'token-1' })
+
+    expect(await readAll(stream)).toBe('file-content')
+  })
+
+  it('rejects on error responses', async () => {
+    nock('http://localhost:8080').get('/api/file').times(3).reply(404)
+
+    await expect(restClient.streamWithHeaders({ path: '/file', token: 'token-1' })).rejects.toThrow()
+  })
+})

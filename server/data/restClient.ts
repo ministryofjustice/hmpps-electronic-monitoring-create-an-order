@@ -284,7 +284,16 @@ export default class RestClient {
     }
   }
 
-  async stream({ path = undefined, headers = {}, token }: StreamRequest): Promise<Readable> {
+  async stream(request: StreamRequest): Promise<Readable> {
+    const { stream } = await this.streamWithHeaders(request)
+    return stream
+  }
+
+  async streamWithHeaders({
+    path = undefined,
+    headers = {},
+    token,
+  }: StreamRequest): Promise<{ stream: Readable; headers: Record<string, string> }> {
     logger.info(`${this.name} streaming: ${path}`)
     return new Promise((resolve, reject) => {
       superagent
@@ -308,7 +317,7 @@ export default class RestClient {
             s._read = () => {}
             s.push(response.body)
             s.push(null)
-            resolve(s)
+            resolve({ stream: s, headers: response.headers })
           }
         })
     })
