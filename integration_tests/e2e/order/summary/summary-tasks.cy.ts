@@ -1393,7 +1393,6 @@ context('Order Summary', () => {
         'Check your answers',
       )
       aboutTheOrderCyaPage.saveAndReturnButton.click()
-
       const monitoringConditionCyaPage = Page.verifyOnPage(
         MonitoringConditionsCheckYourAnswersPage,
         { orderId: mockOrderId },

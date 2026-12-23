@@ -74,3 +74,18 @@ const createAboutTheOrderRouter = (
 }
 
 export default createAboutTheOrderRouter
+
+export const createAboutTheOrderCheckYourAnswersRouter = (
+  services: Pick<Services, 'taskListService' | 'orderChecklistService' | 'sectionService'>,
+): Router => {
+  const { router, viewUpdate } = createFeatureRouter(paths.ABOUT_THE_ORDER.BASE_URL)
+
+  const { taskListService, orderChecklistService, sectionService } = services
+
+  viewUpdate(
+    paths.ABOUT_THE_ORDER.CHECK_YOUR_ANSWERS,
+    new AboutTheOrderCheckAnswersController(taskListService, orderChecklistService, sectionService),
+  )
+
+  return router
+}

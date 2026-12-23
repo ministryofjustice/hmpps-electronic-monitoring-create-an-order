@@ -104,10 +104,6 @@ export default class SectionService {
     const optionalVariationSection = this.isOptionalVariationSection(sectionName, order)
     const completed = this.isSectionComplete(sectionTasks, order, sectionName)
 
-    if (sectionName === SECTIONS.aboutTheOrder && sectionTasks.length === 0) {
-      return this.getEmptySectionDetails(sectionName, order, versionId)
-    }
-
     let path: string
 
     const allTasksCompleted = sectionTasks.every(task => (canBeCompleted(task) ? task.completed : true))
@@ -133,24 +129,10 @@ export default class SectionService {
     return {
       name: sectionName,
       completed,
-      // About the order has no check your answers page yet, so it can't be explicitly checked
-      checked: sectionName === SECTIONS.aboutTheOrder || checkList[sectionName],
+      checked: checkList[sectionName],
       hasProblem,
       path,
       isReady: this.isSectionReady(sectionName, tasks, order),
-    }
-  }
-
-  // Sections without tasks yet have nothing to complete or check, so they link back to the summary
-  private getEmptySectionDetails(sectionName: SectionName, order: Order, versionId?: string): TaskSection {
-    const summaryPath = versionId ? paths.ORDER.SUMMARY_VERSION : paths.ORDER.SUMMARY
-    return {
-      name: sectionName,
-      completed: false,
-      checked: true,
-      hasProblem: false,
-      path: summaryPath.replace(':orderId', order.id).replace(':versionId', versionId ?? ''),
-      isReady: true,
     }
   }
 
