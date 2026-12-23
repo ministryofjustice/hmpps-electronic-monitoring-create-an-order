@@ -89,3 +89,5 @@ export const createAboutTheOrderCheckYourAnswersRouter = (
 
   return router
 }
+
+export default createAboutTheOrderRouter

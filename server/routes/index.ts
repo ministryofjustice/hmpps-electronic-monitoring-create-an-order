@@ -6,7 +6,7 @@ import populateOrder from '../middleware/populateCurrentOrder'
 import { type Services } from '../services'
 import paths from '../constants/paths'
 import createMonitoringConditionsRouter from './monitoring-conditions/router'
-import createAboutTheOrderRouter, { createAboutTheOrderCheckYourAnswersRouter } from './about-the-order/router'
+import createAboutTheOrderRouter from './about-the-order/router'
 import createPostcodeLookupRouter from './postcode-lookup/router'
 import createInstallationAndRiskRouter from './installation-and-risk/router'
 import createAttachmentRouter from './attachments/router'
@@ -83,6 +83,11 @@ export default function routes({
   get('/search', orderSearchController.search)
 
   router.use(
+    [paths.MONITORING_CONDITIONS.BASE_URL, paths.MONITORING_CONDITIONS.BASE_URL_VERSION],
+    createAboutTheOrderRouter({ monitoringConditionsStoreService, monitoringConditionsUpdateService }),
+  )
+
+  router.use(
     [paths.ABOUT_THE_ORDER.BASE_URL, paths.ABOUT_THE_ORDER.BASE_URL_VERSION],
     createAboutTheOrderRouter({
       monitoringConditionsStoreService,
@@ -91,16 +96,6 @@ export default function routes({
       orderChecklistService,
       sectionService,
     }),
-  )
-
-  router.use(
-    [paths.MONITORING_CONDITIONS.BASE_URL, paths.MONITORING_CONDITIONS.BASE_URL_VERSION],
-    createAboutTheOrderRouter({ monitoringConditionsStoreService, monitoringConditionsUpdateService }),
-  )
-
-  router.use(
-    [paths.ABOUT_THE_ORDER.BASE_URL, paths.ABOUT_THE_ORDER.BASE_URL_VERSION],
-    createAboutTheOrderCheckYourAnswersRouter({ taskListService, orderChecklistService, sectionService }),
   )
 
   router.use(
