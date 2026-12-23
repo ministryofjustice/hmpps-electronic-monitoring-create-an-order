@@ -17,12 +17,9 @@ describe('TaskListService', () => {
       const tasks = new TaskListService().getTasks(getMockOrder())
 
       expect(tasks.filter(task => task.section === 'ABOUT_THE_ORDER').map(task => [task.name, task.path])).toEqual([
-        ['MONITORING_CONDITIONS', monitoringConditionsPath],
+        ['ORDER_TYPE_DESCRIPTIONS_ORDER_TYPE', monitoringConditionsPath],
         ['CHECK_ANSWERS_ABOUT_THE_ORDER', paths.ABOUT_THE_ORDER.CHECK_YOUR_ANSWERS],
       ])
-      expect(
-        tasks.filter(task => task.section === 'ELECTRONIC_MONITORING_CONDITIONS').map(task => task.name),
-      ).not.toContain('MONITORING_CONDITIONS')
     })
   })
 
@@ -344,7 +341,6 @@ describe('TaskListService', () => {
 
     it.each([
       ['DEVICE_WEARER', paths.ABOUT_THE_DEVICE_WEARER.CHECK_YOUR_ANSWERS],
-      ['MONITORING_CONDITIONS', paths.ABOUT_THE_ORDER.CHECK_YOUR_ANSWERS],
       ['DETAILS_OF_INSTALLATION', paths.INSTALLATION_AND_RISK.CHECK_YOUR_ANSWERS],
     ])(
       'should return check your answers if all pages have been completed for that section',

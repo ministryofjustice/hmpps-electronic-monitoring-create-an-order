@@ -99,6 +99,6 @@ context('sentenceType form submission', () => {
     sentenceTypePage.form.fillInWith('Supervision Default Order')
     sentenceTypePage.form.continueButton.click()
 
-    Page.verifyOnPage(AboutTheOrderCheckYourAnswersPage, { orderId: mockOrderId },{} , 'Check your answers')
+    Page.verifyOnPage(AboutTheOrderCheckYourAnswersPage, { orderId: mockOrderId }, {}, 'Check your answers')
   })
 })

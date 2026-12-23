@@ -78,6 +78,7 @@ const PAGES = {
   cvlImportCheck: 'CVL_IMPORT_CHECK',
   monitoringType: 'MONITORING_TYPE',
   typesOfMonitoringNeeded: 'TYPES_OF_MONITORING_NEEDED',
+  orderTypeDescriptionsOrderType: 'ORDER_TYPE_DESCRIPTIONS_ORDER_TYPE',
 } as const
 
 type Page = (typeof PAGES)[keyof typeof PAGES]
@@ -348,7 +349,7 @@ export default class TaskListService {
 
     tasks.push({
       section: SECTIONS.aboutTheOrder,
-      name: PAGES.monitoringConditions,
+      name: PAGES.orderTypeDescriptionsOrderType,
       path: paths.MONITORING_CONDITIONS.ORDER_TYPE_DESCRIPTION.ORDER_TYPE,
       state: STATES.required,
       completed: order.monitoringConditions.isValid,
@@ -373,6 +374,14 @@ export default class TaskListService {
         STATES.required,
       ),
       completed: anyConditionCompleted(order),
+    })
+
+    tasks.push({
+      section: SECTIONS.electronicMonitoringCondition,
+      name: PAGES.monitoringConditions,
+      path: paths.MONITORING_CONDITIONS.ORDER_TYPE_DESCRIPTION.TYPES_OF_MONITORING_NEEDED,
+      state: STATES.required,
+      completed: order.monitoringConditions.isValid,
     })
 
     tasks.push({

@@ -51,6 +51,6 @@ context('order type', () => {
     page.form.fillInWith('Yes')
     page.form.continueButton.click()
 
-    Page.verifyOnPage(AboutTheOrderCheckYourAnswersPage, { orderId: mockOrderId },{} , 'Check your answers')
+    Page.verifyOnPage(AboutTheOrderCheckYourAnswersPage, { orderId: mockOrderId }, {}, 'Check your answers')
   })
 })

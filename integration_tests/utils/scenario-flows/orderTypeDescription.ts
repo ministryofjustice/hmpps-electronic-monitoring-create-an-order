@@ -153,6 +153,14 @@ export default function fillInOrderTypeDescriptionsWith({
       dapolMissedInError,
     )
     checkYourAnswersPage.continue()
+  } else {
+    const aboutTheOrderCheckYourAnswersPage = Page.verifyOnPage(
+      AboutTheOrderCheckYourAnswersPage,
+      {},
+      {},
+      'Check your answers ',
+    )
+    aboutTheOrderCheckYourAnswersPage.continueButton().click()
   }
 
   if (cvlCheck) {

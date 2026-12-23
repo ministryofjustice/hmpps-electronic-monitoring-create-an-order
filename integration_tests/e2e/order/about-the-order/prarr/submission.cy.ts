@@ -105,7 +105,7 @@ context('order type', () => {
     page.form.fillInWith('Yes')
     page.form.continueButton.click()
 
-    Page.verifyOnPage(AboutTheOrderCheckYourAnswersPage, { orderId: mockOrderId },{} , 'Check your answers')
+    Page.verifyOnPage(AboutTheOrderCheckYourAnswersPage, { orderId: mockOrderId }, {}, 'Check your answers')
   })
 
   it('Should redirect to list monitoring page when no monitoring condition is available', () => {
@@ -126,7 +126,7 @@ context('order type', () => {
     page.form.fillInWith('Yes')
     page.form.continueButton.click()
 
-    Page.verifyOnPage(AboutTheOrderCheckYourAnswersPage, { orderId: mockOrderId },{} , 'Check your answers')
+    Page.verifyOnPage(AboutTheOrderCheckYourAnswersPage, { orderId: mockOrderId }, {}, 'Check your answers')
     cy.task('resetFeatureFlags')
   })
 
@@ -144,7 +144,7 @@ context('order type', () => {
     page.form.fillInWith('No')
     page.form.continueButton.click()
 
-   Page.verifyOnPage(AboutTheOrderCheckYourAnswersPage, { orderId: mockOrderId },{} , 'Check your answers')
+    Page.verifyOnPage(AboutTheOrderCheckYourAnswersPage, { orderId: mockOrderId }, {}, 'Check your answers')
     cy.task('resetFeatureFlags')
   })
 })
