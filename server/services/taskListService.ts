@@ -424,6 +424,14 @@ export default class TaskListService {
 
     tasks.push({
       section: SECTIONS.electronicMonitoringCondition,
+      name: PAGES.monitoringConditions,
+      path: paths.MONITORING_CONDITIONS.ORDER_TYPE_DESCRIPTION.TYPES_OF_MONITORING_NEEDED,
+      state: STATES.required,
+      completed: order.monitoringConditions.isValid,
+    })
+
+    tasks.push({
+      section: SECTIONS.electronicMonitoringCondition,
       name: PAGES.installationLocation,
       path: paths.MONITORING_CONDITIONS.INSTALLATION_LOCATION,
       state: convertBooleanToEnum<State>(

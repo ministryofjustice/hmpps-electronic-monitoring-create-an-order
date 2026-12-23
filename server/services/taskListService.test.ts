@@ -341,7 +341,6 @@ describe('TaskListService', () => {
 
     it.each([
       ['DEVICE_WEARER', paths.ABOUT_THE_DEVICE_WEARER.CHECK_YOUR_ANSWERS],
-      ['MONITORING_CONDITIONS', paths.ABOUT_THE_ORDER.CHECK_YOUR_ANSWERS],
       ['DETAILS_OF_INSTALLATION', paths.INSTALLATION_AND_RISK.CHECK_YOUR_ANSWERS],
     ])(
       'should return check your answers if all pages have been completed for that section',
