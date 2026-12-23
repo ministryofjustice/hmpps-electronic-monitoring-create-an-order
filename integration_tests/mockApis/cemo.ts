@@ -875,6 +875,22 @@ const setSentencingAct = (options: SetSentencingActStubOptions = defaultSetSente
   })
 }
 
+const stubEnforcementZoneFile = (options: { orderId: string; zoneId: number; httpStatus?: number; body?: string }) =>
+  stubFor({
+    request: {
+      method: 'GET',
+      urlPattern: `/cemo/api/orders/${options.orderId}/enforcementZone/${options.zoneId}/raw`,
+    },
+    response: {
+      status: options.httpStatus ?? 200,
+      headers: {
+        'Content-Type': 'application/pdf',
+        'Content-Disposition': 'attachment; filename="cvl-map.pdf"',
+      },
+      body: options.body ?? 'cvl map content',
+    },
+  })
+
 export default {
   stubCemoCreateOrder: createOrder,
   stubCemoGetOrder: getOrder,
@@ -894,6 +910,7 @@ export default {
   stubCemoSetSentencingAct: setSentencingAct,
   stubUploadAttachment: uploadAttachment,
   stubDeleteAttachment: deleteAttachment,
+  stubCemoGetEnforcementZoneFile: stubEnforcementZoneFile,
   stubCemoUpdateOrderOwner: updateOrderOwner,
   getStubbedRequest,
   stubCemoVerifyRequestReceived,

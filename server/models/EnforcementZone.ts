@@ -13,6 +13,8 @@ const EnforcementZoneModel = z.object({
   fileName: z.string().nullable(),
   fileId: z.string().nullable(),
   zoneId: z.number().nullable(),
+  fileSource: z.string().nullable().optional(),
+  licenceId: z.string().nullable().optional(),
 })
 
 export type EnforcementZone = z.infer<typeof EnforcementZoneModel>

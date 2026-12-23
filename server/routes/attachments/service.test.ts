@@ -1,3 +1,4 @@
+import { Readable } from 'stream'
 import RestClient from '../../data/restClient'
 import AttachmentService from './service'
 
@@ -32,6 +33,26 @@ describe('Attachment service', () => {
         userMessage: 'Upload a licence or court document',
         developerMessage: 'User did not upload a file.',
       })
+    })
+  })
+
+  describe('downloadCvlAttachment', () => {
+    it('streams the raw enforcement zone file with headers', async () => {
+      const result = { stream: Readable.from('pdf'), headers: { 'content-type': 'application/pdf' } }
+      mockRestClient.streamWithHeaders.mockResolvedValue(result)
+      const attachmentService = new AttachmentService(mockRestClient)
+
+      const response = await attachmentService.downloadCvlAttachment({
+        accessToken: 'mockToken',
+        orderId: 'mockUid',
+        zoneId: '7',
+      })
+
+      expect(mockRestClient.streamWithHeaders).toHaveBeenCalledWith({
+        path: '/api/orders/mockUid/enforcementZone/7/raw',
+        token: 'mockToken',
+      })
+      expect(response).toBe(result)
     })
   })
 
