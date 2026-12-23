@@ -73,8 +73,6 @@ const createAboutTheOrderRouter = (
   return router
 }
 
-export default createAboutTheOrderRouter
-
 export const createAboutTheOrderCheckYourAnswersRouter = (
   services: Pick<Services, 'taskListService' | 'orderChecklistService' | 'sectionService'>,
 ): Router => {

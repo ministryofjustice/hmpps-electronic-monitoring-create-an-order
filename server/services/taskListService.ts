@@ -13,7 +13,6 @@ import { isPastDatedLicenceVariation } from '../utils/order/orderStartDate'
 import { shouldAskResponsibleAdultQuestion } from '../utils/order/responsibleAdultQuestion'
 import { Cohort } from '../models/UserCohort'
 import anyConditionCompleted from '../utils/order/anyConditionCompleted'
-import anyConditionCompleted from '../utils/order/anyConditionCompleted'
 
 const CYA_PREFIX = 'CHECK_ANSWERS'
 
@@ -364,51 +363,6 @@ export default class TaskListService {
         completed: true,
       })
     }
-    tasks.push({
-      section: SECTIONS.electronicMonitoringCondition,
-      name: PAGES.monitoringType,
-      path: paths.MONITORING_CONDITIONS.ORDER_TYPE_DESCRIPTION.MONITORING_TYPE,
-      state: convertBooleanToEnum<State>(
-        anyConditionCompleted(order),
-        STATES.required,
-        STATES.notRequired,
-        STATES.required,
-      ),
-      completed: anyConditionCompleted(order),
-    })
-
-    if (cohort === 'STANDARD') {
-      tasks.push({
-        section: SECTIONS.aboutTheOrder,
-        name: PAGES.orderTypeDescriptionsOrderType,
-        path: paths.ABOUT_THE_ORDER.ORDER_TYPE,
-        state: STATES.required,
-        completed: order.monitoringConditions.isValid,
-      })
-      tasks.push({
-        section: SECTIONS.aboutTheOrder,
-        name: PAGES.checkAnswersAboutTheOrder,
-        path: paths.ABOUT_THE_ORDER.CHECK_YOUR_ANSWERS,
-        state: STATES.hidden,
-        completed: true,
-      })
-    }
-    tasks.push({
-      section: SECTIONS.electronicMonitoringCondition,
-      name: PAGES.monitoringConditions,
-      path: paths.MONITORING_CONDITIONS.ORDER_TYPE_DESCRIPTION.TYPES_OF_MONITORING_NEEDED,
-      state: STATES.required,
-      completed: order.monitoringConditions.isValid,
-    })
-
-    tasks.push({
-      section: SECTIONS.aboutTheOrder,
-      name: PAGES.checkAnswersAboutTheOrder,
-      path: paths.ABOUT_THE_ORDER.CHECK_YOUR_ANSWERS,
-      state: STATES.hidden,
-      completed: true,
-    })
-
     tasks.push({
       section: SECTIONS.electronicMonitoringCondition,
       name: PAGES.monitoringType,

@@ -1,13 +1,11 @@
 import {
   createCurfewConditions,
   createCurfewReleaseDateConditions,
-  createEnforcementZoneCondition,
   createInterestedParties,
   createMonitoringConditions,
   getMockOrder,
 } from '../../../../test/mocks/mockOrder'
-import { EnforcementZone } from '../../../models/EnforcementZone'
-import EnforcementZoneTypes from '../../../models/EnforcementZoneTypes'
+
 import getEnglishContent from '../../../i18n/en'
 import createViewModel from './viewModel'
 

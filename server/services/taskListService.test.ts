@@ -14,7 +14,9 @@ describe('TaskListService', () => {
 
   describe('about the order tasks', () => {
     it('puts the order type task under the about the order section', () => {
-      const tasks = new TaskListService().getTasks(getMockOrder())
+      const order = getMockOrder()
+      order.interestedParties = createInterestedParties({ notifyingOrganisation: 'PRISON' })
+      const tasks = new TaskListService().getTasks(order)
 
       expect(tasks.filter(task => task.section === 'ABOUT_THE_ORDER').map(task => [task.name, task.path])).toEqual([
         ['ORDER_TYPE_DESCRIPTIONS_ORDER_TYPE', monitoringConditionsPath],
