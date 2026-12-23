@@ -61,6 +61,7 @@ const PAGES = {
   trailMonitoring: 'TRAIL_MONITORING',
   attendanceMonitoring: 'ATTENDANCE_MONITORING',
   alcoholMonitoring: 'ALCOHOL_MONITORING',
+  checkAnswersAboutTheOrder: 'CHECK_ANSWERS_ABOUT_THE_ORDER',
   checkAnswersMonitoringConditions: 'CHECK_ANSWERS_MONITORING_CONDITIONS',
   licenceUpload: 'LICENCE_ATTACHMENT',
   photoUpload: 'PHOTO_ATTACHMENT',
@@ -354,6 +355,14 @@ export default class TaskListService {
     })
 
     tasks.push({
+      section: SECTIONS.aboutTheOrder,
+      name: PAGES.checkAnswersAboutTheOrder,
+      path: paths.ABOUT_THE_ORDER.CHECK_YOUR_ANSWERS,
+      state: STATES.hidden,
+      completed: true,
+    })
+
+    tasks.push({
       section: SECTIONS.electronicMonitoringCondition,
       name: PAGES.monitoringType,
       path: paths.MONITORING_CONDITIONS.ORDER_TYPE_DESCRIPTION.MONITORING_TYPE,
@@ -448,11 +457,7 @@ export default class TaskListService {
       availableNextSectionTasks.every(task => task.completed)
     ) {
       path = availableTasks[nextCheckYourAnswersPageIndex].path.replace(':orderId', order.id)
-    } else if (
-      !currentPage.startsWith(CYA_PREFIX) &&
-      availableCurrentSectionTasks[0]?.section !== SECTIONS.aboutTheOrder && // no check your answers page yet
-      availableCurrentSectionTasks.every(task => task.completed)
-    ) {
+    } else if (!currentPage.startsWith(CYA_PREFIX) && availableCurrentSectionTasks.every(task => task.completed)) {
       // If not on a CYA page or the variation details page, and the current section is complete, navigate to the current section's CYA page
       path = this.getCheckYourAnswersPathForSection(availableCurrentSectionTasks).replace(':orderId', order.id)
     } else {

@@ -1,7 +1,7 @@
 import { v4 as uuidv4 } from 'uuid'
-import fillInOrderTypeDescriptionsWith from '../../../../utils/scenario-flows/orderTypeDescription'
-import OrderTypePage from '../../about-the-order/order-type/OrderTypePage'
-import Page from '../../../../pages/page'
+import fillInOrderTypeDescriptionsWith from '../../../utils/scenario-flows/orderTypeDescription'
+import OrderTypePage from './order-type/OrderTypePage'
+import Page from '../../../pages/page'
 
 const mockOrderId = uuidv4()
 const apiPath = '/monitoring-conditions'
@@ -81,7 +81,6 @@ context('Order type descriptions', () => {
       typeOfAcquistiveCrime: 'Aggravated Burglary',
       policeForceArea: 'Kent',
       prarr: 'Yes',
-      monitoringCondition: 'Trail monitoring',
     }
     Page.visit(OrderTypePage, { orderId: mockOrderId })
     fillInOrderTypeDescriptionsWith(monitoringOrderTypeDescription)
@@ -112,7 +111,6 @@ context('Order type descriptions', () => {
     const monitoringOrderTypeDescription = {
       sentenceType: 'Extended Determinate Sentence',
       prarr: 'Yes',
-      monitoringCondition: 'Trail monitoring',
     }
 
     Page.visit(OrderTypePage, { orderId: mockOrderId })
@@ -140,7 +138,6 @@ context('Order type descriptions', () => {
     const monitoringOrderTypeDescription = {
       sentenceType: 'Section 250 / Section 91',
       prarr: 'Yes',
-      monitoringCondition: 'Trail monitoring',
     }
 
     Page.visit(OrderTypePage, { orderId: mockOrderId })
@@ -170,7 +167,6 @@ context('Order type descriptions', () => {
       sentenceType: 'Detention and Training Order',
       issp: 'Yes',
       prarr: 'Yes',
-      monitoringCondition: 'Trail monitoring',
     }
 
     Page.visit(OrderTypePage, { orderId: mockOrderId })
@@ -202,7 +198,6 @@ context('Order type descriptions', () => {
       hdc: 'No',
       prarr: 'Yes',
       pilot: 'Domestic Abuse Perpetrator on Licence (DAPOL)',
-      monitoringCondition: 'Trail monitoring',
     }
 
     Page.visit(OrderTypePage, { orderId: mockOrderId })
@@ -232,7 +227,6 @@ context('Order type descriptions', () => {
     const monitoringOrderTypeDescription = {
       orderType: 'Court order',
       sentenceType: 'Supervision Default Order',
-      monitoringCondition: 'Trail monitoring',
     }
 
     Page.visit(OrderTypePage, { orderId: mockOrderId })
@@ -259,7 +253,6 @@ context('Order type descriptions', () => {
     const monitoringOrderTypeDescription = {
       orderType: 'Court order',
       sentenceType: 'Suspended Sentence',
-      monitoringCondition: 'Trail monitoring',
     }
 
     Page.visit(OrderTypePage, { orderId: mockOrderId })
@@ -281,55 +274,6 @@ context('Order type descriptions', () => {
     }).should('be.true')
   })
 
-  it('Notification org is home office', () => {
-    stubGetOrder('HOME_OFFICE')
-    const monitoringOrderTypeDescription = {
-      monitoringCondition: 'Trail monitoring',
-    }
-
-    Page.visit(OrderTypePage, { orderId: mockOrderId })
-    fillInOrderTypeDescriptionsWith(monitoringOrderTypeDescription)
-    cy.task('stubCemoVerifyRequestReceived', {
-      uri: `/orders/${mockOrderId}/monitoring-conditions`,
-      body: {
-        orderType: 'IMMIGRATION',
-        conditionType: 'BAIL_ORDER',
-        curfew: null,
-        exclusionZone: null,
-        trail: null,
-        mandatoryAttendance: null,
-        alcohol: null,
-        startDate: null,
-        endDate: null,
-      },
-    }).should('be.true')
-  })
-
-  it('Notification org is Civil', () => {
-    stubGetOrder('CIVIL_COUNTY_COURT')
-    const monitoringOrderTypeDescription = {
-      monitoringCondition: 'Trail monitoring',
-    }
-
-    Page.visit(OrderTypePage, { orderId: mockOrderId })
-    fillInOrderTypeDescriptionsWith(monitoringOrderTypeDescription)
-    cy.task('stubCemoVerifyRequestReceived', {
-      uri: `/orders/${mockOrderId}/monitoring-conditions`,
-      body: {
-        orderType: 'BAIL',
-        conditionType: 'BAIL_ORDER',
-        curfew: null,
-        exclusionZone: null,
-        trail: null,
-        mandatoryAttendance: null,
-        alcohol: null,
-        startDate: null,
-        endDate: null,
-        pilot: 'DOMESTIC_ABUSE_PROTECTION_ORDER',
-      },
-    }).should('be.true')
-  })
-
   context('HDC Pause', () => {
     it('HdcPause is yes, hdc yes, submit hdc as YES', () => {
       stubGetOrder('PRISON')
@@ -340,7 +284,6 @@ context('Order type descriptions', () => {
         typeOfAcquistiveCrime: 'Aggravated Burglary',
         policeForceArea: 'Kent',
         prarr: 'Yes',
-        monitoringCondition: 'Trail monitoring',
         hdcPause: 'Yes',
       }
       Page.visit(OrderTypePage, { orderId: mockOrderId })
@@ -376,7 +319,6 @@ context('Order type descriptions', () => {
         typeOfAcquistiveCrime: 'Aggravated Burglary',
         policeForceArea: 'Kent',
         prarr: 'Yes',
-        monitoringCondition: 'Trail monitoring',
         hdcPause: 'No',
       }
       Page.visit(OrderTypePage, { orderId: mockOrderId })
@@ -412,7 +354,6 @@ context('Order type descriptions', () => {
         hdc: 'No',
         prarr: 'Yes',
         pilot: 'Domestic Abuse Perpetrator on Licence (DAPOL)',
-        monitoringCondition: 'Trail monitoring',
         dapolMissedInError: 'Yes',
       }
 

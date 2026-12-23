@@ -1,9 +1,8 @@
 import { v4 as uuidv4 } from 'uuid'
+import AboutTheOrderCheckYourAnswersPage from '../../../../pages/order/about-the-order/check-your-answers'
 import Page from '../../../../pages/page'
 import PrarrPage from './PrarrPage'
-import MonitoringTypePage from '../../monitoring-conditions/order-type-description/monitoring-type/MonitoringTypesPage'
 import { MonitoringConditions } from '../../../../../server/routes/monitoring-conditions/model'
-import TypesOfMonitoringNeededPage from '../../monitoring-conditions/order-type-description/types-of-monitoring-needed/TypesOfMonitoringNeededPage'
 
 const mockOrderId = uuidv4()
 const apiPath = '/monitoring-conditions'
@@ -106,7 +105,7 @@ context('order type', () => {
     page.form.fillInWith('Yes')
     page.form.continueButton.click()
 
-    Page.verifyOnPage(MonitoringTypePage)
+    Page.verifyOnPage(AboutTheOrderCheckYourAnswersPage, { orderId: mockOrderId },{} , 'Check your answers')
   })
 
   it('Should redirect to list monitoring page when no monitoring condition is available', () => {
@@ -127,7 +126,7 @@ context('order type', () => {
     page.form.fillInWith('Yes')
     page.form.continueButton.click()
 
-    Page.verifyOnPage(TypesOfMonitoringNeededPage)
+    Page.verifyOnPage(AboutTheOrderCheckYourAnswersPage, { orderId: mockOrderId },{} , 'Check your answers')
     cy.task('resetFeatureFlags')
   })
 
@@ -145,7 +144,7 @@ context('order type', () => {
     page.form.fillInWith('No')
     page.form.continueButton.click()
 
-    Page.verifyOnPage(TypesOfMonitoringNeededPage)
+   Page.verifyOnPage(AboutTheOrderCheckYourAnswersPage, { orderId: mockOrderId },{} , 'Check your answers')
     cy.task('resetFeatureFlags')
   })
 })

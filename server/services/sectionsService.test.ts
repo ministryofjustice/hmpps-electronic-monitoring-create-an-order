@@ -150,51 +150,6 @@ describe('task list service', () => {
       },
     )
 
-    it('about the order is treated as checked and links to its task when incomplete', async () => {
-      const order = { id: 'order-1', interestedParties: { notifyingOrganisation: 'PRISON' } } as Order
-      mockTaskListService.getTasks.mockReturnValue([
-        {
-          section: 'ABOUT_THE_ORDER',
-          name: 'MONITORING_CONDITIONS',
-          path: paths.MONITORING_CONDITIONS.ORDER_TYPE_DESCRIPTION.ORDER_TYPE,
-          state: 'REQUIRED',
-          completed: false,
-        },
-      ])
-
-      const sections = await service.getSectionsForOrder(order)
-      const section = sections.find(it => it.name === 'ABOUT_THE_ORDER')
-
-      expect(section?.completed).toBe(false)
-      expect(section?.checked).toBe(true)
-    })
-
-    it('about the order has no tasks so is complete and links to the order summary', async () => {
-      const order = { id: 'order-1', interestedParties: { notifyingOrganisation: 'PRISON' } } as Order
-
-      const sections = await service.getSectionsForOrder(order)
-      const section = sections.find(it => it.name === 'ABOUT_THE_ORDER')
-
-      expect(section).toEqual({
-        name: 'ABOUT_THE_ORDER',
-        completed: false,
-        checked: true,
-        hasProblem: false,
-        isReady: true,
-        path: paths.ORDER.SUMMARY.replace(':orderId', 'order-1'),
-      })
-    })
-
-    it('about the order links to the versioned order summary', async () => {
-      const order = { id: 'order-1', interestedParties: { notifyingOrganisation: 'PRISON' } } as Order
-
-      const sections = await service.getSectionsForOrder(order, 'v-1')
-
-      expect(sections.find(it => it.name === 'ABOUT_THE_ORDER')?.path).toBe(
-        paths.ORDER.SUMMARY_VERSION.replace(':orderId', 'order-1').replace(':versionId', 'v-1'),
-      )
-    })
-
     it('the start date is in the future', async () => {
       const order: Order = { monitoringConditions: { startDate: new Date(2040, 0).toISOString() } } as Order
 

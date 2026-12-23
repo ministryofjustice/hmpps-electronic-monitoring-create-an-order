@@ -79,7 +79,7 @@ describe('prarr controller', () => {
       await controller.update(req, res, next)
 
       expect(res.redirect).toHaveBeenCalledWith(
-        paths.MONITORING_CONDITIONS.ORDER_TYPE_DESCRIPTION.MONITORING_TYPE.replace(':orderId', req.order!.id),
+        paths.ABOUT_THE_ORDER.CHECK_YOUR_ANSWERS.replace(':orderId', req.order!.id),
       )
     })
     it('validates', async () => {

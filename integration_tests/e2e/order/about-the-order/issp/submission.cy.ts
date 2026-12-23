@@ -1,7 +1,7 @@
 import { v4 as uuidv4 } from 'uuid'
+import AboutTheOrderCheckYourAnswersPage from '../../../../pages/order/about-the-order/check-your-answers'
 import Page from '../../../../pages/page'
 import IsspPage from './isspPage'
-import MonitoringTypePage from '../../monitoring-conditions/order-type-description/monitoring-type/MonitoringTypesPage'
 
 const mockOrderId = uuidv4()
 const apiPath = '/monitoring-conditions'
@@ -51,6 +51,6 @@ context('order type', () => {
     page.form.fillInWith('Yes')
     page.form.continueButton.click()
 
-    Page.verifyOnPage(MonitoringTypePage)
+    Page.verifyOnPage(AboutTheOrderCheckYourAnswersPage, { orderId: mockOrderId },{} , 'Check your answers')
   })
 })

@@ -1,11 +1,11 @@
 import { v4 as uuidv4 } from 'uuid'
+import AboutTheOrderCheckYourAnswersPage from '../../../../pages/order/about-the-order/check-your-answers'
 import Page from '../../../../pages/page'
 import OrderTypePage from '../order-type/OrderTypePage'
 import SentenceTypePage from './SentenceTypePage'
 import HdcPage from '../hdc/hdcPage'
 import PilotPage from '../pilot/PilotPage'
 import PrarrPage from '../prarr/PrarrPage'
-import MonitoringTypePage from '../../monitoring-conditions/order-type-description/monitoring-type/MonitoringTypesPage'
 import HdcPausePage from '../hdc-pause/hdcPausePage'
 
 const stubGetOrder = (notifyingOrg: string = 'PROBATION') => {
@@ -99,6 +99,6 @@ context('sentenceType form submission', () => {
     sentenceTypePage.form.fillInWith('Supervision Default Order')
     sentenceTypePage.form.continueButton.click()
 
-    Page.verifyOnPage(MonitoringTypePage)
+    Page.verifyOnPage(AboutTheOrderCheckYourAnswersPage, { orderId: mockOrderId },{} , 'Check your answers')
   })
 })

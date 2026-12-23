@@ -122,10 +122,6 @@ context('Check your answers', () => {
       const page = Page.visit(CheckYourAnswers, { orderId: mockOrderId }, {}, pageHeading)
 
       page.monitoringConditionsSection.shouldExist()
-      page.monitoringConditionsSection.shouldHaveItem(
-        'What pathfinder or programme is the device wearer part of?',
-        'GPS acquisitive crime (EMAC)',
-      )
       page.installationAddressSection().shouldExist()
       page.curfewOnDayOfReleaseSection.shouldExist()
       page.curfewOnDayOfReleaseSection.shouldHaveItems([
@@ -1145,16 +1141,6 @@ context('Check your answers', () => {
       page.curfewSection.shouldNotHaveItems([
         'Do you want to change the standard curfew address boundary for any of the curfew addresses?',
       ])
-    })
-
-    it('shows the orderTypeDescription', () => {
-      const page = Page.visit(CheckYourAnswers, { orderId: mockOrderId }, {}, pageHeading)
-
-      page.monitoringConditionsSection.shouldExist()
-      page.monitoringConditionsSection.shouldHaveItem(
-        'What pathfinder or programme is the device wearer part of?',
-        'GPS acquisitive crime (EMAC)',
-      )
     })
   })
 })

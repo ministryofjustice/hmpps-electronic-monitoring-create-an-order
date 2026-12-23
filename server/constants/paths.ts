@@ -5,6 +5,8 @@ const INTEREST_PARTIES_BASE = `${ORDER_BASE}/interest-parties`
 const INTEREST_PARTIES_VERSION_BASE = `${ORDER_VERSION_BASE}/interest-parties`
 const ABOUT_THE_DEVICE_WEARER_BASE = `${ORDER_BASE}/about-the-device-wearer`
 const ABOUT_THE_DEVICE_WEARER_VERSION_BASE = `${ORDER_VERSION_BASE}/about-the-device-wearer`
+const ABOUT_THE_ORDER_BASE = `${ORDER_BASE}/about-the-order`
+const ABOUT_THE_ORDER_VERSION_BASE = `${ORDER_VERSION_BASE}/about-the-order`
 const CONTACT_INFORMATION_BASE = `${ORDER_BASE}/contact-information`
 const CONTACT_INFORMATION_VERSION_BASE = `${ORDER_VERSION_BASE}/contact-information`
 const INSTALLATION_AND_RISK_BASE = `${ORDER_BASE}/installation-and-risk`
@@ -56,6 +58,13 @@ const paths = {
     PDU: `${INTEREST_PARTIES_BASE}/probation-delivery-unit`,
     CHECK_YOUR_ANSWERS: `${INTEREST_PARTIES_BASE}/check-your-answers`,
     CHECK_YOUR_ANSWERS_VERSION: `${INTEREST_PARTIES_VERSION_BASE}/check-your-answers`,
+  },
+
+  ABOUT_THE_ORDER: {
+    BASE_URL: ABOUT_THE_ORDER_BASE,
+    BASE_URL_VERSION: ABOUT_THE_ORDER_VERSION_BASE,
+    CHECK_YOUR_ANSWERS: `${ABOUT_THE_ORDER_BASE}/check-your-answers`,
+    CHECK_YOUR_ANSWERS_VERSION: `${ABOUT_THE_ORDER_VERSION_BASE}/check-your-answers`,
   },
 
   ABOUT_THE_DEVICE_WEARER: {

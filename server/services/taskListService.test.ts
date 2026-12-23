@@ -18,6 +18,7 @@ describe('TaskListService', () => {
 
       expect(tasks.filter(task => task.section === 'ABOUT_THE_ORDER').map(task => [task.name, task.path])).toEqual([
         ['MONITORING_CONDITIONS', monitoringConditionsPath],
+        ['CHECK_ANSWERS_ABOUT_THE_ORDER', paths.ABOUT_THE_ORDER.CHECK_YOUR_ANSWERS],
       ])
       expect(
         tasks.filter(task => task.section === 'ELECTRONIC_MONITORING_CONDITIONS').map(task => task.name),
@@ -343,6 +344,7 @@ describe('TaskListService', () => {
 
     it.each([
       ['DEVICE_WEARER', paths.ABOUT_THE_DEVICE_WEARER.CHECK_YOUR_ANSWERS],
+      ['MONITORING_CONDITIONS', paths.ABOUT_THE_ORDER.CHECK_YOUR_ANSWERS],
       ['DETAILS_OF_INSTALLATION', paths.INSTALLATION_AND_RISK.CHECK_YOUR_ANSWERS],
     ])(
       'should return check your answers if all pages have been completed for that section',
@@ -373,10 +375,10 @@ describe('TaskListService', () => {
     )
   })
 
-  it('should go to the next task after the order type page, as about the order has no check your answers page', () => {
+  it('should go to the monitoring type page after the about the order check your answers page', () => {
     const order = getFilledMockOrder({ monitoringConditions: createMonitoringConditions({ isValid: true }) })
 
-    const nextPage = new TaskListService().getNextPage('MONITORING_CONDITIONS', order)
+    const nextPage = new TaskListService().getNextPage('CHECK_ANSWERS_ABOUT_THE_ORDER', order)
 
     expect(nextPage).toBe(
       paths.MONITORING_CONDITIONS.ORDER_TYPE_DESCRIPTION.MONITORING_TYPE.replace(':orderId', order.id),
@@ -403,10 +405,18 @@ describe('TaskListService', () => {
       })
     })
 
-    it('returns monitoring conditions CYA if current page is device wearer CYA', () => {
+    it('returns about the order CYA if current page is device wearer CYA', () => {
       const taskListService = new TaskListService()
 
       const nextPage = taskListService.getNextCheckYourAnswersPage('CHECK_ANSWERS_DEVICE_WEARER', order)
+
+      expect(nextPage).toBe(paths.ABOUT_THE_ORDER.CHECK_YOUR_ANSWERS.replace(':orderId', order.id))
+    })
+
+    it('returns monitoring conditions CYA if current page is about the order CYA', () => {
+      const taskListService = new TaskListService()
+
+      const nextPage = taskListService.getNextCheckYourAnswersPage('CHECK_ANSWERS_ABOUT_THE_ORDER', order)
 
       expect(nextPage).toBe(paths.MONITORING_CONDITIONS.CHECK_YOUR_ANSWERS.replace(':orderId', order.id))
     })

@@ -3,6 +3,7 @@ import * as MonitoringConditionsCheckAnswers from '../../routes/monitoring-condi
 import * as RiskInformationCheckAnswers from '../../routes/installation-and-risk/check-your-answers/viewModel'
 import * as AdditionalDocumentsCheckAnswers from '../../routes/attachments/additional-documents/viewModel'
 import * as VariationDetailsCheckAnswers from './variationDetailsCheckAnswers'
+import * as AboutTheOrderCheckAnswers from '../../routes/about-the-order/check-your-answers/viewModel'
 import InterestedPartiesCheckAnswers from '../../routes/interested-parties/check-your-answers/viewModel'
 import { Answer, createAnswer, createDateTimeAnswer } from '../../utils/views/checkYourAnswers'
 
@@ -118,6 +119,7 @@ const createViewModel = (order: Order, content: I18n) => {
   const statusDetails = createOrderStatusAnswers(order)
   const interestedParties = InterestedPartiesCheckAnswers.construct(order, content, false)
   const devicewearer = DeviceWearerCheckAnswers.default(order, content, false)
+  const aboutTheOrder = AboutTheOrderCheckAnswers.default(order, content, false)
   const monitoringConditions = MonitoringConditionsCheckAnswers.default(order, content, false)
   const riskDetails = RiskInformationCheckAnswers.default(order, content, false)
   const additionalDocumentDetails = AdditionalDocumentsCheckAnswers.default(order, content)
@@ -127,6 +129,7 @@ const createViewModel = (order: Order, content: I18n) => {
     statusDetails,
     ...interestedParties,
     ...devicewearer,
+    ...aboutTheOrder,
     ...monitoringConditions,
     ...riskDetails,
     ...variationDetails,

@@ -197,69 +197,11 @@ context('Order type descriptions', () => {
     }
 
     const page = Page.verifyOnPage(MonitoringConditionsCheckYourAnswersPage, 'Check your answer')
-    const expectedOrderTypes = { License: 'Post Release', 'Court order': 'Community' }
-    const expectedOrderType =
-      expectedOrderTypes[monitoringOrderTypeDescription.orderType] ?? monitoringOrderTypeDescription.orderType
-    verifyValueInCheckYourAnswerPage(
-      page,
-      'What type of order includes electronic monitoring as a condition?',
-      expectedOrderType,
-    )
-
-    verifyValueInCheckYourAnswerPage(
-      page,
-      'What type of sentence has the device wearer been given?',
-      monitoringOrderTypeDescription.sentenceType,
-    )
-
-    verifyValueInCheckYourAnswerPage(
-      page,
-      'Is the device wearer on a Home Detention Curfew (HDC)?',
-      monitoringOrderTypeDescription.hdc,
-    )
-
-    verifyValueInCheckYourAnswerPage(
-      page,
-      'What pathfinder or programme is the device wearer part of?',
-      monitoringOrderTypeDescription.pilot,
-    )
-
-    verifyValueInCheckYourAnswerPage(
-      page,
-      'What type of acquisitive crime offence did the device wearer commit?',
-      monitoringOrderTypeDescription.typeOfAcquistiveCrime,
-    )
-
-    verifyValueInCheckYourAnswerPage(
-      page,
-      "Which police force area is the device wearer's release address in?",
-      monitoringOrderTypeDescription.policeForceArea,
-    )
-
-    verifyValueInCheckYourAnswerPage(
-      page,
-      'Is the device wearer on the Intensive Supervision and Surveillance Programme (ISSP)?',
-      monitoringOrderTypeDescription.issp,
-    )
-
-    verifyValueInCheckYourAnswerPage(
-      page,
-      'Has the device wearer been released on a Presumptive Risk Assessed Release Review (P-RARR)?',
-      monitoringOrderTypeDescription.prarr,
-    )
-
     // Monitoring conditions
     verifyValueInCheckYourAnswerPage(
       page,
       'What monitoring does the device wearer need?',
       monitoringOrderTypeDescription.monitoringCondition,
-    )
-
-    // Dapol missed in error
-    verifyValueInCheckYourAnswerPage(
-      page,
-      'Are you submitting this form because DAPOL was missed in error at point of release?',
-      monitoringOrderTypeDescription.dapolMissedInError,
     )
   }
 

@@ -21,13 +21,9 @@ export default abstract class MonitoringConditionsBaseController {
       accessToken: res.locals.user.token,
       orderId: order.id,
     })
-    if (anyConditionCompleted(order)) {
-      res.redirect(
-        paths.MONITORING_CONDITIONS.ORDER_TYPE_DESCRIPTION.TYPES_OF_MONITORING_NEEDED.replace(':orderId', order.id),
-      )
-    } else {
+    if (!anyConditionCompleted(order)) {
       req.flash('redirect', 'true')
-      res.redirect(paths.MONITORING_CONDITIONS.ORDER_TYPE_DESCRIPTION.MONITORING_TYPE.replace(':orderId', order.id))
     }
+    res.redirect(paths.ABOUT_THE_ORDER.CHECK_YOUR_ANSWERS.replace(':orderId', order.id))
   }
 }

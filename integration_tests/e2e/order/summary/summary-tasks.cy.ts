@@ -11,6 +11,7 @@ import InterestedPartiesCheckYourAnswersPage from '../interested-parties/check-y
 import DeviceWearerCheckYourAnswersPage from '../../../pages/order/about-the-device-wearer/check-your-answers'
 import versionInformation from './summary-helpers'
 import TypesOfMonitoringNeededPage from '../monitoring-conditions/order-type-description/types-of-monitoring-needed/TypesOfMonitoringNeededPage'
+import AboutTheOrderCheckYourAnswersPage from '../../../pages/order/about-the-order/check-your-answers'
 
 const mockOrderId = uuidv4()
 
@@ -121,7 +122,11 @@ context('Order Summary', () => {
     it('shows the about the order section after the device wearer section', () => {
       const page = Page.visit(OrderTasksPage, { orderId: mockOrderId })
 
-      page.aboutTheOrderTask.link.should('have.attr', 'href', `/order/${mockOrderId}/summary`)
+      page.aboutTheOrderTask.link.should(
+        'have.attr',
+        'href',
+        `/order/${mockOrderId}/monitoring-conditions/order-type-description/order-type`,
+      )
       cy.get('.govuk-task-list__item')
         .eq(2)
         .contains('.govuk-task-list__name-and-hint', 'About the order')
@@ -1381,6 +1386,14 @@ context('Order Summary', () => {
       )
       dwCYApage.saveAndReturnButton.click()
 
+      const aboutTheOrderCyaPage = Page.verifyOnPage(
+        AboutTheOrderCheckYourAnswersPage,
+        { orderId: mockOrderId },
+        {},
+        'Check your answers',
+      )
+      aboutTheOrderCyaPage.saveAndReturnButton.click()
+      
       const monitoringConditionCyaPage = Page.verifyOnPage(
         MonitoringConditionsCheckYourAnswersPage,
         { orderId: mockOrderId },
@@ -1438,6 +1451,14 @@ context('Order Summary', () => {
         'Check your answers',
       )
       dwCYApage.saveAndReturnButton.click()
+
+      const aboutTheOrderCyaPage = Page.verifyOnPage(
+        AboutTheOrderCheckYourAnswersPage,
+        { orderId: mockOrderId },
+        {},
+        'Check your answers',
+      )
+      aboutTheOrderCyaPage.saveAndReturnButton.click()
 
       const monitoringConditionCyaPage = Page.verifyOnPage(
         MonitoringConditionsCheckYourAnswersPage,
