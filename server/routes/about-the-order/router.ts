@@ -38,6 +38,7 @@ const createAboutTheOrderRouter = (
   const orderTypeController = new OrderTypeController(
     monitoringConditionsStoreService,
     monitoringConditionsUpdateService,
+    taskListService,
   )
   const sentenceTypeController = new SentenceTypeController(
     monitoringConditionsStoreService,

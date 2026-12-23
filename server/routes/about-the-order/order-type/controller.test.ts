@@ -12,6 +12,7 @@ import { NotifyingOrganisation } from '../../../models/NotifyingOrganisation'
 import paths from '../../../constants/paths'
 import RestClient from '../../../data/restClient'
 import MonitoringConditionsUpdateService from '../../monitoring-conditions/monitoringConditionsService'
+import TaskListService from '../../../services/taskListService'
 
 jest.mock('../../monitoring-conditions/monitoringConditionsStoreService')
 
@@ -38,7 +39,10 @@ describe('order type controller', () => {
   let next: NextFunction
   let mockRestClient: jest.Mocked<RestClient>
   let mockService: jest.Mocked<MonitoringConditionsUpdateService>
-
+  const taskListService = {
+    getNextCheckYourAnswersPage: jest.fn(),
+    getNextPage: jest.fn(),
+  } as unknown as jest.Mocked<TaskListService>
   beforeEach(() => {
     mockDataStore = new InMemoryStore()
     mockMonitoringConditionsStoreService = new MonitoringConditionsStoreService(
@@ -56,6 +60,7 @@ describe('order type controller', () => {
     mockService = new MonitoringConditionsUpdateService(
       mockRestClient,
     ) as jest.Mocked<MonitoringConditionsUpdateService>
+
     mockService.updateMonitoringConditions = jest.fn()
     req = createMockRequest()
     req.order = mockOrder
@@ -65,7 +70,7 @@ describe('order type controller', () => {
   })
 
   it('should render the correct view', async () => {
-    const controller = new OrderTypeController(mockMonitoringConditionsStoreService, mockService)
+    const controller = new OrderTypeController(mockMonitoringConditionsStoreService, mockService, taskListService)
 
     await controller.view(req, res, next)
 
@@ -73,7 +78,7 @@ describe('order type controller', () => {
   })
 
   it('should construct the correct model when there is no data in the store', async () => {
-    const controller = new OrderTypeController(mockMonitoringConditionsStoreService, mockService)
+    const controller = new OrderTypeController(mockMonitoringConditionsStoreService, mockService, taskListService)
 
     await controller.view(req, res, next)
 
@@ -87,7 +92,7 @@ describe('order type controller', () => {
     const data: MonitoringConditions = { orderType: 'COMMUNITY' }
     mockMonitoringConditionsStoreService.getMonitoringConditions.mockResolvedValue(data)
 
-    const controller = new OrderTypeController(mockMonitoringConditionsStoreService, mockService)
+    const controller = new OrderTypeController(mockMonitoringConditionsStoreService, mockService, taskListService)
 
     await controller.view(req, res, next)
 
@@ -108,7 +113,7 @@ describe('order type controller', () => {
         focusTarget: 'orderType',
       },
     ])
-    const controller = new OrderTypeController(mockMonitoringConditionsStoreService, mockService)
+    const controller = new OrderTypeController(mockMonitoringConditionsStoreService, mockService, taskListService)
 
     await controller.view(req, res, next)
 
@@ -127,7 +132,7 @@ describe('order type controller', () => {
   it('should construct the correct model when notifying org is probation', async () => {
     mockOrder.interestedParties = createInterestedParties({ notifyingOrganisation: 'PROBATION' })
     req.order = mockOrder
-    const controller = new OrderTypeController(mockMonitoringConditionsStoreService, mockService)
+    const controller = new OrderTypeController(mockMonitoringConditionsStoreService, mockService, taskListService)
 
     await controller.view(req, res, next)
 
@@ -153,7 +158,7 @@ describe('order type controller', () => {
 
   it('should save order type and redirect if notifyingOrg is prison', async () => {
     mockOrder.interestedParties = createInterestedParties({ notifyingOrganisation: 'PRISON' })
-    const controller = new OrderTypeController(mockMonitoringConditionsStoreService, mockService)
+    const controller = new OrderTypeController(mockMonitoringConditionsStoreService, mockService, taskListService)
 
     await controller.view(req, res, next)
 
@@ -166,7 +171,7 @@ describe('order type controller', () => {
 
   it('should save order type and redirect if notifyingOrg is ycs', async () => {
     mockOrder.interestedParties = createInterestedParties({ notifyingOrganisation: 'YOUTH_CUSTODY_SERVICE' })
-    const controller = new OrderTypeController(mockMonitoringConditionsStoreService, mockService)
+    const controller = new OrderTypeController(mockMonitoringConditionsStoreService, mockService, taskListService)
 
     await controller.view(req, res, next)
 
@@ -180,7 +185,7 @@ describe('order type controller', () => {
   it('should render the order type page when notifyingOrg is probation', async () => {
     mockOrder.interestedParties = createInterestedParties({ notifyingOrganisation: 'PROBATION' })
     req.order = mockOrder
-    const controller = new OrderTypeController(mockMonitoringConditionsStoreService, mockService)
+    const controller = new OrderTypeController(mockMonitoringConditionsStoreService, mockService, taskListService)
 
     await controller.view(req, res, next)
 
@@ -214,7 +219,7 @@ describe('order type controller', () => {
     { notifyingOrg: 'MAGISTRATES_COURT' },
   ])('courts: should save order type and redirect if notifyingOrg %s', async ({ notifyingOrg }) => {
     mockOrder.interestedParties = createInterestedParties({ notifyingOrganisation: notifyingOrg })
-    const controller = new OrderTypeController(mockMonitoringConditionsStoreService, mockService)
+    const controller = new OrderTypeController(mockMonitoringConditionsStoreService, mockService, taskListService)
 
     await controller.view(req, res, next)
 
@@ -229,7 +234,7 @@ describe('order type controller', () => {
 
   it('should save order type and redirect if notifyingOrg is home office', async () => {
     mockOrder.interestedParties = createInterestedParties({ notifyingOrganisation: 'HOME_OFFICE' })
-    const controller = new OrderTypeController(mockMonitoringConditionsStoreService, mockService)
+    const controller = new OrderTypeController(mockMonitoringConditionsStoreService, mockService, taskListService)
 
     await controller.view(req, res, next)
 
@@ -246,7 +251,7 @@ describe('order type controller', () => {
       action: 'continue',
       orderType: 'CIVIL',
     }
-    const controller = new OrderTypeController(mockMonitoringConditionsStoreService, mockService)
+    const controller = new OrderTypeController(mockMonitoringConditionsStoreService, mockService, taskListService)
 
     await controller.update(req, res, next)
 
@@ -257,7 +262,7 @@ describe('order type controller', () => {
     req.body = {
       action: 'continue',
     }
-    const controller = new OrderTypeController(mockMonitoringConditionsStoreService, mockService)
+    const controller = new OrderTypeController(mockMonitoringConditionsStoreService, mockService, taskListService)
 
     await controller.update(req, res, next)
 
@@ -268,7 +273,7 @@ describe('order type controller', () => {
     req.body = {
       action: 'continue',
     }
-    const controller = new OrderTypeController(mockMonitoringConditionsStoreService, mockService)
+    const controller = new OrderTypeController(mockMonitoringConditionsStoreService, mockService, taskListService)
 
     await controller.update(req, res, next)
 

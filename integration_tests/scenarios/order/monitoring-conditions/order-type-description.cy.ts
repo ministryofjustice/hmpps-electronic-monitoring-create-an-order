@@ -523,6 +523,7 @@ context('Order type descriptions', () => {
     const installationAddressDetails = createFakeAddress()
     const monitoringOrderTypeDescription = {
       monitoringCondition: 'Trail monitoring',
+      aboutOrderVisiable: false,
     }
 
     const trailMonitoringOrderWithDeviceType = {
@@ -570,6 +571,7 @@ context('Order type descriptions', () => {
 
     const monitoringOrderTypeDescription = {
       monitoringCondition: 'Trail monitoring',
+      aboutOrderVisiable: false,
     }
 
     fillInGeneralOrderDetailsWith({

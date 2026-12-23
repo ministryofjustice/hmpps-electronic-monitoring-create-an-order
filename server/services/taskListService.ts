@@ -362,6 +362,14 @@ export default class TaskListService {
         state: STATES.hidden,
         completed: true,
       })
+    } else {
+      tasks.push({
+        section: SECTIONS.electronicMonitoringCondition,
+        name: PAGES.orderTypeDescriptionsOrderType,
+        path: paths.ABOUT_THE_ORDER.ORDER_TYPE,
+        state: STATES.required,
+        completed: order.monitoringConditions.isValid,
+      })
     }
     tasks.push({
       section: SECTIONS.electronicMonitoringCondition,

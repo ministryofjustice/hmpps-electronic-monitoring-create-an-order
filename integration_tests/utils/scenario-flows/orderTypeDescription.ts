@@ -43,6 +43,7 @@ export default function fillInOrderTypeDescriptionsWith({
   dapolMissedInError = undefined,
   hdcPause = undefined,
   cvlCheck = undefined,
+  aboutOrderVisiable = true,
 }): void {
   if (orderType) {
     const orderTypePage = Page.verifyOnPage(OrderTypePage)
@@ -116,53 +117,53 @@ export default function fillInOrderTypeDescriptionsWith({
     const cvlCheckPage = Page.verifyOnPage(CvlLicenceCheckPage)
     cvlCheckPage.continueButton.click()
   }
-
-  if (cvlCheck || (monitoringCondition && typeof monitoringCondition === 'string')) {
-    const checkYourAnswersPage = Page.verifyOnPage(AboutTheOrderCheckYourAnswersPage, {}, {}, 'Check your answers')
-    verifyAnswer(
-      checkYourAnswersPage,
-      'What type of order includes electronic monitoring as a condition?',
-      expectedOrderTypes[orderType as string] ?? orderType,
-    )
-    verifyAnswer(checkYourAnswersPage, 'What type of sentence has the device wearer been given?', sentenceType)
-    verifyAnswer(checkYourAnswersPage, 'Is the device wearer on a Home Detention Curfew (HDC)?', hdc)
-    verifyAnswer(checkYourAnswersPage, 'What pathfinder or programme is the device wearer part of?', pilot)
-    verifyAnswer(
-      checkYourAnswersPage,
-      'What type of acquisitive crime offence did the device wearer commit?',
-      typeOfAcquistiveCrime,
-    )
-    verifyAnswer(
-      checkYourAnswersPage,
-      "Which police force area is the device wearer's release address in?",
-      policeForceArea,
-    )
-    verifyAnswer(
-      checkYourAnswersPage,
-      'Is the device wearer on the Intensive Supervision and Surveillance Programme (ISSP)?',
-      issp,
-    )
-    verifyAnswer(
-      checkYourAnswersPage,
-      'Has the device wearer been released on a Presumptive Risk Assessed Release Review (P-RARR)?',
-      prarr,
-    )
-    verifyAnswer(
-      checkYourAnswersPage,
-      'Are you submitting this form because DAPOL was missed in error at point of release?',
-      dapolMissedInError,
-    )
-    checkYourAnswersPage.continue()
-  } else {
-    const aboutTheOrderCheckYourAnswersPage = Page.verifyOnPage(
-      AboutTheOrderCheckYourAnswersPage,
-      {},
-      {},
-      'Check your answers ',
-    )
-    aboutTheOrderCheckYourAnswersPage.continueButton().click()
+  if (aboutOrderVisiable) {
+    if (cvlCheck || (monitoringCondition && typeof monitoringCondition === 'string')) {
+      const checkYourAnswersPage = Page.verifyOnPage(AboutTheOrderCheckYourAnswersPage, {}, {}, 'Check your answers')
+      verifyAnswer(
+        checkYourAnswersPage,
+        'What type of order includes electronic monitoring as a condition?',
+        expectedOrderTypes[orderType as string] ?? orderType,
+      )
+      verifyAnswer(checkYourAnswersPage, 'What type of sentence has the device wearer been given?', sentenceType)
+      verifyAnswer(checkYourAnswersPage, 'Is the device wearer on a Home Detention Curfew (HDC)?', hdc)
+      verifyAnswer(checkYourAnswersPage, 'What pathfinder or programme is the device wearer part of?', pilot)
+      verifyAnswer(
+        checkYourAnswersPage,
+        'What type of acquisitive crime offence did the device wearer commit?',
+        typeOfAcquistiveCrime,
+      )
+      verifyAnswer(
+        checkYourAnswersPage,
+        "Which police force area is the device wearer's release address in?",
+        policeForceArea,
+      )
+      verifyAnswer(
+        checkYourAnswersPage,
+        'Is the device wearer on the Intensive Supervision and Surveillance Programme (ISSP)?',
+        issp,
+      )
+      verifyAnswer(
+        checkYourAnswersPage,
+        'Has the device wearer been released on a Presumptive Risk Assessed Release Review (P-RARR)?',
+        prarr,
+      )
+      verifyAnswer(
+        checkYourAnswersPage,
+        'Are you submitting this form because DAPOL was missed in error at point of release?',
+        dapolMissedInError,
+      )
+      checkYourAnswersPage.continue()
+    } else {
+      const aboutTheOrderCheckYourAnswersPage = Page.verifyOnPage(
+        AboutTheOrderCheckYourAnswersPage,
+        {},
+        {},
+        'Check your answers ',
+      )
+      aboutTheOrderCheckYourAnswersPage.continueButton().click()
+    }
   }
-
   if (cvlCheck) {
     Page.verifyOnPage(TypesOfMonitoringNeededPage)
   }

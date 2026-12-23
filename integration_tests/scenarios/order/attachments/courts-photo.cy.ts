@@ -50,6 +50,7 @@ context('Service-Request-Types', () => {
       // Only needed when civil courts are added.
       // orderType: 'Civil',
       monitoringCondition: ['Trail monitoring'],
+      aboutOrderVisiable: false,
     }
 
     const trailMonitoringOrder = {

@@ -8,17 +8,20 @@ import { validationErrors } from '../../../constants/validationErrors'
 import MonitoringConditionsBaseController from '../../monitoring-conditions/base/monitoringConditionBaseController'
 import MonitoringConditionsUpdateService from '../../monitoring-conditions/monitoringConditionsService'
 import { notifyingOrganisationCourts } from '../../../models/NotifyingOrganisation'
+import TaskListService from '../../../services/taskListService'
 
 export default class OrderTypeController extends MonitoringConditionsBaseController {
   constructor(
     readonly montoringConditionsStoreService: MonitoringConditionsStoreService,
     readonly monitoringConditionsService: MonitoringConditionsUpdateService,
+    private readonly taskListService: TaskListService,
   ) {
     super(montoringConditionsStoreService, monitoringConditionsService)
   }
 
   view: RequestHandler = async (req: Request, res: Response) => {
     const order = req.order!
+    const versionId = req.params.versionId as string
     const monitoringConditions = await this.montoringConditionsStoreService.getMonitoringConditions(order)
 
     const notifyingOrganisation = req.order?.interestedParties?.notifyingOrganisation
@@ -33,11 +36,7 @@ export default class OrderTypeController extends MonitoringConditionsBaseControl
       res.redirect(paths.ABOUT_THE_ORDER.SENTENCE_TYPE.replace(':orderId', order.id))
       return
     }
-    if (notifyingOrganisation === 'HOME_OFFICE') {
-      await this.montoringConditionsStoreService.updateOrderType(order, { orderType: 'IMMIGRATION' })
-      await super.UpdateMonitoringConditionAndGoToMonitoringTypePage(order, req, res)
-      return
-    }
+
     if (notifyingOrganisation === 'PROBATION') {
       const errors = req.flash('validationErrors') as unknown as ValidationResult
       const model = constructModel(notifyingOrganisation, monitoringConditions, errors)
@@ -45,10 +44,17 @@ export default class OrderTypeController extends MonitoringConditionsBaseControl
       res.render('pages/order/about-the-order/order-type', model)
       return
     }
+
+    const nextPage = this.taskListService.getNextPage('ORDER_TYPE_DESCRIPTIONS_ORDER_TYPE', order, {}, versionId)
+    if (notifyingOrganisation === 'HOME_OFFICE') {
+      await this.montoringConditionsStoreService.updateOrderType(order, { orderType: 'IMMIGRATION' })
+      await super.UpdateMonitoringConditionAndGoToMonitoringTypePage(order, req, res, nextPage)
+      return
+    }
     if (notifyingOrganisationCourts.includes(notifyingOrganisation)) {
       await this.montoringConditionsStoreService.updateOrderType(order, { orderType: 'BAIL' })
       await this.montoringConditionsStoreService.updateField(order, 'pilot', 'DOMESTIC_ABUSE_PROTECTION_ORDER')
-      await super.UpdateMonitoringConditionAndGoToMonitoringTypePage(order, req, res)
+      await super.UpdateMonitoringConditionAndGoToMonitoringTypePage(order, req, res, nextPage)
     }
   }
 
