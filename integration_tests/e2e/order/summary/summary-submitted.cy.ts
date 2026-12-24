@@ -395,7 +395,7 @@ context('Order Summary', () => {
       page.submitOrderButton.should('be.disabled')
     })
 
-    it('should display monitoring condition task as Incomplete, link to order type description flow', () => {
+    it('should display monitoring condition task as Incomplete, link to monitoring type flow', () => {
       cy.task('stubCemoGetOrder', {
         httpStatus: 200,
         id: mockOrderId,
@@ -478,7 +478,7 @@ context('Order Summary', () => {
       page.electronicMonitoringTask.link.should(
         'have.attr',
         'href',
-        `/order/${mockOrderId}/monitoring-conditions/order-type-description/order-type`,
+        `/order/${mockOrderId}/about-the-order/order-type-description/order-type`,
       )
       page.submitOrderButton.should('be.disabled')
       cy.task('resetFeatureFlags')
@@ -551,7 +551,7 @@ context('Order Summary', () => {
       page.electronicMonitoringTask.link.should(
         'have.attr',
         'href',
-        `/order/${mockOrderId}/monitoring-conditions/order-type-description/order-type`,
+        `/order/${mockOrderId}/monitoring-conditions/order-type-description/monitoring-type`,
       )
       page.submitOrderButton.should('be.disabled')
       cy.task('resetFeatureFlags')

@@ -12,12 +12,14 @@ import { convertBooleanToEnum, isNotNullOrEmptyString, isNotNullOrUndefined } fr
 import { isPastDatedLicenceVariation } from '../utils/order/orderStartDate'
 import { shouldAskResponsibleAdultQuestion } from '../utils/order/responsibleAdultQuestion'
 import { Cohort } from '../models/UserCohort'
+import anyConditionCompleted from '../utils/order/anyConditionCompleted'
 
 const CYA_PREFIX = 'CHECK_ANSWERS'
 
 const SECTIONS = {
   interestedParties: 'ABOUT_THE_NOTIFYING_AND_RESPONSIBLE_ORGANISATIONS',
   aboutTheDeviceWearer: 'ABOUT_THE_DEVICE_WEARER',
+  aboutTheOrder: 'ABOUT_THE_ORDER',
   contactInformation: 'CONTACT_INFORMATION',
   riskInformation: 'RISK_INFORMATION',
   electronicMonitoringCondition: 'ELECTRONIC_MONITORING_CONDITIONS',
@@ -59,6 +61,7 @@ const PAGES = {
   trailMonitoring: 'TRAIL_MONITORING',
   attendanceMonitoring: 'ATTENDANCE_MONITORING',
   alcoholMonitoring: 'ALCOHOL_MONITORING',
+  checkAnswersAboutTheOrder: 'CHECK_ANSWERS_ABOUT_THE_ORDER',
   checkAnswersMonitoringConditions: 'CHECK_ANSWERS_MONITORING_CONDITIONS',
   licenceUpload: 'LICENCE_ATTACHMENT',
   photoUpload: 'PHOTO_ATTACHMENT',
@@ -73,6 +76,9 @@ const PAGES = {
   sentencingAct: 'SENTENCING_ACT',
   riskAssessment: 'RISK_ASSESSMENT',
   cvlImportCheck: 'CVL_IMPORT_CHECK',
+  monitoringType: 'MONITORING_TYPE',
+  typesOfMonitoringNeeded: 'TYPES_OF_MONITORING_NEEDED',
+  orderTypeDescriptionsOrderType: 'ORDER_TYPE_DESCRIPTIONS_ORDER_TYPE',
 } as const
 
 type Page = (typeof PAGES)[keyof typeof PAGES]
@@ -341,10 +347,47 @@ export default class TaskListService {
       completed: true,
     })
 
+    if (cohort === 'STANDARD') {
+      tasks.push({
+        section: SECTIONS.aboutTheOrder,
+        name: PAGES.orderTypeDescriptionsOrderType,
+        path: paths.ABOUT_THE_ORDER.ORDER_TYPE,
+        state: STATES.required,
+        completed: order.monitoringConditions.isValid,
+      })
+      tasks.push({
+        section: SECTIONS.aboutTheOrder,
+        name: PAGES.checkAnswersAboutTheOrder,
+        path: paths.ABOUT_THE_ORDER.CHECK_YOUR_ANSWERS,
+        state: STATES.hidden,
+        completed: true,
+      })
+    } else {
+      tasks.push({
+        section: SECTIONS.electronicMonitoringCondition,
+        name: PAGES.orderTypeDescriptionsOrderType,
+        path: paths.ABOUT_THE_ORDER.ORDER_TYPE,
+        state: STATES.required,
+        completed: order.monitoringConditions.isValid,
+      })
+    }
+    tasks.push({
+      section: SECTIONS.electronicMonitoringCondition,
+      name: PAGES.monitoringType,
+      path: paths.MONITORING_CONDITIONS.ORDER_TYPE_DESCRIPTION.MONITORING_TYPE,
+      state: convertBooleanToEnum<State>(
+        anyConditionCompleted(order),
+        STATES.required,
+        STATES.notRequired,
+        STATES.required,
+      ),
+      completed: anyConditionCompleted(order),
+    })
+
     tasks.push({
       section: SECTIONS.electronicMonitoringCondition,
       name: PAGES.monitoringConditions,
-      path: paths.MONITORING_CONDITIONS.ORDER_TYPE_DESCRIPTION.ORDER_TYPE,
+      path: paths.MONITORING_CONDITIONS.ORDER_TYPE_DESCRIPTION.TYPES_OF_MONITORING_NEEDED,
       state: STATES.required,
       completed: order.monitoringConditions.isValid,
     })

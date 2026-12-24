@@ -10,7 +10,20 @@ import TaskListService, { Page, Task } from './taskListService'
 import { Order } from '../models/Order'
 
 describe('TaskListService', () => {
-  const monitoringConditionsPath = paths.MONITORING_CONDITIONS.ORDER_TYPE_DESCRIPTION.ORDER_TYPE
+  const monitoringConditionsPath = paths.ABOUT_THE_ORDER.ORDER_TYPE
+
+  describe('about the order tasks', () => {
+    it('puts the order type task under the about the order section', () => {
+      const order = getMockOrder()
+      order.interestedParties = createInterestedParties({ notifyingOrganisation: 'PRISON' })
+      const tasks = new TaskListService().getTasks(order)
+
+      expect(tasks.filter(task => task.section === 'ABOUT_THE_ORDER').map(task => [task.name, task.path])).toEqual([
+        ['ORDER_TYPE_DESCRIPTIONS_ORDER_TYPE', monitoringConditionsPath],
+        ['CHECK_ANSWERS_ABOUT_THE_ORDER', paths.ABOUT_THE_ORDER.CHECK_YOUR_ANSWERS],
+      ])
+    })
+  })
 
   describe('risk information tasks', () => {
     it.each([
@@ -331,7 +344,6 @@ describe('TaskListService', () => {
     it.each([
       ['DEVICE_WEARER', paths.ABOUT_THE_DEVICE_WEARER.CHECK_YOUR_ANSWERS],
       ['DETAILS_OF_INSTALLATION', paths.INSTALLATION_AND_RISK.CHECK_YOUR_ANSWERS],
-      ['MONITORING_CONDITIONS', paths.MONITORING_CONDITIONS.CHECK_YOUR_ANSWERS],
     ])(
       'should return check your answers if all pages have been completed for that section',
       (page: string, url: string) => {
@@ -361,6 +373,16 @@ describe('TaskListService', () => {
     )
   })
 
+  it('should go to the monitoring type page after the about the order check your answers page', () => {
+    const order = getFilledMockOrder({ monitoringConditions: createMonitoringConditions({ isValid: true }) })
+
+    const nextPage = new TaskListService().getNextPage('CHECK_ANSWERS_ABOUT_THE_ORDER', order)
+
+    expect(nextPage).toBe(
+      paths.MONITORING_CONDITIONS.ORDER_TYPE_DESCRIPTION.MONITORING_TYPE.replace(':orderId', order.id),
+    )
+  })
+
   describe('getNextCheckYourAnswersPage', () => {
     let order: Order
     beforeAll(() => {
@@ -381,10 +403,18 @@ describe('TaskListService', () => {
       })
     })
 
-    it('returns monitoring conditions CYA if current page is device wearer CYA', () => {
+    it('returns about the order CYA if current page is device wearer CYA', () => {
       const taskListService = new TaskListService()
 
       const nextPage = taskListService.getNextCheckYourAnswersPage('CHECK_ANSWERS_DEVICE_WEARER', order)
+
+      expect(nextPage).toBe(paths.ABOUT_THE_ORDER.CHECK_YOUR_ANSWERS.replace(':orderId', order.id))
+    })
+
+    it('returns monitoring conditions CYA if current page is about the order CYA', () => {
+      const taskListService = new TaskListService()
+
+      const nextPage = taskListService.getNextCheckYourAnswersPage('CHECK_ANSWERS_ABOUT_THE_ORDER', order)
 
       expect(nextPage).toBe(paths.MONITORING_CONDITIONS.CHECK_YOUR_ANSWERS.replace(':orderId', order.id))
     })

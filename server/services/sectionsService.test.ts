@@ -116,15 +116,39 @@ describe('task list service', () => {
 
       const sections = await service.getSectionsForOrder(order)
 
-      expect(sections).toHaveLength(5)
+      expect(sections).toHaveLength(6)
       containsSections(sections, [
         'ABOUT_THE_NOTIFYING_AND_RESPONSIBLE_ORGANISATIONS',
         'ABOUT_THE_DEVICE_WEARER',
+        'ABOUT_THE_ORDER',
         'RISK_INFORMATION',
         'ELECTRONIC_MONITORING_CONDITIONS',
         'ADDITIONAL_DOCUMENTS',
       ])
     })
+
+    it.each(['PRISON', 'PROBATION', 'YOUTH_CUSTODY_SERVICE'])(
+      'shows about the order after the device wearer when the notifying organisation is %s',
+      async notifyingOrganisation => {
+        const order = { id: 'order-1', interestedParties: { notifyingOrganisation } } as Order
+
+        const sections = await service.getSectionsForOrder(order)
+
+        const names = sections.map(section => section.name)
+        expect(names.indexOf('ABOUT_THE_ORDER')).toBe(names.indexOf('ABOUT_THE_DEVICE_WEARER') + 1)
+      },
+    )
+
+    it.each(['HOME_OFFICE', 'YOUTH_JUSTICE_SERVICE', 'CIVIL_COUNTY_COURT', undefined])(
+      'does not show about the order when the notifying organisation is %s',
+      async notifyingOrganisation => {
+        const order = { id: 'order-1', interestedParties: { notifyingOrganisation } } as Order
+
+        const sections = await service.getSectionsForOrder(order)
+
+        expect(sections.map(section => section.name)).not.toContain('ABOUT_THE_ORDER')
+      },
+    )
 
     it('the start date is in the future', async () => {
       const order: Order = { monitoringConditions: { startDate: new Date(2040, 0).toISOString() } } as Order

@@ -11,6 +11,7 @@ import InterestedPartiesCheckYourAnswersPage from '../interested-parties/check-y
 import DeviceWearerCheckYourAnswersPage from '../../../pages/order/about-the-device-wearer/check-your-answers'
 import versionInformation from './summary-helpers'
 import TypesOfMonitoringNeededPage from '../monitoring-conditions/order-type-description/types-of-monitoring-needed/TypesOfMonitoringNeededPage'
+import AboutTheOrderCheckYourAnswersPage from '../../../pages/order/about-the-order/check-your-answers'
 
 const mockOrderId = uuidv4()
 
@@ -116,6 +117,40 @@ context('Order Summary', () => {
       cy.get('.govuk-task-list__item').should('not.contain', 'Variation details')
 
       page.submitOrderButton.should('be.disabled')
+    })
+
+    it('shows the about the order section after the device wearer section', () => {
+      const page = Page.visit(OrderTasksPage, { orderId: mockOrderId })
+
+      page.aboutTheOrderTask.link.should(
+        'have.attr',
+        'href',
+        `/order/${mockOrderId}/about-the-order/order-type-description/order-type`,
+      )
+      cy.get('.govuk-task-list__item')
+        .eq(2)
+        .contains('.govuk-task-list__name-and-hint', 'About the order')
+        .should('exist')
+    })
+
+    it('does not show the about the order section for the Home Office', () => {
+      cy.task('stubCemoGetOrder', {
+        httpStatus: 200,
+        id: mockOrderId,
+        status: 'IN_PROGRESS',
+        order: {
+          dataDictionaryVersion: 'DDV6',
+          interestedParties: {
+            notifyingOrganisation: 'HOME_OFFICE',
+            notifyingOrganisationName: '',
+            notifyingOrganisationEmail: 'test@test.com',
+          },
+        },
+      })
+
+      Page.visit(OrderTasksPage, { orderId: mockOrderId })
+
+      new OrderTasksPage().aboutTheOrderSection(false).shouldNotExist()
     })
 
     it('Should have interested parties section at top of section list', () => {
@@ -1351,6 +1386,13 @@ context('Order Summary', () => {
       )
       dwCYApage.saveAndReturnButton.click()
 
+      const aboutTheOrderCyaPage = Page.verifyOnPage(
+        AboutTheOrderCheckYourAnswersPage,
+        { orderId: mockOrderId },
+        {},
+        'Check your answers',
+      )
+      aboutTheOrderCyaPage.saveAndReturnButton.click()
       const monitoringConditionCyaPage = Page.verifyOnPage(
         MonitoringConditionsCheckYourAnswersPage,
         { orderId: mockOrderId },
@@ -1408,6 +1450,14 @@ context('Order Summary', () => {
         'Check your answers',
       )
       dwCYApage.saveAndReturnButton.click()
+
+      const aboutTheOrderCyaPage = Page.verifyOnPage(
+        AboutTheOrderCheckYourAnswersPage,
+        { orderId: mockOrderId },
+        {},
+        'Check your answers',
+      )
+      aboutTheOrderCyaPage.saveAndReturnButton.click()
 
       const monitoringConditionCyaPage = Page.verifyOnPage(
         MonitoringConditionsCheckYourAnswersPage,

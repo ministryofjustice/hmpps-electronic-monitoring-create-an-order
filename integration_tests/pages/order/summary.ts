@@ -30,6 +30,14 @@ export default class OrderTasksPage extends AppPage {
     return new Task('About the device wearer')
   }
 
+  get aboutTheOrderTask(): Task {
+    return new Task('About the order')
+  }
+
+  aboutTheOrderSection(checkExisting: boolean): Task {
+    return new Task('About the order', checkExisting)
+  }
+
   get contactInformationTask(): Task {
     return new Task('Contact information')
   }

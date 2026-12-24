@@ -11,7 +11,12 @@ export default abstract class MonitoringConditionsBaseController {
     protected readonly monitoringConditionsService: MonitoringConditionsUpdateService,
   ) {}
 
-  async UpdateMonitoringConditionAndGoToMonitoringTypePage(order: Order, req: Request, res: Response) {
+  async UpdateMonitoringConditionAndGoToMonitoringTypePage(
+    order: Order,
+    req: Request,
+    res: Response,
+    nextPage: string | null = null,
+  ) {
     const data = await this.montoringConditionsStoreService.getMonitoringConditions(order)
     // clear any existing start and end date
     data.startDate = null
@@ -21,13 +26,10 @@ export default abstract class MonitoringConditionsBaseController {
       accessToken: res.locals.user.token,
       orderId: order.id,
     })
-    if (anyConditionCompleted(order)) {
-      res.redirect(
-        paths.MONITORING_CONDITIONS.ORDER_TYPE_DESCRIPTION.TYPES_OF_MONITORING_NEEDED.replace(':orderId', order.id),
-      )
-    } else {
+    if (!anyConditionCompleted(order)) {
       req.flash('redirect', 'true')
-      res.redirect(paths.MONITORING_CONDITIONS.ORDER_TYPE_DESCRIPTION.MONITORING_TYPE.replace(':orderId', order.id))
     }
+    if (nextPage) res.redirect(nextPage)
+    else res.redirect(paths.ABOUT_THE_ORDER.CHECK_YOUR_ANSWERS.replace(':orderId', order.id))
   }
 }

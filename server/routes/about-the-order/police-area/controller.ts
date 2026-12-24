@@ -1,0 +1,49 @@
+import { Request, RequestHandler, Response } from 'express'
+import MonitoringConditionsStoreService from '../../monitoring-conditions/monitoringConditionsStoreService'
+import constructModel from './viewModel'
+import { ValidationResult } from '../../../models/Validation'
+import { PoliceAreaFormDataModel } from './formModel'
+import paths from '../../../constants/paths'
+import { validationErrors } from '../../../constants/validationErrors'
+
+export default class PoliceAreaController {
+  constructor(private readonly store: MonitoringConditionsStoreService) {}
+
+  view: RequestHandler = async (req: Request, res: Response) => {
+    const order = req.order!
+
+    const data = await this.store.getMonitoringConditions(order)
+
+    const errors = req.flash('validationErrors') as unknown as ValidationResult
+
+    const model = constructModel(data, errors, res.locals.content!)
+    res.render('pages/order/about-the-order/police-area', model)
+  }
+
+  update: RequestHandler = async (req: Request, res: Response) => {
+    const order = req.order!
+
+    const formData = PoliceAreaFormDataModel.parse(req.body)
+
+    if (formData.policeArea === undefined || formData.policeArea === null) {
+      req.flash('validationErrors', [
+        {
+          error: validationErrors.monitoringConditions.policeAreaRequired,
+          field: 'policeArea',
+        },
+      ])
+      res.redirect(paths.ABOUT_THE_ORDER.POLICE_AREA.replace(':orderId', order.id))
+      return
+    }
+
+    if (formData.policeArea === 'DIFFERENT_POLICE_AREA') {
+      await this.store.updateField(order, 'policeArea', formData.policeArea)
+      res.redirect(paths.ABOUT_THE_ORDER.HARD_STOP.replace(':orderId', order.id))
+      return
+    }
+
+    await this.store.updateField(order, 'policeArea', formData.policeArea)
+
+    res.redirect(paths.ABOUT_THE_ORDER.PRARR.replace(':orderId', order.id))
+  }
+}

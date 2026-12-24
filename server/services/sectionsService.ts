@@ -12,6 +12,7 @@ import paths from '../constants/paths'
 export const SECTIONS = {
   interestedParties: 'ABOUT_THE_NOTIFYING_AND_RESPONSIBLE_ORGANISATIONS',
   aboutTheDeviceWearer: 'ABOUT_THE_DEVICE_WEARER',
+  aboutTheOrder: 'ABOUT_THE_ORDER',
   riskInformation: 'RISK_INFORMATION',
   electronicMonitoringCondition: 'ELECTRONIC_MONITORING_CONDITIONS',
   additionalDocuments: 'ADDITIONAL_DOCUMENTS',
@@ -74,6 +75,7 @@ export default class SectionService {
   private getRelevantSections(order: Order, isNewOrderVariation?: boolean): SectionName[] {
     let sections: SectionName[] = [
       SECTIONS.aboutTheDeviceWearer,
+      ...(this.shouldShowAboutTheOrder(order) ? [SECTIONS.aboutTheOrder] : []),
       SECTIONS.electronicMonitoringCondition,
       SECTIONS.riskInformation,
       SECTIONS.additionalDocuments,
@@ -164,6 +166,11 @@ export default class SectionService {
       return this.isSectionComplete(deviceWearerTasks, order, SECTIONS.aboutTheDeviceWearer)
     }
     return true
+  }
+
+  private shouldShowAboutTheOrder(order: Order): boolean {
+    const organisation = order.interestedParties?.notifyingOrganisation
+    return organisation === 'PRISON' || organisation === 'PROBATION' || organisation === 'YOUTH_CUSTODY_SERVICE'
   }
 
   private shouldShowInterestedParties(order: Order): boolean {

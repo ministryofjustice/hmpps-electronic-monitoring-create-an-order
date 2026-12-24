@@ -1,0 +1,47 @@
+import { Request, RequestHandler, Response } from 'express'
+import { z } from 'zod'
+import createViewModel from './viewModel'
+import TaskListService from '../../../services/taskListService'
+import OrderChecklistService from '../../../services/orderChecklistService'
+import SectionService from '../../../services/sectionsService'
+
+const CheckYourAnswersFormModel = z.object({
+  action: z.string().default('continue'),
+})
+
+export default class AboutTheOrderCheckAnswersController {
+  constructor(
+    private readonly taskListService: TaskListService,
+    private readonly checklistService: OrderChecklistService,
+    private readonly sectionService: SectionService,
+  ) {}
+
+  view: RequestHandler = async (req: Request, res: Response) => {
+    const order = req.order!
+    const isNavigable = await this.sectionService.checkBlankVariationOrNewOrder(order, 'ABOUT_THE_ORDER')
+
+    res.render(
+      `pages/order/about-the-order/check-your-answers`,
+      createViewModel(order, res.locals.content!, isNavigable),
+    )
+  }
+
+  update: RequestHandler = async (req: Request, res: Response) => {
+    const order = req.order!
+    const versionId = req.params.versionId as string
+    const { action } = CheckYourAnswersFormModel.parse(req.body)
+
+    await this.checklistService.updateChecklist(`${order.id}-${order.versionId}`, 'ABOUT_THE_ORDER')
+    if (action === 'continue') {
+      if (order.status === 'SUBMITTED' || order.status === 'ERROR') {
+        res.redirect(
+          this.taskListService.getNextCheckYourAnswersPage('CHECK_ANSWERS_ABOUT_THE_ORDER', order, versionId),
+        )
+      } else {
+        res.redirect(this.taskListService.getNextPage('CHECK_ANSWERS_ABOUT_THE_ORDER', order, {}, versionId))
+      }
+    } else {
+      res.redirect(res.locals.orderSummaryUri)
+    }
+  }
+}
