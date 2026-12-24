@@ -22,7 +22,7 @@ const continueRiskAtInstallation = async (
 
   const answers = await riskAtInstallationService.getRiskAtInstallation(order)
 
-  if (answers.riskCheck === 'YES') {
+  if (answers.reviewingRisks) {
     const reviewPages = REVIEW_PAGES.map(path => path.replace(':orderId', order.id))
     const nextReviewPage = reviewPages[reviewPages.indexOf(currentPath) + 1]
     if (nextReviewPage) {
