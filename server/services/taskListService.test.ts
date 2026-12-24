@@ -30,6 +30,40 @@ describe('TaskListService', () => {
 
       expect(tasks.filter(task => task.section === 'RISK_INFORMATION').map(task => task.name)).toEqual(expectedPages)
     })
+
+    it('makes risk information and additional documents optional for Home Office variations', () => {
+      const order = getMockOrder({
+        type: 'VARIATION',
+        interestedParties: {
+          ...getMockOrder().interestedParties!,
+          notifyingOrganisation: 'HOME_OFFICE',
+        },
+      })
+
+      const tasks = new TaskListService().getTasks(order)
+
+      expect(tasks.find(task => task.name === 'DETAILS_OF_INSTALLATION')?.state).toBe('OPTIONAL')
+
+      expect(tasks.find(task => task.name === 'ATTACHMENTS_HAVE_PHOTO')?.state).toBe('OPTIONAL')
+    })
+
+    it('makes risk information and additional documents optional for court variations', () => {
+      const order = getMockOrder({
+        type: 'VARIATION',
+        interestedParties: {
+          ...getMockOrder().interestedParties!,
+          notifyingOrganisation: 'CIVIL_COUNTY_COURT',
+          notifyingOrganisationName: 'YEOVIL_COUNTY_AND_CIVIL_COURT',
+          notifyingOrganisationEmail: 'notifying@organisation',
+        },
+      })
+
+      const tasks = new TaskListService().getTasks(order)
+
+      expect(tasks.find(task => task.name === 'DETAILS_OF_INSTALLATION')?.state).toBe('OPTIONAL')
+
+      expect(tasks.find(task => task.name === 'ATTACHMENTS_HAVE_PHOTO')?.state).toBe('OPTIONAL')
+    })
   })
 
   describe('getNextPage', () => {
@@ -53,6 +87,7 @@ describe('TaskListService', () => {
       const currentPage = 'DEVICE_WEARER'
       const taskListService = new TaskListService()
       const order = getMockOrder({
+        interestedParties: createInterestedParties({ notifyingOrganisation: 'YOUTH_CUSTODY_SERVICE' }),
         deviceWearer: createDeviceWearer({ adultAtTimeOfInstallation: false }),
       })
 
@@ -61,6 +96,22 @@ describe('TaskListService', () => {
 
       // Then
       expect(nextPage).toBe(paths.ABOUT_THE_DEVICE_WEARER.RESPONSIBLE_ADULT.replace(':orderId', order.id))
+    })
+
+    it('skips responsible adult details for an ordinary prison despite a saved Yes answer', () => {
+      const order = getMockOrder({
+        interestedParties: createInterestedParties({
+          notifyingOrganisation: 'PRISON',
+          notifyingOrganisationName: 'BEDFORD_PRISON',
+        }),
+        deviceWearer: createDeviceWearer({ adultAtTimeOfInstallation: false }),
+      })
+      const service = new TaskListService()
+
+      expect(service.getTasks(order).find(task => task.name === 'RESPONSIBLE_ADULT')?.state).toBe('NOT_REQUIRED')
+      expect(service.getNextPage('DEVICE_WEARER', order)).toBe(
+        paths.CONTACT_INFORMATION.CONTACT_DETAILS.replace(':orderId', order.id),
+      )
     })
 
     it('should return contact details if current page is responsible adult', () => {
@@ -86,10 +137,10 @@ describe('TaskListService', () => {
       const nextPage = taskListService.getNextPage(currentPage, order)
 
       // Then
-      expect(nextPage).toBe(paths.ABOUT_THE_DEVICE_WEARER.DEVICE_WEARER.replace(':orderId', order.id))
+      expect(nextPage).toBe(paths.ABOUT_THE_DEVICE_WEARER.DEVICE_WEARER_DETAILS.replace(':orderId', order.id))
     })
 
-    it('should go to details of installation if current page is device wearer check your answers', () => {
+    it('should go to monitoring conditions if current page is device wearer check your answers', () => {
       // Given
       const currentPage = 'CHECK_ANSWERS_DEVICE_WEARER'
       const taskListService = new TaskListService()
@@ -99,7 +150,7 @@ describe('TaskListService', () => {
       const nextPage = taskListService.getNextPage(currentPage, order)
 
       // Then
-      expect(nextPage).toBe(paths.INSTALLATION_AND_RISK.DETAILS_OF_INSTALLATION.replace(':orderId', order.id))
+      expect(nextPage).toBe(monitoringConditionsPath.replace(':orderId', order.id))
     })
 
     it('should return no fixed abode if current page is contact details', () => {
@@ -188,9 +239,9 @@ describe('TaskListService', () => {
       expect(nextPage).toBe(paths.INSTALLATION_AND_RISK.OFFENCE_NEW_ITEM.replace(':orderId', order.id))
     })
 
-    it('should return monitoring conditions if current page is installation and risk check answers', () => {
+    it('should go to details of installation if current page is monitoring conditions check your answers', () => {
       // Given
-      const currentPage = 'CHECK_ANSWERS_INSTALLATION_AND_RISK'
+      const currentPage = 'CHECK_ANSWERS_MONITORING_CONDITIONS'
       const taskListService = new TaskListService()
       const order = getMockOrder()
 
@@ -198,7 +249,7 @@ describe('TaskListService', () => {
       const nextPage = taskListService.getNextPage(currentPage, order)
 
       // Then
-      expect(nextPage).toBe(monitoringConditionsPath.replace(':orderId', order.id))
+      expect(nextPage).toBe(paths.INSTALLATION_AND_RISK.RISK_BEHAVIOUR.replace(':orderId', order.id))
     })
 
     it('should return installation appointment if current page is installation location and location is PRISON', () => {
@@ -262,331 +313,9 @@ describe('TaskListService', () => {
       expect(nextPage).toBe(paths.MONITORING_CONDITIONS.CHECK_YOUR_ANSWERS.replace(':orderId', order.id))
     })
 
-    it('should return curfew timetable if current page is curfew day of release', () => {
+    it('should return attachments if current page is installation and risk check your answers', () => {
       // Given
-      const currentPage = 'CURFEW_DAY_OF_RELEASE'
-      const taskListService = new TaskListService()
-      const order = getMockOrder({
-        monitoringConditions: createMonitoringConditions({
-          curfew: true,
-        }),
-      })
-
-      // When
-      const nextPage = taskListService.getNextPage(currentPage, order)
-
-      // Then
-      expect(nextPage).toBe(paths.MONITORING_CONDITIONS.CURFEW_TIMETABLE.replace(':orderId', order.id))
-    })
-
-    it('should return curfew day of release if current page is curfew conitions', () => {
-      // Given
-      const currentPage = 'CURFEW_CONDITIONS'
-      const taskListService = new TaskListService()
-      const order = getMockOrder({
-        monitoringConditions: createMonitoringConditions({
-          curfew: true,
-        }),
-        interestedParties: createInterestedParties({ notifyingOrganisation: 'PRISON' }),
-      })
-
-      // When
-      const nextPage = taskListService.getNextPage(currentPage, order)
-
-      // Then
-      expect(nextPage).toBe(paths.MONITORING_CONDITIONS.CURFEW_DAY_OF_RELEASE.replace(':orderId', order.id))
-    })
-
-    // skipped test as currently the additonal details page is disabled
-    it.skip('should return curfew timetable if current page is curfew additional details', () => {
-      // Given
-      const currentPage = 'CURFEW_ADDITIONAL_DETAILS'
-      const taskListService = new TaskListService()
-      const order = getMockOrder({
-        monitoringConditions: createMonitoringConditions({
-          curfew: true,
-        }),
-      })
-
-      // When
-      const nextPage = taskListService.getNextPage(currentPage, order)
-
-      // Then
-      expect(nextPage).toBe(paths.MONITORING_CONDITIONS.CURFEW_TIMETABLE.replace(':orderId', order.id))
-    })
-
-    it('should return exclusion zone if current page is curfew timetable and exclusionZone is selected', () => {
-      // Given
-      const currentPage = 'CURFEW_TIMETABLE'
-      const taskListService = new TaskListService()
-      const order = getMockOrder({
-        monitoringConditions: createMonitoringConditions({
-          curfew: true,
-          exclusionZone: true,
-        }),
-      })
-
-      // When
-      const nextPage = taskListService.getNextPage(currentPage, order)
-
-      // Then
-      expect(nextPage).toBe(
-        paths.MONITORING_CONDITIONS.ZONE_NEW_ITEM.replace(':zoneId', '0')
-          .replace(':orderId', order.id)
-          .replace(':zoneType', 'exclusion'),
-      )
-    })
-
-    it('should return trail monitoring if current page is curfew timetable and trail is selected', () => {
-      // Given
-      const currentPage = 'CURFEW_TIMETABLE'
-      const taskListService = new TaskListService()
-      const order = getMockOrder({
-        monitoringConditions: createMonitoringConditions({
-          curfew: true,
-          trail: true,
-        }),
-      })
-
-      // When
-      const nextPage = taskListService.getNextPage(currentPage, order)
-
-      // Then
-      expect(nextPage).toBe(paths.MONITORING_CONDITIONS.TRAIL.replace(':orderId', order.id))
-    })
-
-    it('should return attendance monitoring if current page is curfew timetable and mandatoryAttendance is selected', () => {
-      // Given
-      const currentPage = 'CURFEW_TIMETABLE'
-      const taskListService = new TaskListService()
-      const order = getMockOrder({
-        monitoringConditions: createMonitoringConditions({
-          curfew: true,
-          mandatoryAttendance: true,
-        }),
-      })
-
-      // When
-      const nextPage = taskListService.getNextPage(currentPage, order)
-
-      // Then
-      expect(nextPage).toBe(paths.MONITORING_CONDITIONS.ATTENDANCE.replace(':orderId', order.id))
-    })
-
-    it('should return alcohol monitoring if current page is curfew timetable and alcohol is selected', () => {
-      // Given
-      const currentPage = 'CURFEW_TIMETABLE'
-      const taskListService = new TaskListService()
-      const order = getMockOrder({
-        monitoringConditions: createMonitoringConditions({
-          curfew: true,
-          alcohol: true,
-        }),
-      })
-
-      // When
-      const nextPage = taskListService.getNextPage(currentPage, order)
-
-      // Then
-      expect(nextPage).toBe(paths.MONITORING_CONDITIONS.ALCOHOL.replace(':orderId', order.id))
-    })
-
-    it('should return check your answers if current page is curfew timetable and no other monitoring is selected', () => {
-      // Given
-      const currentPage = 'CURFEW_TIMETABLE'
-      const taskListService = new TaskListService()
-      const order = getMockOrder({
-        monitoringConditions: createMonitoringConditions({
-          curfew: true,
-        }),
-      })
-
-      // When
-      const nextPage = taskListService.getNextPage(currentPage, order)
-
-      // Then
-      expect(nextPage).toBe(paths.MONITORING_CONDITIONS.CHECK_YOUR_ANSWERS.replace(':orderId', order.id))
-    })
-
-    it('should return trail monitoring if current page is exclusion zone and trail is selected', () => {
-      // Given
-      const currentPage = 'ENFORCEMENT_ZONE_MONITORING'
-      const taskListService = new TaskListService()
-      const order = getMockOrder({
-        monitoringConditions: createMonitoringConditions({
-          exclusionZone: true,
-          trail: true,
-        }),
-      })
-
-      // When
-      const nextPage = taskListService.getNextPage(currentPage, order)
-
-      // Then
-      expect(nextPage).toBe(paths.MONITORING_CONDITIONS.TRAIL.replace(':orderId', order.id))
-    })
-
-    it('should return attendance monitoring if current page is exclusion zone and mandatoryAttendance is selected', () => {
-      // Given
-      const currentPage = 'ENFORCEMENT_ZONE_MONITORING'
-      const taskListService = new TaskListService()
-      const order = getMockOrder({
-        monitoringConditions: createMonitoringConditions({
-          exclusionZone: true,
-          mandatoryAttendance: true,
-        }),
-      })
-
-      // When
-      const nextPage = taskListService.getNextPage(currentPage, order)
-
-      // Then
-      expect(nextPage).toBe(paths.MONITORING_CONDITIONS.ATTENDANCE.replace(':orderId', order.id))
-    })
-
-    it('should return alcohol monitoring if current page is exclusion zone and alcohol is selected', () => {
-      // Given
-      const currentPage = 'ENFORCEMENT_ZONE_MONITORING'
-      const taskListService = new TaskListService()
-      const order = getMockOrder({
-        monitoringConditions: createMonitoringConditions({
-          exclusionZone: true,
-          alcohol: true,
-        }),
-      })
-
-      // When
-      const nextPage = taskListService.getNextPage(currentPage, order)
-
-      // Then
-      expect(nextPage).toBe(paths.MONITORING_CONDITIONS.ALCOHOL.replace(':orderId', order.id))
-    })
-
-    it('should return check your answers if current page is exclusion zone and no other monitoring is selected', () => {
-      // Given
-      const currentPage = 'ENFORCEMENT_ZONE_MONITORING'
-      const taskListService = new TaskListService()
-      const order = getMockOrder({
-        monitoringConditions: createMonitoringConditions({
-          exclusionZone: true,
-        }),
-      })
-
-      // When
-      const nextPage = taskListService.getNextPage(currentPage, order)
-
-      // Then
-      expect(nextPage).toBe(paths.MONITORING_CONDITIONS.CHECK_YOUR_ANSWERS.replace(':orderId', order.id))
-    })
-
-    it('should return attendance monitoring if current page is trail monitoring and mandatoryAttendance is selected', () => {
-      // Given
-      const currentPage = 'TRAIL_MONITORING'
-      const taskListService = new TaskListService()
-      const order = getMockOrder({
-        monitoringConditions: createMonitoringConditions({
-          trail: true,
-          mandatoryAttendance: true,
-        }),
-      })
-
-      // When
-      const nextPage = taskListService.getNextPage(currentPage, order)
-
-      // Then
-      expect(nextPage).toBe(paths.MONITORING_CONDITIONS.ATTENDANCE.replace(':orderId', order.id))
-    })
-
-    it('should return alcohol monitoring if current page is trail monitoring and alcohol is selected', () => {
-      // Given
-      const currentPage = 'TRAIL_MONITORING'
-      const taskListService = new TaskListService()
-      const order = getMockOrder({
-        monitoringConditions: createMonitoringConditions({
-          trail: true,
-          alcohol: true,
-        }),
-      })
-
-      // When
-      const nextPage = taskListService.getNextPage(currentPage, order)
-
-      // Then
-      expect(nextPage).toBe(paths.MONITORING_CONDITIONS.ALCOHOL.replace(':orderId', order.id))
-    })
-
-    it('should return check your answers if current page is trail monitoring and no other monitoring is selected', () => {
-      // Given
-      const currentPage = 'TRAIL_MONITORING'
-      const taskListService = new TaskListService()
-      const order = getMockOrder({
-        monitoringConditions: createMonitoringConditions({
-          trail: true,
-        }),
-      })
-
-      // When
-      const nextPage = taskListService.getNextPage(currentPage, order)
-
-      // Then
-      expect(nextPage).toBe(paths.MONITORING_CONDITIONS.CHECK_YOUR_ANSWERS.replace(':orderId', order.id))
-    })
-
-    it('should return alcohol monitoring if current page is attendance monitoring and alcohol monitoring is selected', () => {
-      // Given
-      const currentPage = 'ATTENDANCE_MONITORING'
-      const taskListService = new TaskListService()
-      const order = getMockOrder({
-        monitoringConditions: createMonitoringConditions({
-          mandatoryAttendance: true,
-          alcohol: true,
-        }),
-      })
-
-      // When
-      const nextPage = taskListService.getNextPage(currentPage, order)
-
-      // Then
-      expect(nextPage).toBe(paths.MONITORING_CONDITIONS.ALCOHOL.replace(':orderId', order.id))
-    })
-
-    it('should return check your answers if current page is attendance monitoring and no other monitoring is selected', () => {
-      // Given
-      const currentPage = 'ATTENDANCE_MONITORING'
-      const taskListService = new TaskListService()
-      const order = getMockOrder({
-        monitoringConditions: createMonitoringConditions({
-          mandatoryAttendance: true,
-        }),
-      })
-
-      // When
-      const nextPage = taskListService.getNextPage(currentPage, order)
-
-      // Then
-      expect(nextPage).toBe(paths.MONITORING_CONDITIONS.CHECK_YOUR_ANSWERS.replace(':orderId', order.id))
-    })
-
-    it('should return check your answers if current page is alcohol monitoring and no other monitoring is selected', () => {
-      // Given
-      const currentPage = 'ALCOHOL_MONITORING'
-      const taskListService = new TaskListService()
-      const order = getMockOrder({
-        monitoringConditions: createMonitoringConditions({
-          alcohol: true,
-        }),
-      })
-
-      // When
-      const nextPage = taskListService.getNextPage(currentPage, order)
-
-      // Then
-      expect(nextPage).toBe(paths.MONITORING_CONDITIONS.CHECK_YOUR_ANSWERS.replace(':orderId', order.id))
-    })
-
-    it('should return attachments if current page is check your answers', () => {
-      // Given
-      const currentPage = 'CHECK_ANSWERS_MONITORING_CONDITIONS'
+      const currentPage = 'CHECK_ANSWERS_INSTALLATION_AND_RISK'
       const taskListService = new TaskListService()
       const order = getMockOrder()
 
@@ -595,10 +324,7 @@ describe('TaskListService', () => {
 
       // Then
       expect(nextPage).toBe(
-        paths.ATTACHMENT.FILE_VIEW.replace(':orderId', order.id).replace(
-          ':fileType(photo_Id|licence|court_order)',
-          'licence',
-        ),
+        paths.ATTACHMENT.FILE_VIEW.replace(':orderId', order.id).replace(':fileType(photo_Id|licence)', 'licence'),
       )
     })
 
@@ -655,26 +381,26 @@ describe('TaskListService', () => {
       })
     })
 
-    it('returns installation and risk CYA if current page is device wearer CYA', () => {
+    it('returns monitoring conditions CYA if current page is device wearer CYA', () => {
       const taskListService = new TaskListService()
 
       const nextPage = taskListService.getNextCheckYourAnswersPage('CHECK_ANSWERS_DEVICE_WEARER', order)
 
-      expect(nextPage).toBe(paths.INSTALLATION_AND_RISK.CHECK_YOUR_ANSWERS.replace(':orderId', order.id))
+      expect(nextPage).toBe(paths.MONITORING_CONDITIONS.CHECK_YOUR_ANSWERS.replace(':orderId', order.id))
     })
 
-    it('returns monitoring conditions CYA if current page is risk information CYA', () => {
+    it('returns risk information CYA if current page is monitoring conditions CYA', () => {
       const taskListService = new TaskListService()
 
-      const nextPage = taskListService.getNextCheckYourAnswersPage('CHECK_ANSWERS_INSTALLATION_AND_RISK', order)
+      const nextPage = taskListService.getNextCheckYourAnswersPage('CHECK_ANSWERS_MONITORING_CONDITIONS', order)
 
-      expect(nextPage).toBe(paths.MONITORING_CONDITIONS.CHECK_YOUR_ANSWERS.replace(':orderId', order.id))
+      expect(nextPage).toBe(paths.INSTALLATION_AND_RISK.CHECK_YOUR_ANSWERS.replace(':orderId', order.id))
     })
 
     it('returns the summary page if current page is last CYA page', () => {
       const taskListService = new TaskListService()
 
-      const nextPage = taskListService.getNextCheckYourAnswersPage('CHECK_ANSWERS_MONITORING_CONDITIONS', order)
+      const nextPage = taskListService.getNextCheckYourAnswersPage('CHECK_ANSWERS_INSTALLATION_AND_RISK', order)
 
       expect(nextPage).toBe(paths.ORDER.SUMMARY.replace(':orderId', order.id))
     })
@@ -710,7 +436,7 @@ describe('TaskListService', () => {
       tasks.push({
         section: 'RISK_INFORMATION',
         name: 'INSTALLATION_AND_RISK',
-        path: paths.INSTALLATION_AND_RISK.INSTALLATION_AND_RISK,
+        path: paths.INSTALLATION_AND_RISK.BASE_URL,
         state: 'REQUIRED',
         completed: true,
       })
@@ -727,7 +453,7 @@ describe('TaskListService', () => {
       tasks.push({
         section: 'RISK_INFORMATION',
         name: 'INSTALLATION_AND_RISK',
-        path: paths.INSTALLATION_AND_RISK.INSTALLATION_AND_RISK,
+        path: paths.INSTALLATION_AND_RISK.BASE_URL,
         state: 'REQUIRED',
         completed: true,
       })
@@ -736,7 +462,7 @@ describe('TaskListService', () => {
 
       const result = taskListService.getCheckYourAnswersPathForSection(tasks)
 
-      expect(result).toBe(paths.INSTALLATION_AND_RISK.INSTALLATION_AND_RISK)
+      expect(result).toBe(paths.INSTALLATION_AND_RISK.BASE_URL)
     })
   })
 
@@ -818,28 +544,89 @@ describe('TaskListService', () => {
   })
 
   describe('getTasks', () => {
-    it('links the curfew release day task to the curfew day of release question page', () => {
-      const taskListService = new TaskListService()
+    it('does not require sentencing act selection when a prison order has no legacy flag', () => {
       const order = getMockOrder({
-        monitoringConditions: createMonitoringConditions({ curfew: true }),
+        interestedParties: createInterestedParties({ notifyingOrganisation: 'PRISON' }),
       })
 
-      const tasks = taskListService.getTasks(order)
+      const task = new TaskListService().getTasks(order).find(taskEntry => taskEntry.name === 'SENTENCING_ACT')
 
-      expect(tasks.map(task => task.path)).toContain(paths.MONITORING_CONDITIONS.CURFEW_DAY_OF_RELEASE)
+      expect(task?.state).toBe('DISABLED')
+      expect(task?.completed).toBe(false)
     })
 
-    it('marks the curfew day of release task as not required when the order is not eligible for it', () => {
-      const taskListService = new TaskListService()
-      const order = getMockOrder({
-        monitoringConditions: createMonitoringConditions({ curfew: true }),
-        interestedParties: createInterestedParties({ notifyingOrganisation: 'PROBATION' }),
+    describe('additional documents for a probation change to an order', () => {
+      const probationVariation = (startDate: string, overrides: Partial<Order> = {}) =>
+        getMockOrder({
+          type: 'VARIATION',
+          interestedParties: createInterestedParties({ notifyingOrganisation: 'PROBATION' }),
+          monitoringConditions: createMonitoringConditions({ startDate }),
+          ...overrides,
+        })
+      const additionalDocumentTasks = (order: Order) =>
+        new TaskListService().getTasks(order).filter(task => task.section === 'ADDITIONAL_DOCUMENTS')
+
+      it('asks whether a new document is needed instead of the licence upload when the order has started', () => {
+        const tasks = additionalDocumentTasks(probationVariation('2020-01-01T00:00:00.000Z'))
+
+        expect(tasks.map(task => task.name)).toEqual([
+          'ATTACHMENTS_NEW_DOCUMENT',
+          'LICENCE_ATTACHMENT',
+          'ATTACHMENTS_HAVE_PHOTO',
+          'PHOTO_ATTACHMENT',
+          'CHECK_ANSWERS_ATTACHMENTS',
+        ])
+        expect(tasks[0]).toEqual(
+          expect.objectContaining({ path: paths.ATTACHMENT.NEW_DOCUMENT, state: 'REQUIRED', completed: false }),
+        )
       })
 
-      const tasks = taskListService.getTasks(order)
-      const curfewDayOfReleaseTask = tasks.find(task => task.path === paths.MONITORING_CONDITIONS.CURFEW_DAY_OF_RELEASE)
+      it('requires the document upload once the user says a new document is needed', () => {
+        const tasks = additionalDocumentTasks(
+          probationVariation('2020-01-01T00:00:00.000Z', { orderParameters: { haveLicence: true } }),
+        )
 
-      expect(curfewDayOfReleaseTask?.state).toBe('NOT_REQUIRED')
+        expect(tasks.find(task => task.name === 'LICENCE_ATTACHMENT')).toEqual(
+          expect.objectContaining({ state: 'REQUIRED', completed: false }),
+        )
+      })
+
+      it('keeps the licence upload when the order has not started yet', () => {
+        const tasks = additionalDocumentTasks(probationVariation('2099-01-01T00:00:00.000Z'))
+
+        expect(tasks.map(task => task.name)).toContain('LICENCE_ATTACHMENT')
+        expect(tasks.map(task => task.name)).not.toContain('ATTACHMENTS_NEW_DOCUMENT')
+      })
+
+      it.each(['PRISON', 'YOUTH_CUSTODY_SERVICE'] as const)(
+        'keeps the licence upload for a %s change to an order that has started',
+        notifyingOrganisation => {
+          const tasks = additionalDocumentTasks(
+            probationVariation('2020-01-01T00:00:00.000Z', {
+              interestedParties: createInterestedParties({ notifyingOrganisation }),
+            }),
+          )
+
+          expect(tasks.map(task => task.name)).toContain('LICENCE_ATTACHMENT')
+        },
+      )
+
+      it('is complete once the user says no new document is needed', () => {
+        const tasks = additionalDocumentTasks(
+          probationVariation('2020-01-01T00:00:00.000Z', { orderParameters: { haveLicence: false } }),
+        )
+
+        expect(tasks.find(task => task.name === 'ATTACHMENTS_NEW_DOCUMENT')?.completed).toBe(true)
+        expect(tasks.find(task => task.name === 'LICENCE_ATTACHMENT')).toEqual(
+          expect.objectContaining({ state: 'NOT_REQUIRED', completed: true }),
+        )
+      })
+
+      it('keeps the licence upload for a new probation order', () => {
+        const tasks = additionalDocumentTasks(probationVariation('2020-01-01T00:00:00.000Z', { type: 'REQUEST' }))
+
+        expect(tasks.map(task => task.name)).toContain('LICENCE_ATTACHMENT')
+      })
     })
   })
 })

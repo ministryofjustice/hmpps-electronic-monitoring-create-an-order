@@ -25,26 +25,6 @@
   <div class="govuk-grid-row">
     <div class="govuk-grid-column-two-thirds">
 
-
-{% set html %}
-  <p class="govuk-notification-banner__heading">
-    {% if order.isSentencingAct and order.status == 'SUBMITTED' %}
-      This order is subject to the Sentencing Act 2026 changes.
-      You are viewing a submitted order.
-    {% elseif order.isSentencingAct %}
-      This order is subject to the Sentencing Act 2026 changes.
-    {% elseif order.status == 'SUBMITTED' %}
-      You are viewing a submitted order.
-    {% endif %}
-  </p>
-{% endset %}
-
-{% if order.isSentencingAct or order.status == 'SUBMITTED' %}
-{{ govukNotificationBanner({
-  html: html
-}) }}
-{% endif %}
-
       {% set heading = 'Electronic Monitoring application form for ' + order.deviceWearer.firstName + ' ' + order.deviceWearer.lastName if (order.status === 'SUBMITTED') or (order.deviceWearer.firstName)  else "Electronic Monitoring application form" %}
 
       {% if isViewOnly %}
@@ -59,6 +39,14 @@
       <h1 class="govuk-heading-l">
         {{ heading }}
       </h1>
+
+      {% if (order.status == 'SUBMITTED' or order.status == 'REJECTED') and createNewOrderVersionEnabled and not canCreateOrderVersion %}
+        <p class="govuk-body">{{ orderChangeBlockedMessage }}</p>
+      {% endif %}
+
+      {% if isOrderRejected %}
+        <p class="govuk-body">This form has been returned. You need to review the reason it has been returned, make any necessary changes, and resubmit it.</p>
+      {% endif %}
       
       {% if not isMostRecentVersion %}
       <p class="govuk-label-s">
@@ -73,19 +61,19 @@
          </div>
         {% elif order.type ==='REVOCATION' %}
          <div id="waste-hint" class="govuk-hint">
-            You are revoking monitoring for the device wearer.
+            You are ending all monitoring because the device wearer has been recalled to prison.
          </div>
          {% elif order.type ==='END_MONITORING' %}
          <div id="waste-hint" class="govuk-hint">
-            You are ending all monitoring for the device wearer.
+            You are ending all monitoring.
          </div>
         {% elif order.type ==='REINSTALL_DEVICE' %}
          <div id="waste-hint" class="govuk-hint">
-            You are requesting monitoring equipment to be reinstalled.
+            You are changing the device wearer's primary address.
          </div>
         {% elif order.type ==='REINSTALL_AT_DIFFERENT_ADDRESS' %}
          <div id="waste-hint" class="govuk-hint">
-           You are requesting monitoring equipment to be installed at an additional address.
+            You are adding a second or third curfew address.
          </div>
         {% endif %}
       {% endif %}
@@ -96,6 +84,12 @@
         {% endset %}
         {{ govukInsetText({
           html: insetHtml
+        }) }}
+      {% endif %}
+
+      {% if order.status == "IN_PROGRESS" and not isViewOnly and not submissionEnabled %}
+        {{ govukNotificationBanner({
+          text: submissionDisabledMessage
         }) }}
       {% endif %}
 
@@ -125,10 +119,15 @@
                   text: "Cannot start yet",
                   classes: "govuk-task-list__status--cannot-start-yet"                
           } %}
+        {% elif section.hasProblem %}
+          {% set allChecked = false %}
+          {% set statusArgs = {
+            html: '<strong class="govuk-tag govuk-tag--red">There is a problem</strong>'
+          } %}
         {% elif section.completed %}
-             {% if not section.checked and not isViewOnly %}
-	       {% if isVariationType %}
-                 {% set statusArgs = {
+          {% if not section.checked and not isViewOnly %}
+	          {% if isVariationType %}
+                {% set statusArgs = {
                    text: "Optional"
                  } %}
                {% else %}
@@ -136,12 +135,12 @@
                    html: '<strong class="govuk-tag">To check</strong>'
                  } %}
                  {% set allChecked = false %}
-	       {% endif %}
-             {% else %}
+	          {% endif %}
+          {% else %}
                {% set statusArgs = { 
                  text: 'Complete'
                } %}
-             {% endif %}
+          {% endif %}
         {% else %}
           {% set allChecked = false %}
           {% set statusArgs = { 
@@ -185,7 +184,7 @@
           <div class="govuk-button-group">
             {{ govukButton({
                 text: "Submit form",
-                disabled: not order.isValid or not allChecked,
+                disabled: not order.isValid or not allChecked or not submissionEnabled,
                 preventDoubleClick: true
             }) }}
             <a href="/order/{{ orderId }}/delete" class="govuk-link">Delete form</a>
@@ -193,16 +192,31 @@
         </form>
       {% endif %}
 
-      {% if order.status == "SUBMITTED" %}
+      {% if order.status == "SUBMITTED" or order.status == "REJECTED" %}
         <div class="govuk-!-margin-top-5">
       <div class="govuk-button-group">
               {% if createNewOrderVersionEnabled %}
+                {% if canCreateOrderVersion %}
                 {{ govukButton({
                   text: "Make changes to this form",
                   id: "make-changes-button",
                   href: "/order/" + order.id + "/edit"
                 }) }}
+                {% else %}
+                {{ govukButton({
+                  text: "Make changes to this form",
+                  id: "make-changes-button",
+                  disabled: true
+                }) }}
+                {% endif %}
               {% endif %}
+        {% if isOrderRejected %}
+          {{ govukButton({
+            text: "View reason for return",
+            href: returnReasonsUrl,
+            classes: "govuk-button--secondary"
+          }) }}
+        {% endif %}
         {% set receiptUrl = "/order/" + orderId + "/version/" + versionId + "/receipt" 
           if versionId else "/order/" + orderId + "/receipt" %}
         {{ govukButton({
@@ -242,21 +256,18 @@
           {% if timelineItems | length %}
             {% set processedTimeLineItems = [] %}
             {% for item in timelineItems %}
-              {% if item.href %}
-                {% set itemHtml %}               
-                 <p> {{ item.text if item.text }} </p>
+              {% set itemHtml %}
+                <p> {{ item.text if item.text }} </p>
+                {% if item.href %}
                   <div class="govuk-!-margin-top-2">
-                    <a href="{{ item.href }}">View submitted form</a>
+                    <a href="{{ item.href }}">View this form</a>
                   </div>
-                {% endset %}
-              {% else %}
-                {% set itemHtml %}              
-                  <p> {{ item.text if item.text }} </p>
+                {% elif item.isCurrentVersion %}
                   <div class="govuk-!-margin-top-2">
                     <p>You are viewing this version of the form</p>
                   </div>
-                {% endset %}
-              {% endif %}
+                {% endif %}
+              {% endset %}
 
               {% set byLineHtml %}
                  {{ item.byline.text}}

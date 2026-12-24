@@ -1,34 +1,32 @@
 import { dataAccess } from '../data'
 import AddressService from './addressService'
-import AlcoholMonitoringService from './alcoholMonitoringService'
-import AttachmentService from './attachmentService'
-import AttendanceMonitoringService from './attendanceMonitoringService'
+import AlcoholMonitoringService from '../routes/monitoring-conditions/alcohol/service'
+import AttachmentService from '../routes/attachments/service'
 import AttendanceMonitoringAddToListService from '../routes/monitoring-conditions/attendance-monitoring/service'
 import AuditService from './auditService'
-import ContactDetailsService from './contactDetailsService'
-import CurfewConditionsService from './curfewConditionsService'
-import CurfewReleaseDateService from './curfewReleaseDateService'
-import CurfewTimetableService from './curfewTimetableService'
-import DeviceWearerResponsibleAdultService from './deviceWearerResponsibleAdultService'
-import DeviceWearerService from './deviceWearerService'
+import ContactDetailsService from '../routes/contact-information/contact-details/service'
+import CurfewConditionsService from '../routes/monitoring-conditions/curfew-conditions/service'
+import CurfewReleaseDateService from '../routes/monitoring-conditions/curfew-release-date/service'
+import CurfewTimetableService from '../routes/monitoring-conditions/curfew-timetable/service'
+import DeviceWearerResponsibleAdultService from '../routes/about-the-device-wearer/responsible-adult/service'
+import DeviceWearerService from '../routes/about-the-device-wearer/device-wearer/service'
 import EnforcementZoneAddToListService from '../routes/monitoring-conditions/enforcement-zone/service'
-import InstallationAndRiskService from './installationAndRiskService'
-import InterestedPartiesService from './interestedPartiesService'
+import InterestedPartiesService from '../routes/contact-information/interested-parties/service'
 import OrderSearchService from './orderSearchService'
 import OrderService from './orderService'
+import ApplicationInsightsTelemetryService from './telemetryService'
 import TaskListService from './taskListService'
-import TrailMonitoringService from './trailMonitoringService'
+import TrailMonitoringService from '../routes/monitoring-conditions/trail/service'
 import VariationService from './variationService'
-import ProbationDeliveryUnitService from './probationDeliveryUnitService'
-import CurfewAdditionalDetailsService from './curfewAdditionalDetailsService'
-import InstallationLocationService from './installationLocationService'
-import InstallationAppointmentService from './installationAppointmentService'
+import ProbationDeliveryUnitService from '../routes/contact-information/probation-delivery-unit/service'
+import CurfewAdditionalDetailsService from '../routes/monitoring-conditions/curfew-additional-details/service'
+import InstallationLocationService from '../routes/monitoring-conditions/installation-location/service'
+import InstallationAppointmentService from '../routes/monitoring-conditions/installation-appointment/service'
 import OrderChecklistService from './orderChecklistService'
 import { createRedisClient } from '../data/redisClient'
 import RedisOrderChecklistStore from '../data/orderChecklistStore/redisOrderChecklistStore'
 import config from '../config'
 import InMemoryOrderChecklistStore from '../data/orderChecklistStore/inMemoryOrderChecklistStore'
-import IsRejectionService from '../routes/is-rejection/service'
 import MonitoringConditionsStoreService from '../routes/monitoring-conditions/monitoringConditionsStoreService'
 import InMemoryStore from '../routes/store/inMemoryStore'
 import MonitoringConditionsUpdateService from '../routes/monitoring-conditions/monitoringConditionsService'
@@ -36,6 +34,7 @@ import RedisStore from '../routes/store/redisStore'
 import RemoveMonitoringTypeService from '../routes/monitoring-conditions/remove-monitoring-type/service'
 import ServiceRequestTypeService from '../routes/variations/serviceRequestTypeService'
 import FmsRequestService from './fmsRequestService'
+import FeatureFlagService from './featureFlagService'
 import DapoService from '../routes/installation-and-risk/dapo/service'
 import OffenceService from '../routes/installation-and-risk/offence/service'
 import UserCohortService from './userCohortService'
@@ -43,21 +42,24 @@ import RedisCacheService from './cache/redisCacheService'
 import { UserCohort } from '../models/UserCohort'
 import InMemorCacheService from './cache/inMemoryCacheService'
 import MappaService from '../routes/installation-and-risk/mappa/service'
-import DetailsOfInstallationService from '../routes/installation-and-risk/details-of-installation/service'
+import RiskAtInstallationStoreService from '../routes/installation-and-risk/riskAtInstallationStoreService'
+import RiskAtInstallationService from '../routes/installation-and-risk/riskAtInstallationService'
 import OffenceOtherInfoService from '../routes/installation-and-risk/offence-other-info/service'
 import InterestedPartiesStoreService from '../routes/interested-parties/interestedPartiesStoreService'
 import UpdateInterestedPartiesService from '../routes/interested-parties/interestedPartiesService'
 import PostcodeService from '../routes/postcode-lookup/postcodeService'
 import SentencingActService from '../routes/sentencing-act-selection/SentencingActService'
 import SectionService from './sectionsService'
+import StatusUpdateService from '../routes/status-updates/service'
 import DeviceWearerSearchResultsService from '../routes/about-the-device-wearer/device-wearer-search-results/service'
+import DeviceWearerStoreService from '../routes/about-the-device-wearer/store/deviceWearerStoreService'
+import DeviceWearerAnswersService from '../routes/about-the-device-wearer/deviceWearerAnswersService'
 
 export const services = () => {
   const { applicationInfo, hmppsAuditClient, cemoApiClient, osDataHubClient } = dataAccess()
 
   const alcoholMonitoringService = new AlcoholMonitoringService(cemoApiClient)
   const attachmentService = new AttachmentService(cemoApiClient)
-  const attendanceMonitoringService = new AttendanceMonitoringService(cemoApiClient)
   const attendanceMonitoringAddToListService = new AttendanceMonitoringAddToListService(cemoApiClient)
   const auditService = new AuditService(hmppsAuditClient)
   const contactDetailsService = new ContactDetailsService(cemoApiClient)
@@ -67,11 +69,11 @@ export const services = () => {
   const addressService = new AddressService(cemoApiClient)
   const deviceWearerResponsibleAdultService = new DeviceWearerResponsibleAdultService(cemoApiClient)
   const deviceWearerService = new DeviceWearerService(cemoApiClient)
-  const installationAndRiskService = new InstallationAndRiskService(cemoApiClient)
   const interestedPartiesService = new InterestedPartiesService(cemoApiClient)
   const zoneAddToListService = new EnforcementZoneAddToListService(cemoApiClient)
   const orderSearchService = new OrderSearchService(cemoApiClient)
   const orderService = new OrderService(cemoApiClient)
+  const telemetryService = new ApplicationInsightsTelemetryService()
   const orderChecklistService = new OrderChecklistService(
     config.redis.enabled ? new RedisOrderChecklistStore(createRedisClient()) : new InMemoryOrderChecklistStore(),
   )
@@ -82,10 +84,8 @@ export const services = () => {
   const curfewAdditionalDetailsService = new CurfewAdditionalDetailsService(cemoApiClient)
   const installationLocationService = new InstallationLocationService(cemoApiClient)
   const installationAppointmentService = new InstallationAppointmentService(cemoApiClient)
-  const isRejectionService = new IsRejectionService(cemoApiClient)
-  const monitoringConditionsStoreService = new MonitoringConditionsStoreService(
-    config.redis.enabled ? new RedisStore(createRedisClient()) : new InMemoryStore(),
-  )
+  const store = config.redis.enabled ? new RedisStore(createRedisClient()) : new InMemoryStore()
+  const monitoringConditionsStoreService = new MonitoringConditionsStoreService(store)
   const monitoringConditionsUpdateService = new MonitoringConditionsUpdateService(cemoApiClient)
   const removeMonitoringTypeService = new RemoveMonitoringTypeService(cemoApiClient)
   const serviceRequestTypeService = new ServiceRequestTypeService(cemoApiClient)
@@ -94,14 +94,20 @@ export const services = () => {
   const offenceOtherInfoService = new OffenceOtherInfoService(cemoApiClient)
 
   const mappaService = new MappaService(cemoApiClient)
-  const detailsOfInstallationService = new DetailsOfInstallationService(cemoApiClient)
+  const riskAtInstallationService = new RiskAtInstallationService(
+    new RiskAtInstallationStoreService(store),
+    cemoApiClient,
+  )
   const sentencingActService = new SentencingActService(cemoApiClient)
 
-  const interestedPartiesStoreService = new InterestedPartiesStoreService(
-    config.redis.enabled ? new RedisStore(createRedisClient()) : new InMemoryStore(),
-  )
+  const interestedPartiesStoreService = new InterestedPartiesStoreService(store)
 
   const updateInterestedPartiesService = new UpdateInterestedPartiesService(cemoApiClient)
+
+  const deviceWearerAnswersService = new DeviceWearerAnswersService(
+    new DeviceWearerStoreService(config.redis.enabled ? new RedisStore(createRedisClient()) : new InMemoryStore()),
+    cemoApiClient,
+  )
 
   const postcodeService = new PostcodeService(osDataHubClient)
 
@@ -116,11 +122,13 @@ export const services = () => {
   const deviceWearerSearchResultsService = new DeviceWearerSearchResultsService(cemoApiClient)
 
   const fmsRequestService = new FmsRequestService(cemoApiClient)
+  const featureFlagService = new FeatureFlagService(config.apis.flipt)
+  const statusUpdateService = new StatusUpdateService(cemoApiClient)
   return {
+    featureFlagService,
     alcoholMonitoringService,
     applicationInfo,
     attachmentService,
-    attendanceMonitoringService,
     attendanceMonitoringAddToListService,
     auditService,
     contactDetailsService,
@@ -131,10 +139,10 @@ export const services = () => {
     addressService,
     deviceWearerResponsibleAdultService,
     deviceWearerService,
-    installationAndRiskService,
     interestedPartiesService,
     orderSearchService,
     orderService,
+    telemetryService,
     taskListService,
     trailMonitoringService,
     variationService,
@@ -143,7 +151,6 @@ export const services = () => {
     installationLocationService,
     installationAppointmentService,
     orderChecklistService,
-    isRejectionService,
     monitoringConditionsStoreService,
     monitoringConditionsUpdateService,
     removeMonitoringTypeService,
@@ -154,13 +161,15 @@ export const services = () => {
     offenceOtherInfoService,
     userCohortService,
     mappaService,
-    detailsOfInstallationService,
+    riskAtInstallationService,
     interestedPartiesStoreService,
     updateInterestedPartiesService,
     postcodeService,
     sectionService,
     sentencingActService,
     deviceWearerSearchResultsService,
+    deviceWearerAnswersService,
+    statusUpdateService,
   }
 }
 
@@ -178,14 +187,13 @@ export {
   DeviceWearerResponsibleAdultService,
   DeviceWearerService,
   EnforcementZoneAddToListService,
-  InstallationAndRiskService,
   OrderSearchService,
   OrderService,
+  ApplicationInsightsTelemetryService,
   TrailMonitoringService,
   ProbationDeliveryUnitService,
   InstallationLocationService,
   OrderChecklistService,
-  IsRejectionService,
   MonitoringConditionsStoreService,
   MonitoringConditionsUpdateService,
   RemoveMonitoringTypeService,
@@ -198,4 +206,5 @@ export {
   MappaService,
   SectionService as SectionsService,
   SentencingActService,
+  StatusUpdateService,
 }

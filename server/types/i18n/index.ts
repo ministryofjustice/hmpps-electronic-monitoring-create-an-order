@@ -26,9 +26,8 @@ import TrailMonitoringPageContent from './pages/trailMonitoring'
 import UploadDocumentPageContent from './pages/uploadDocument'
 import VariationDetailsPageContent from './pages/variationDetails'
 import ReferenceData from './reference'
-import IsRejectionPageContent from './pages/isRejection'
 import ServiceRequestTypePageContent from './pages/serviceRequestType'
-import HaveCourtOrderPageContent from './pages/haveCourtOrder'
+import NewDocumentPageContent from './pages/newDocument'
 import DapoContent from './pages/dapo'
 import OffenceContent from './pages/offence'
 import MappaPageContent from './pages/mappa'
@@ -46,6 +45,7 @@ import IsAddressChangePageContent from './pages/isAddressChange'
 import AddressListContent from './pages/addressList'
 import ManualAddressPageContent from './pages/manualAddress'
 import SetSentencingActPageContent from './pages/setSentencingAct'
+import CheckRiskPageContent from './pages/checkRisk'
 
 type I18n = {
   pages: {
@@ -65,7 +65,7 @@ type I18n = {
     exclusionZone: EnforcementZonePageContent
     restrictionZone: EnforcementZonePageContent
     havePhoto: HavePhotoPageContent
-    haveCourtOrder: HaveCourtOrderPageContent
+    newDocument: NewDocumentPageContent
     identityNumbers: IdentityNumbersPageContent
     installationAddress: AddressPageContent
     installationAndRisk: InstallationAndRiskPageContent
@@ -82,10 +82,9 @@ type I18n = {
     tertiaryAddress: AddressPageContent
     trailMonitoring: TrailMonitoringPageContent
     uploadLicense: UploadDocumentPageContent
+    uploadRevocationPaperwork: UploadDocumentPageContent
     uploadPhotoId: UploadDocumentPageContent
-    uploadCourtOrder: UploadDocumentPageContent
     variationDetails: VariationDetailsPageContent
-    isRejection: IsRejectionPageContent
     setSentencingAct: SetSentencingActPageContent
     serviceRequestType: ServiceRequestTypePageContent
     dapo: DapoContent
@@ -93,6 +92,7 @@ type I18n = {
     mappa: MappaPageContent
     offenceOtherInformation: OffenceOtherInformationPageContent
     isMappa: IsMappaPageContent
+    checkRisk: CheckRiskPageContent
     offenceList: OffenceListPageContent
     dapoClauseList: DapoClauseListPageConent
     notifyingOrganisation: NotifyingOrganisationPageContent

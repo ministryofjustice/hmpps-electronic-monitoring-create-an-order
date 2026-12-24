@@ -11,8 +11,20 @@ const OrderListInformationModel = z.object({
   notifyingOrganisation: z.string().nullable().optional(),
   lastUpdatedBy: z.string().nullable().optional(),
   lastUpdatedDateTime: z.string().datetime({ offset: true }).nullable().optional(),
+  monitoringConditions: z
+    .object({
+      startDate: z.string().datetime({ offset: true }).or(z.literal('')).nullable().optional(),
+    })
+    .nullable()
+    .optional(),
 })
 
 export type OrderListInformation = z.infer<typeof OrderListInformationModel>
 export default OrderListInformationModel
-export const OrderListInformationList = z.array(OrderListInformationModel)
+export const OrderListInformationPageModel = z.object({
+  content: z.array(OrderListInformationModel),
+  page: z.number().int().nonnegative(),
+  size: z.number().int().positive(),
+  hasNext: z.boolean(),
+})
+export type OrderListInformationPage = z.infer<typeof OrderListInformationPageModel>

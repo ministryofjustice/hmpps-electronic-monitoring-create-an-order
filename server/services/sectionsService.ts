@@ -1,8 +1,13 @@
 import { Order, OrderStatusEnum, OrderTypeEnum } from '../models/Order'
-import isVariationType from '../utils/isVariationType'
-import { isNotNullOrEmptyString } from '../utils/utils'
+import isVariationType from '../utils/order/isVariationType'
+import { isStartDateInPast } from '../utils/order/orderStartDate'
 import OrderChecklistService from './orderChecklistService'
 import TaskListService, { canBeCompleted, Task } from './taskListService'
+import hasOptionalVariationSectionIsHOCourt from '../utils/order/optionalVariationSections'
+import { isNotNullOrEmptyString } from '../utils/values'
+import getIneligibleMonitoringConditionsErrors from '../utils/order/ineligibleMonitoringConditions'
+import { Cohort } from '../models/UserCohort'
+import paths from '../constants/paths'
 
 export const SECTIONS = {
   interestedParties: 'ABOUT_THE_NOTIFYING_AND_RESPONSIBLE_ORGANISATIONS',
@@ -13,6 +18,8 @@ export const SECTIONS = {
   variationDetails: 'ABOUT_THE_CHANGES_IN_THIS_VERSION_OF_THE_FORM',
 } as const
 
+export const OPTIONAL_VARIATION_SECTIONS: SectionName[] = ['RISK_INFORMATION', 'ADDITIONAL_DOCUMENTS']
+
 export type SectionName = (typeof SECTIONS)[keyof typeof SECTIONS]
 
 export type TaskSection = {
@@ -21,6 +28,7 @@ export type TaskSection = {
   path: string
   isReady: boolean
   checked: boolean
+  hasProblem: boolean
 }
 
 export default class SectionService {
@@ -50,23 +58,28 @@ export default class SectionService {
     return !nextSectionCompleted && orderStatusValid && isNewOrderOrVariation
   }
 
-  async getSectionsForOrder(order: Order, version?: string): Promise<TaskSection[]> {
-    const sections = this.getRelevantSections(order)
-    const tasks = this.taskListService.getTasks(order)
+  async getSectionsForOrder(
+    order: Order,
+    version?: string,
+    isNewOrderVariation?: boolean,
+    cohort?: Cohort,
+  ): Promise<TaskSection[]> {
+    const sections = this.getRelevantSections(order, isNewOrderVariation)
+    const tasks = this.taskListService.getTasks(order, cohort)
 
     const checkList = await this.checkListService.getChecklist(`${order.id}-${order.versionId}`)
     return sections.map(section => this.getDetailsForSection(section, tasks, order, checkList, version))
   }
 
-  private getRelevantSections(order: Order): SectionName[] {
+  private getRelevantSections(order: Order, isNewOrderVariation?: boolean): SectionName[] {
     let sections: SectionName[] = [
       SECTIONS.aboutTheDeviceWearer,
-      SECTIONS.riskInformation,
       SECTIONS.electronicMonitoringCondition,
+      SECTIONS.riskInformation,
       SECTIONS.additionalDocuments,
     ]
 
-    if (this.shouldShowInterestedParties(order)) {
+    if (!isNewOrderVariation && this.shouldShowInterestedParties(order)) {
       sections = [SECTIONS.interestedParties, ...sections]
     }
 
@@ -86,11 +99,16 @@ export default class SectionService {
   ): TaskSection {
     const sectionTasks = tasks.filter(task => task.section === sectionName)
 
+    const optionalVariationSection = this.isOptionalVariationSection(sectionName, order)
     const completed = this.isSectionComplete(sectionTasks, order, sectionName)
 
     let path: string
 
-    if (completed) {
+    const allTasksCompleted = sectionTasks.every(task => (canBeCompleted(task) ? task.completed : true))
+
+    if (optionalVariationSection && !allTasksCompleted) {
+      path = this.taskListService.getNextTaskPath(sectionTasks.slice(0, 1), order.id, versionId)
+    } else if (completed) {
       path = this.taskListService.getCheckYourAnswersPathForSection(sectionTasks).replace(':orderId', order.id)
       if (versionId) {
         path = path.replace(`order/${order.id}`, `order/${order.id}/version/${versionId}`)
@@ -99,16 +117,28 @@ export default class SectionService {
       path = this.taskListService.getNextTaskPath(sectionTasks, order.id, versionId)
     }
 
+    const hasProblem =
+      sectionName === SECTIONS.electronicMonitoringCondition &&
+      getIneligibleMonitoringConditionsErrors(order).length > 0
+
+    if (hasProblem && order.status === 'IN_PROGRESS') {
+      path = paths.MONITORING_CONDITIONS.ORDER_TYPE_DESCRIPTION.TYPES_OF_MONITORING_NEEDED.replace(':orderId', order.id)
+    }
     return {
       name: sectionName,
       completed,
       checked: checkList[sectionName],
+      hasProblem,
       path,
       isReady: this.isSectionReady(sectionName, tasks, order),
     }
   }
 
   private isSectionComplete(tasks: Task[], order: Order, section: SectionName): boolean {
+    if (this.isOptionalVariationSection(section, order)) {
+      return true
+    }
+
     const tasksCompleted = tasks.every(task => (canBeCompleted(task) ? task.completed : true))
 
     if (section === SECTIONS.electronicMonitoringCondition) {
@@ -124,6 +154,10 @@ export default class SectionService {
     return tasksCompleted
   }
 
+  private isOptionalVariationSection(section: SectionName, order: Order): boolean {
+    return OPTIONAL_VARIATION_SECTIONS.includes(section) && hasOptionalVariationSectionIsHOCourt(order)
+  }
+
   private isSectionReady(section: SectionName, tasks: Task[], order: Order): boolean {
     if (section === SECTIONS.electronicMonitoringCondition) {
       const deviceWearerTasks = tasks.filter(task => task.section === 'ABOUT_THE_DEVICE_WEARER')
@@ -133,11 +167,6 @@ export default class SectionService {
   }
 
   private shouldShowInterestedParties(order: Order): boolean {
-    const startDate = order.monitoringConditions?.startDate
-      ? new Date(order.monitoringConditions?.startDate)
-      : new Date(2040, 0, 0)
-    const startDateIsInFuture = startDate >= new Date()
-
     // Return early for disallowed organisation
     if (order.interestedParties?.notifyingOrganisation === 'HOME_OFFICE') {
       return false
@@ -159,7 +188,7 @@ export default class SectionService {
     }
 
     // Past start date blocks the flow
-    if (startDateIsInFuture) {
+    if (!isStartDateInPast(order)) {
       return true
     }
 

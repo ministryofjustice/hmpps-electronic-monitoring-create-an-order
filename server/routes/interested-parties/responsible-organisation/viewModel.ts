@@ -1,16 +1,16 @@
 import { InterestedParties } from '../model'
 import { ValidationResult } from '../../../models/Validation'
 import { ViewModel } from '../../../models/view-models/utils'
-import { getError } from '../../../utils/utils'
-import { createGovukErrorSummary } from '../../../utils/errors'
-import isOrderDataDictionarySameOrAbove from '../../../utils/dataDictionaryVersionComparer'
+import { createGovukErrorSummary } from '../../../utils/validation/errors'
+import isOrderDataDictionarySameOrAbove from '../../../utils/order/dataDictionaryVersionComparer'
 import { Order } from '../../../models/Order'
 import { ResponsibleOrganisationInput } from './formModel'
 import { getResponsibleOrganisationRegion } from './utils'
+import { getError } from '../../../utils/validation/errorMessages'
 
 type responsibleOrganisationViewModel = ViewModel<
   Pick<InterestedParties, 'responsibleOrganisation' | 'responsibleOrganisationRegion' | 'responsibleOrganisationEmail'>
-> & { DDv5: boolean }
+> & { DDv5: boolean; cohort?: string }
 
 const construct = (
   data: InterestedParties,

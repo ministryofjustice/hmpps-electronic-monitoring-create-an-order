@@ -7,8 +7,134 @@ import fillInTagAtSourceWith from '../../../utils/scenario-flows/tag-at-source.c
 import TypesOfMonitoringNeededPage from '../../../e2e/order/monitoring-conditions/order-type-description/types-of-monitoring-needed/TypesOfMonitoringNeededPage'
 import createNewOrder from '../../../utils/scenario-flows/create-new-order.cy'
 import fillInInterestedPartiesWith from '../../../utils/scenario-flows/interested-parties.cy'
+import { fillInGeneralOrderDetailsWith } from '../../../utils/scenario-flows/general-order-details'
+import { stubGetPersonByPrisonNumber } from '../../../mockApis/corePersonRecord'
+import { stubGetLicenceById, stubGetLicenceSummaryByPrisonNumber } from '../../../mockApis/cvl'
+import fillInAboutTheDeviceWearer from '../../../utils/scenario-flows/about-the-device-wearer-flow.cy'
+import DeviceWearerCheckYourAnswersPage from '../../../pages/order/about-the-device-wearer/check-your-answers'
+import fillInOrderTypeDescriptionsWith from '../../../utils/scenario-flows/orderTypeDescription'
+import mockLicenceResponse from './mock-cvl-licence-response.json'
 
 context('Order type descriptions', () => {
+  const mockCprResponse = {
+    firstName: 'URHREEDE',
+    middleNames: 'ANGELLE SHANIR',
+    lastName: 'BOBBIQUA',
+    dateOfBirth: '1974-05-08',
+    disability: null,
+    interestToImmigration: null,
+    title: {
+      code: null,
+      description: null,
+    },
+    sex: {
+      code: 'M',
+      description: 'Male',
+    },
+    sexualOrientation: {
+      code: null,
+      description: null,
+    },
+    religion: {
+      code: 'RAST',
+      description: 'Rastafari',
+    },
+    ethnicity: {
+      code: 'M9',
+      description: 'Mixed : Any other background',
+    },
+    aliases: [
+      {
+        firstName: 'DYFREIICO',
+        lastName: 'JODERLY',
+        middleNames: null,
+        title: {
+          code: null,
+          description: null,
+        },
+        sex: {
+          code: 'M',
+          description: 'Male',
+        },
+      },
+    ],
+    nationalities: [
+      {
+        code: 'BRIT',
+        description: 'British',
+      },
+    ],
+    addresses: [
+      {
+        cprAddressId: '0a314d09-99f7-4bea-979e-f67f3315269a',
+        noFixedAbode: false,
+        startDate: '2012-03-01',
+        startDateTime: '2012-03-01T00:00:00',
+        endDate: null,
+        endDateTime: null,
+        postcode: 'X27 8OS',
+        subBuildingName: null,
+        buildingName: null,
+        buildingNumber: '20',
+        thoroughfareName: null,
+        dependentLocality: null,
+        postTown: 'SomeWhere',
+        county: 'SomeCounty',
+        country: null,
+        countryCode: null,
+        uprn: null,
+        status: {
+          code: 'M',
+          description: null,
+        },
+        comment: null,
+        typeVerified: null,
+        usages: [],
+        contacts: [
+          {
+            type: {
+              code: 'MOBILE',
+              description: null,
+            },
+            value: '07403825555',
+          },
+        ],
+      },
+    ],
+    identifiers: {
+      crns: ['B123435'],
+      prisonNumbers: ['A1234BC'],
+      defendantIds: [],
+      cids: [],
+      pncs: ['1991/0078050W'],
+      cros: ['078050/91E'],
+      nationalInsuranceNumbers: [],
+      driverLicenseNumbers: [],
+      arrestSummonsNumbers: [],
+      otherIdentifiers: [],
+    },
+  }
+
+  const mockLicenceSummaryResponse = [
+    {
+      id: 1,
+      kind: 'CRD',
+      licenceType: 'AP',
+      policyVersion: 'V4_0',
+      version: '1.0',
+      statusCode: 'ACTIVE',
+      prisonNumber: 'A1234BC',
+      bookingId: 1239469,
+      crn: 'CRN123456',
+      approvedByUsername: 'TEST_USER',
+      approvedDateTime: '2026-09-16T16:12:43',
+      createdByUsername: 'TEST_USER',
+      createdDateTime: '2026-09-16T16:03:14',
+      updatedByUsername: 'TEST_USER',
+      updatedDateTime: '2026-09-18T16:09:34',
+      isInPssPeriod: false,
+    },
+  ]
   const currentDate = new Date()
   const deviceWearerDetails = {
     ...createFakeAdultDeviceWearer(),
@@ -24,12 +150,6 @@ context('Order type descriptions', () => {
     hasAnotherAddress: 'No',
   }
 
-  const installationAndRisk = {
-    offence: 'Sexual offences',
-    possibleRisk: 'Sex offender',
-    riskCategory: 'Children under the age of 18 are living at the property',
-    riskDetails: 'No risk',
-  }
   let orderSummaryPage: OrderSummaryPage
 
   const trailMonitoringOrder = {
@@ -77,11 +197,14 @@ context('Order type descriptions', () => {
     }
 
     const page = Page.verifyOnPage(MonitoringConditionsCheckYourAnswersPage, 'Check your answer')
+    const expectedOrderTypes = { License: 'Post Release', 'Court order': 'Community' }
     const expectedOrderType =
-      monitoringOrderTypeDescription.orderType === 'Release from prison'
-        ? 'Post Release'
-        : monitoringOrderTypeDescription.orderType
-    verifyValueInCheckYourAnswerPage(page, 'What is the order type?', expectedOrderType)
+      expectedOrderTypes[monitoringOrderTypeDescription.orderType] ?? monitoringOrderTypeDescription.orderType
+    verifyValueInCheckYourAnswerPage(
+      page,
+      'What type of order includes electronic monitoring as a condition?',
+      expectedOrderType,
+    )
 
     verifyValueInCheckYourAnswerPage(
       page,
@@ -165,11 +288,10 @@ context('Order type descriptions', () => {
       monitoringCondition: 'Trail monitoring',
     }
 
-    orderSummaryPage.fillInGeneralOrderDetailsWith({
+    fillInGeneralOrderDetailsWith({
       deviceWearerDetails,
       interestedParties,
       primaryAddressDetails,
-      installationAndRisk,
       monitoringOrderTypeDescription,
       newDeviceWearerFlow: true,
     })
@@ -199,11 +321,10 @@ context('Order type descriptions', () => {
       monitoringCondition: 'Trail monitoring',
     }
 
-    orderSummaryPage.fillInGeneralOrderDetailsWith({
+    fillInGeneralOrderDetailsWith({
       deviceWearerDetails,
       interestedParties,
       primaryAddressDetails,
-      installationAndRisk,
       monitoringOrderTypeDescription,
       newDeviceWearerFlow: true,
     })
@@ -232,11 +353,10 @@ context('Order type descriptions', () => {
       monitoringCondition: 'Trail monitoring',
     }
 
-    orderSummaryPage.fillInGeneralOrderDetailsWith({
+    fillInGeneralOrderDetailsWith({
       deviceWearerDetails,
       interestedParties,
       primaryAddressDetails,
-      installationAndRisk,
       monitoringOrderTypeDescription,
       newDeviceWearerFlow: true,
     })
@@ -266,11 +386,10 @@ context('Order type descriptions', () => {
       monitoringCondition: 'Trail monitoring',
     }
 
-    orderSummaryPage.fillInGeneralOrderDetailsWith({
+    fillInGeneralOrderDetailsWith({
       deviceWearerDetails,
       interestedParties,
       primaryAddressDetails,
-      installationAndRisk,
       monitoringOrderTypeDescription,
       newDeviceWearerFlow: true,
     })
@@ -312,8 +431,7 @@ context('Order type descriptions', () => {
     })
 
     const monitoringOrderTypeDescription = {
-      // commented out due to ELM-4526
-      // orderType: 'Release from prison',
+      orderType: 'License',
       sentenceType: 'Standard Determinate Sentence',
       hdc: 'No',
       prarr: 'Yes',
@@ -322,11 +440,10 @@ context('Order type descriptions', () => {
       dapolMissedInError: 'Yes',
     }
 
-    orderSummaryPage.fillInGeneralOrderDetailsWith({
+    fillInGeneralOrderDetailsWith({
       deviceWearerDetails,
       interestedParties,
       primaryAddressDetails,
-      installationAndRisk,
       monitoringOrderTypeDescription,
       probationDeliveryUnit,
       newDeviceWearerFlow: true,
@@ -334,42 +451,104 @@ context('Order type descriptions', () => {
     verifyResult({ monitoringOrderTypeDescription })
   })
 
-  // Order type communities disabled ELM-4495 skipping test until the option is enabled again
-  it.skip('Notification org is Probation, ordertype community, sentence Section SDS, Pilot DAPOL, HDC no', () => {
-    const interestedParties = createFakeInterestedParties('Probation service', 'Home Office', null, null)
+  it('Notification org is Probation, order type Court order, sentence Section SDS, Pilot DAPOL, HDC no', () => {
+    cy.task('stubSignIn', {
+      name: 'Cemor Stubs',
+      roles: ['ROLE_EM_CEMO__CREATE_ORDER', 'PROBATION'],
+    })
+
+    const interestedParties = createFakeInterestedParties(
+      'Probation service',
+      'Probation',
+      null,
+      'Kent, Surrey & Sussex',
+    )
+
+    createNewOrder({
+      notifyingOrganisation: interestedParties,
+    })
+
+    orderSummaryPage = Page.verifyOnPage(OrderSummaryPage)
+
+    const probationDeliveryUnit = {
+      unit: 'Surrey',
+    }
+
+    orderSummaryPage.interestedPartiesTask.click()
+    fillInInterestedPartiesWith({
+      responsibleOfficer: interestedParties.responsibleOfficer,
+      responsibleOrganisation: {
+        responsibleOrganisation: interestedParties.responsibleOrganisation,
+        probationRegion: interestedParties.responsibleOrganisationRegion,
+      },
+      pdu: probationDeliveryUnit.unit,
+      continueOnCya: true,
+    })
+
     const monitoringOrderTypeDescription = {
-      orderType: 'Community',
-      sentenceType: 'Youth Rehabilitation Order (YRO)',
-      issp: 'Yes',
+      orderType: 'Court order',
+      sentenceType: 'Supervision Default Order',
       monitoringCondition: 'Trail monitoring',
     }
 
-    orderSummaryPage.fillInGeneralOrderDetailsWith({
+    fillInGeneralOrderDetailsWith({
       deviceWearerDetails,
       interestedParties,
       primaryAddressDetails,
-      installationAndRisk,
       monitoringOrderTypeDescription,
+      probationDeliveryUnit,
+      newDeviceWearerFlow: true,
     })
 
     verifyResult({ monitoringOrderTypeDescription })
   })
 
-  // Order type communities disabled ELM-4495 skipping test until the option is enabled again
-  it.skip('Notification org is Probation, ordertype community, sentence Section SDS, Pilot DAPOL, HDC no', () => {
-    const interestedParties = createFakeInterestedParties('Probation service', 'Home Office', null, null)
+  it('Notification org is Probation, order type Court order, sentence Section SDS, Pilot DAPOL, HDC no', () => {
+    cy.task('stubSignIn', {
+      name: 'Cemor Stubs',
+      roles: ['ROLE_EM_CEMO__CREATE_ORDER', 'PROBATION'],
+    })
+
+    const interestedParties = createFakeInterestedParties(
+      'Probation service',
+      'Probation',
+      null,
+      'Kent, Surrey & Sussex',
+    )
+
+    createNewOrder({
+      notifyingOrganisation: interestedParties,
+    })
+
+    orderSummaryPage = Page.verifyOnPage(OrderSummaryPage)
+
+    const probationDeliveryUnit = {
+      unit: 'Surrey',
+    }
+
+    orderSummaryPage.interestedPartiesTask.click()
+    fillInInterestedPartiesWith({
+      responsibleOfficer: interestedParties.responsibleOfficer,
+      responsibleOrganisation: {
+        responsibleOrganisation: interestedParties.responsibleOrganisation,
+        probationRegion: interestedParties.responsibleOrganisationRegion,
+      },
+      pdu: probationDeliveryUnit.unit,
+      continueOnCya: true,
+    })
+
     const monitoringOrderTypeDescription = {
-      orderType: 'Community',
+      orderType: 'Court order',
       sentenceType: 'Suspended Sentence',
       monitoringCondition: 'Trail monitoring',
     }
 
-    orderSummaryPage.fillInGeneralOrderDetailsWith({
+    fillInGeneralOrderDetailsWith({
       deviceWearerDetails,
       interestedParties,
       primaryAddressDetails,
-      installationAndRisk,
       monitoringOrderTypeDescription,
+      newDeviceWearerFlow: true,
     })
     verifyResult({ monitoringOrderTypeDescription })
   })
@@ -395,7 +574,7 @@ context('Order type descriptions', () => {
     }
 
     const installationAppointment = {
-      placeName: 'mock prison',
+      placeName: 'Sudbury Prison',
       appointmentDate: new Date(new Date(Date.now() + 1000 * 60 * 60 * 24 * 15).setHours(13, 0, 0, 0)),
     }
 
@@ -410,11 +589,10 @@ context('Order type descriptions', () => {
       deviceType: 'A fitted GPS tag',
     }
 
-    orderSummaryPage.fillInGeneralOrderDetailsWith({
+    fillInGeneralOrderDetailsWith({
       deviceWearerDetails,
       interestedParties,
       primaryAddressDetails,
-      installationAndRisk,
       monitoringOrderTypeDescription,
       newDeviceWearerFlow: true,
     })
@@ -449,19 +627,85 @@ context('Order type descriptions', () => {
     orderSummaryPage.aboutTheDeviceWearerTask.click()
 
     const monitoringOrderTypeDescription = {
-      // commented out due to ELM-4526
-      // orderType: 'Bail',
       monitoringCondition: 'Trail monitoring',
     }
 
-    orderSummaryPage.fillInGeneralOrderDetailsWith({
+    fillInGeneralOrderDetailsWith({
       deviceWearerDetails,
       interestedParties,
       primaryAddressDetails,
-      installationAndRisk,
       monitoringOrderTypeDescription,
       newDeviceWearerFlow: true,
     })
     verifyResult({ monitoringOrderTypeDescription })
+  })
+
+  it('Notification org is prison, licence exists and should show the licence check page', () => {
+    cy.task('stubSignIn', {
+      name: 'Cemor Stubs',
+      roles: ['ROLE_EM_CEMO__CREATE_ORDER', 'PRISON_USER', 'ROLE_PRISON'],
+    })
+
+    stubGetPersonByPrisonNumber({
+      httpStatus: 200,
+      body: mockCprResponse,
+      searchId: 'A1234BC',
+    })
+
+    stubGetLicenceSummaryByPrisonNumber({
+      httpStatus: 200,
+      body: mockLicenceSummaryResponse,
+      searchId: 'A1234BC',
+    })
+
+    stubGetLicenceById({
+      httpStatus: 200,
+      body: mockLicenceResponse,
+      searchId: '1',
+    })
+
+    const interestedParties = createFakeInterestedParties('Prison', 'Probation', undefined, 'North West')
+    createNewOrder({
+      notifyingOrganisation: interestedParties,
+    })
+
+    orderSummaryPage = Page.verifyOnPage(OrderSummaryPage)
+
+    orderSummaryPage.aboutTheDeviceWearerTask.click()
+
+    const partiDeviceWearerDetails = {
+      nomisId: 'A1234BC',
+      genderIdentity: 'Male',
+      is18: true,
+      disabilities: 'The device wearer does not have any of the disabilities or health conditions listed',
+      otherDisability: null,
+      interpreterRequired: false,
+      language: '',
+      hideContactNumberPage: false,
+      hasFixedAddress: 'Yes',
+    }
+    fillInAboutTheDeviceWearer({
+      deviceWearerDetails: partiDeviceWearerDetails,
+      notifyingOrganisation: 'Prison',
+      primaryAddressDetails: {
+        addressLine1: '20',
+        addressLine2: 'Somewhere',
+        addressLine3: 'Somecounty',
+        postcode: 'X27 8OS',
+      },
+      loadFromCPR: true,
+    })
+
+    const cyaPage = Page.verifyOnPage(DeviceWearerCheckYourAnswersPage, 'Check your answer')
+    cyaPage.saveAndReturnButton.click()
+
+    const monitoringOrderTypeDescription = {
+      sentenceType: 'Extended Determinate Sentence',
+      prarr: 'Yes',
+      cvlCheck: true,
+    }
+
+    fillInOrderTypeDescriptionsWith(monitoringOrderTypeDescription)
+    // verifyResult({ monitoringOrderTypeDescription })
   })
 })

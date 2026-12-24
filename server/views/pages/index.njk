@@ -23,8 +23,8 @@
   {% set draftActive = true %}
   {% include "./formsNav.njk" %}
 
-{% if isPrisonOrYouthUser %}
-  <form method="get" action="/" novalidate class="govuk-!-margin-bottom-6">
+{% if showViewFilter %}
+  <form method="get" action="/drafts" novalidate class="govuk-!-margin-bottom-6">
   <div class="moj-action-bar__filter">
     {{ govukSelect({
       id: "view",
@@ -41,7 +41,8 @@
     {{ govukButton({
       text: "Filter",
       classes: "govuk-button--secondary"
-    }) }}
+    }) }}   
+
   </div>
 </form>
   

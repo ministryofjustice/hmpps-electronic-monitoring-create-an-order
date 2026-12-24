@@ -3,7 +3,7 @@ import SentenceTypeController from './controller'
 import { createMockRequest, createMockResponse } from '../../../../test/mocks/mockExpress'
 import MonitoringConditionsStoreService from '../monitoringConditionsStoreService'
 import { MonitoringConditions } from '../model'
-import { getMockOrder } from '../../../../test/mocks/mockOrder'
+import { createInterestedParties, getMockOrder } from '../../../../test/mocks/mockOrder'
 import { Order } from '../../../models/Order'
 import paths from '../../../constants/paths'
 import InMemoryMonitoringConditionsStore from '../../store/inMemoryStore'
@@ -117,6 +117,36 @@ describe('SentenceTypeController', () => {
           sentenceTypeQuestions: expect.arrayContaining([
             expect.objectContaining({ value: 'STANDARD_DETERMINATE_SENTENCE' }),
           ]),
+        }),
+      )
+    })
+
+    it('should not include the YRO option for a probation community order', async () => {
+      mockOrder.interestedParties = createInterestedParties({ notifyingOrganisation: 'PROBATION' })
+      mockMonitoringConditionsStoreService.getMonitoringConditions.mockResolvedValue({ orderType: 'COMMUNITY' })
+
+      const controller = new SentenceTypeController(mockMonitoringConditionsStoreService, mockService)
+      await controller.view(req, res, next)
+
+      expect(res.render).toHaveBeenCalledWith(
+        expect.anything(),
+        expect.objectContaining({
+          sentenceTypeQuestions: expect.not.arrayContaining([expect.objectContaining({ value: 'COMMUNITY_YRO' })]),
+        }),
+      )
+    })
+
+    it('should include the YRO option for a non-probation community order', async () => {
+      mockOrder.interestedParties = createInterestedParties({ notifyingOrganisation: 'YOUTH_COURT' })
+      mockMonitoringConditionsStoreService.getMonitoringConditions.mockResolvedValue({ orderType: 'COMMUNITY' })
+
+      const controller = new SentenceTypeController(mockMonitoringConditionsStoreService, mockService)
+      await controller.view(req, res, next)
+
+      expect(res.render).toHaveBeenCalledWith(
+        expect.anything(),
+        expect.objectContaining({
+          sentenceTypeQuestions: expect.arrayContaining([expect.objectContaining({ value: 'COMMUNITY_YRO' })]),
         }),
       )
     })

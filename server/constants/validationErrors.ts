@@ -3,6 +3,7 @@ interface ValidationErrors {
     licenceRequired: string
     photoIdentityRequired: string
     haveFileRequired: string
+    newDocumentRequired: string
   }
   address: {
     addressLine1Required: string
@@ -56,6 +57,8 @@ interface ValidationErrors {
     addressLine1Required: string
     addressLine3Required: string
     postcodeRequired: string
+    startTimeInvalid: string
+    endTimeInvalid: string
     addAnotherRequired: string
   }
   contactInformation: {
@@ -113,6 +116,7 @@ interface ValidationErrors {
   }
   installationAppointment: {
     placeNameRequired: string
+    placeNameInvalidPrison: string
     appointmentDate: DateTimeErrorMessages
     appointmentTimeDetailsRequired: string
     appointmentTimeDetailsTooLong: string
@@ -120,8 +124,10 @@ interface ValidationErrors {
   installationAndRisk: {
     offenceRequired: string
     possibleRiskRequired: string
+    riskCategoryRequired: string
     riskDetailsRequired: string
     riskDetailsTooLong: string
+    hasOtherRisksRequired: string
     genderRiskDetailsRequired: string
     genderRiskDetailsTooLong: string
     offenceAdditionalDetailsTooLong: string
@@ -129,12 +135,12 @@ interface ValidationErrors {
   isMappa: {
     required: string
   }
+  checkRisk: {
+    required: string
+  }
   mappa: {
     levelRequired: string
     categoryRequired: string
-  }
-  isRejection: {
-    isRejectionRequired: string
   }
   serviceRequestType: {
     serviceRequestTypeRequired: string
@@ -254,6 +260,7 @@ const validationErrors: ValidationErrors = {
     licenceRequired: 'Upload a licence or court document',
     photoIdentityRequired: 'Select the photo identification document',
     haveFileRequired: 'Select Yes if you have a document to upload',
+    newDocumentRequired: 'Select Yes if you need to upload a new document',
   },
   address: {
     addressLine1Required: 'Enter address line 1, typically the building and street',
@@ -316,6 +323,8 @@ const validationErrors: ValidationErrors = {
     addressLine1Required: 'Enter address line 1',
     addressLine3Required: 'Enter town or city',
     postcodeRequired: 'Enter postcode',
+    startTimeInvalid: 'Start time must be a real time, for example 09:30',
+    endTimeInvalid: 'End time must be a real time, for example 17:00',
     addAnotherRequired: 'Select yes if you need to add another appointment',
   },
   contactInformation: {
@@ -380,6 +389,7 @@ const validationErrors: ValidationErrors = {
   },
   installationAppointment: {
     placeNameRequired: 'Enter name of the place where installation takes place',
+    placeNameInvalidPrison: 'Select the name of the prison from the list',
     appointmentDate: {
       date: {
         mustBeReal: 'Date of installation must be a real date',
@@ -404,8 +414,10 @@ const validationErrors: ValidationErrors = {
   installationAndRisk: {
     offenceRequired: 'Select the type of offence the device wearer committed',
     possibleRiskRequired: "Select all the possible risks from the device wearer's behaviour",
-    riskDetailsRequired: 'Enter any other risks to be aware of',
+    riskCategoryRequired: 'Select all the possible risks at the installation address',
+    riskDetailsRequired: 'Enter what other risks there are',
     riskDetailsTooLong: 'Any other risks to be aware of must be 500 characters or less',
+    hasOtherRisksRequired: 'Select yes if there are any other risks to be aware of',
     genderRiskDetailsRequired: 'Enter what sex or gender they are a risk to',
     genderRiskDetailsTooLong: 'Gender risk details to be aware of must be 100 characters or less',
     offenceAdditionalDetailsTooLong:
@@ -414,12 +426,12 @@ const validationErrors: ValidationErrors = {
   isMappa: {
     required: 'Select Yes if the device wearer is a MAPPA offender',
   },
+  checkRisk: {
+    required: `Select Yes if you need to review their risk`,
+  },
   mappa: {
     levelRequired: 'Select the level of MAPPA that applies to the device wearer',
     categoryRequired: 'Select the category of MAPPA that applies to the device wearer',
-  },
-  isRejection: {
-    isRejectionRequired: "Select 'Yes' if you are making changes because the original was rejected",
   },
   serviceRequestType: {
     serviceRequestTypeRequired: 'Select why you are making changes to the form',

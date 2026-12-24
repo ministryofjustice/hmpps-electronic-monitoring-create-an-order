@@ -1,8 +1,8 @@
 import { ValidationResult } from '../../../models/Validation'
 import { ViewModel } from '../../../models/view-models/utils'
-import { createGovukErrorSummary } from '../../../utils/errors'
-import { getError } from '../../../utils/utils'
+import { createGovukErrorSummary } from '../../../utils/validation/errors'
 import { MonitoringConditions } from '../model'
+import { getError } from '../../../utils/validation/errorMessages'
 
 export type OffenceTypeViewModel = ViewModel<Pick<MonitoringConditions, 'offenceType'>> & {
   items: (Option | Divider)[]
@@ -61,7 +61,7 @@ const getItems = () => {
     },
     {
       value: 'Theft from a Motor Vehicle (excl. aggravated vehicle taking) - Triable either way (MOT)',
-      text: 'Theft from a Motor Vehicle (excl. aggravated vehicle taking) - Triable either way (MOT)',
+      text: 'Theft of a Motor Vehicle (excl. aggravated vehicle taking) - Triable either way (MOT)',
     },
     {
       value: 'Robbery',

@@ -1,5 +1,6 @@
 import Page from '../../../pages/page'
 import OrderSummaryPage from '../../../pages/order/summary'
+import { fillInGeneralOrderDetailsWith } from '../../../utils/scenario-flows/general-order-details'
 import {
   createFakeAdultDeviceWearer,
   createFakeInterestedParties,
@@ -32,18 +33,11 @@ context('Monitoring type list flow', () => {
     hasAnotherAddress: 'No',
   }
 
-  const installationAndRisk = {
-    offence: 'Sexual offences',
-    possibleRisk: 'Sex offender',
-    riskCategory: 'Children under the age of 18 are living at the property',
-    riskDetails: 'No risk',
-  }
-
   let orderSummaryPage: OrderSummaryPage
 
   const trail = {
-    startDate: new Date(currentDate.getFullYear(), 11, 1),
-    endDate: new Date(currentDate.getFullYear() + 1, 11, 1, 23, 59, 0),
+    startDate: new Date(new Date(Date.now() + 1000 * 60 * 60 * 24 * 15).setHours(0, 0, 0, 0)), // 15 days
+    endDate: new Date(new Date(Date.now() + 1000 * 60 * 60 * 24 * 35).setHours(0, 0, 0, 0)), // 35 days
   }
 
   const alcohol = {
@@ -57,7 +51,7 @@ context('Monitoring type list flow', () => {
   }
 
   const installationAppointmentDetails = {
-    placeName: 'mock prison',
+    placeName: 'Sudbury Prison',
     appointmentDate: new Date(new Date(Date.now() + 1000 * 60 * 60 * 24 * 15).setHours(13, 0, 0, 0)),
   }
   const installationAddress = createFakeAddress()
@@ -140,11 +134,10 @@ context('Monitoring type list flow', () => {
       monitoringEndDate: new Date(currentDate.getFullYear() + 2, 0, 1),
     }
 
-    orderSummaryPage.fillInGeneralOrderDetailsWith({
+    fillInGeneralOrderDetailsWith({
       deviceWearerDetails,
       interestedParties,
       primaryAddressDetails,
-      installationAndRisk,
       monitoringOrderTypeDescription,
       newDeviceWearerFlow: true,
     })

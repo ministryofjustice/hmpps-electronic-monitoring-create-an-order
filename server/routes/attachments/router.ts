@@ -1,19 +1,39 @@
 import { Router } from 'express'
-import HaveCourtOrderController from './court-order/controller'
-import asyncMiddleware from '../../middleware/asyncMiddleware'
+import NewDocumentController from './new-document/controller'
+import paths from '../../constants/paths'
 import { Services } from '../../services'
 import HavePhotoController from './photo-id/controller'
+import AttachmentsController from './additional-documents/controller'
+import { createFeatureRouter } from '../routeHelpers'
 
-const createAttachmentRouter = (services: Pick<Services, 'attachmentService' | 'taskListService'>): Router => {
-  const router = Router()
-  const { attachmentService, taskListService } = services
-  const haveCourtOrderController = new HaveCourtOrderController(attachmentService, taskListService)
+const createAttachmentRouter = (
+  services: Pick<
+    Services,
+    'attachmentService' | 'taskListService' | 'auditService' | 'orderChecklistService' | 'telemetryService'
+  >,
+): Router => {
+  const { router, get, post } = createFeatureRouter(paths.ATTACHMENT.BASE_URL)
+  const { attachmentService, taskListService, auditService, orderChecklistService, telemetryService } = services
+  const attachmentsController = new AttachmentsController(
+    auditService,
+    attachmentService,
+    taskListService,
+    orderChecklistService,
+    telemetryService,
+  )
   const havePhotoController = new HavePhotoController(attachmentService, taskListService)
-  router.get('/have-court-order', asyncMiddleware(haveCourtOrderController.view))
-  router.post('/have-court-order', asyncMiddleware(haveCourtOrderController.update))
+  const newDocumentController = new NewDocumentController(attachmentService, taskListService)
 
-  router.get('/have-photo', asyncMiddleware(havePhotoController.view))
-  router.post('/have-photo', asyncMiddleware(havePhotoController.update))
+  get(paths.ATTACHMENT.BASE_URL, attachmentsController.view)
+  get(paths.ATTACHMENT.FILE_VIEW, attachmentsController.uploadFileView)
+  post(paths.ATTACHMENT.FILE_VIEW, attachmentsController.uploadFile)
+  get(paths.ATTACHMENT.DOWNLOAD_FILE, attachmentsController.downloadFile)
+  get(paths.ATTACHMENT.DOWNLOAD_CVL_FILE, attachmentsController.downloadCvlFile)
+  get(paths.ATTACHMENT.NEW_DOCUMENT, newDocumentController.view)
+  post(paths.ATTACHMENT.NEW_DOCUMENT, newDocumentController.update)
+  get(paths.ATTACHMENT.HAVE_PHOTO, havePhotoController.view)
+  post(paths.ATTACHMENT.HAVE_PHOTO, havePhotoController.update)
+
   return router
 }
 

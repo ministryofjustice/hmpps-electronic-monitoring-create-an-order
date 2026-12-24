@@ -2,6 +2,7 @@ import { createFakeAddress, createFakeAdultDeviceWearer, createFakeInterestedPar
 import IndexPage from '../../pages'
 import SubmitSuccessPage from '../../pages/order/submit-success'
 import OrderSummaryPage from '../../pages/order/summary'
+import fillInNewOrderWith from './fill-in-new-order'
 import Page from '../../pages/page'
 import SearchPage from '../../pages/search'
 import createNewOrder from './create-new-order.cy'
@@ -45,14 +46,14 @@ const monitoringOrderTypeDescription = {
 }
 
 export default function fillInNewOrder({ startDate = null, files, newDeviceWearerFlow = false }): void {
-  trail.startDate = startDate || trail.startDate
+  const trailMonitoringDetails = { ...trail, startDate: startDate || trail.startDate }
 
   createNewOrder({
     notifyingOrganisation: interestedParties,
   })
 
   const orderSummaryPage = Page.verifyOnPage(OrderSummaryPage)
-  orderSummaryPage.fillInNewOrderWith({
+  fillInNewOrderWith({
     deviceWearerDetails,
     responsibleAdultDetails: undefined,
     primaryAddressDetails,
@@ -61,7 +62,7 @@ export default function fillInNewOrder({ startDate = null, files, newDeviceWeare
     installationAndRisk,
     monitoringOrderTypeDescription,
     installationAddressDetails: undefined,
-    trailMonitoringDetails: trail,
+    trailMonitoringDetails,
     enforcementZoneDetails: undefined,
     alcoholMonitoringDetails: undefined,
     curfewReleaseDetails: undefined,

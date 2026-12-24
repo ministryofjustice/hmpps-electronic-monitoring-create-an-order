@@ -7,7 +7,7 @@ import ResponsibleOrganisationFormModel, {
   ResponsibleOrganisationValidator,
 } from './formModel'
 import ViewModel from './viewModel'
-import { convertZodErrorToValidationError } from '../../../utils/errors'
+import { convertZodErrorToValidationError } from '../../../utils/validation/errors'
 import InterestedPartiesBaseController from '../base/interestedPartiesBaseController'
 import UpdateInterestedPartiesService from '../interestedPartiesService'
 
@@ -35,14 +35,22 @@ export default class ResponsibleOrganisationController extends InterestedParties
   update: RequestHandler = async (req: Request, res: Response) => {
     const order = req.order!
 
-    const formData = ResponsibleOrganisationFormModel.parse(req.body)
+    const cohort = res.locals.user.cohort?.cohort
+    let formData = ResponsibleOrganisationFormModel.parse(req.body)
 
-    const validationResult = ResponsibleOrganisationValidator.safeParse(formData)
+    if (cohort === 'COURT') {
+      formData = {
+        ...formData,
+        responsibleOrganisation: 'POLICE',
+      }
+    }
+
+    const validationResult = ResponsibleOrganisationValidator(cohort).safeParse(formData)
 
     if (!validationResult.success) {
       req.flash('formData', formData)
       req.flash('validationErrors', convertZodErrorToValidationError(validationResult.error))
-      res.redirect(paths.INTEREST_PARTIES.RESPONSBILE_ORGANISATION.replace(':orderId', order.id))
+      res.redirect(paths.INTEREST_PARTIES.RESPONSIBLE_ORGANISATION.replace(':orderId', order.id))
       return
     }
 

@@ -2,6 +2,7 @@ import { v4 as uuidv4 } from 'uuid'
 import Page from '../../../pages/page'
 import IndexPage from '../../../pages/index'
 import OrderSummaryPage from '../../../pages/order/summary'
+import fillInNewOrderWith from '../../../utils/scenario-flows/fill-in-new-order'
 import { createFakeAddress, createFakeAdultDeviceWearer, createFakeInterestedParties } from '../../../mockApis/faker'
 import { stubAttachments } from '../../utils'
 import SearchPage from '../../../pages/search'
@@ -10,7 +11,6 @@ import VariationSubmitSuccessPage from '../../../pages/order/variation-submit-su
 import ReceiptPage from '../../../pages/order/receipt'
 import IsAddressChangePage from '../../../e2e/order/edit-order/is-address-change/isAddressChangePage'
 import NotifyingOrganisationPage from '../../../e2e/order/interested-parties/notifying-organisation/notifyingOrganisationPage'
-import SentencingActPage from '../../../e2e/order/interested-parties/sentencing-act/sentencingActPage'
 
 context('Service-Request-Types', () => {
   const testFlags = {
@@ -51,7 +51,7 @@ context('Service-Request-Types', () => {
       fileName: 'test.pdf',
     },
   }
-  const interestedParties = createFakeInterestedParties('Prison', 'Probation', undefined, 'Wales')
+  const interestedParties = createFakeInterestedParties('Prison', 'Probation', 'Bedford Prison', 'Wales')
   const pdu = { unit: 'Dyfed Powys' }
 
   const monitoringOrderTypeDescription = {
@@ -91,15 +91,11 @@ context('Service-Request-Types', () => {
     notifyingOrganisationPage.form.fillInWith(interestedParties)
     notifyingOrganisationPage.form.continueButton.click()
 
-    const sentencingActPage = Page.verifyOnPage(SentencingActPage)
-    sentencingActPage.form.fillInWith('No')
-    sentencingActPage.continueButton.click()
-
     const orderSummaryPage = Page.verifyOnPage(OrderSummaryPage)
 
     orderSummaryPage.fillInVariationsDetails({ variationDetails: variation })
 
-    orderSummaryPage.fillInNewOrderWith({
+    fillInNewOrderWith({
       deviceWearerDetails,
       responsibleAdultDetails: undefined,
       primaryAddressDetails,
@@ -121,6 +117,10 @@ context('Service-Request-Types', () => {
       installationAppointment: undefined,
       newDeviceWearerFlow: true,
       restrictionZoneDetails: undefined,
+      fillInResponsibleOrganisationDetails: false,
+      isPastDatedProbationVariation:
+        option === 'I need to change something else in the form' && trail.startDate.getTime() < Date.now(),
+      newDocumentPageRequired: true,
     })
 
     orderSummaryPage.submitOrderButton.click()
@@ -161,23 +161,23 @@ context('Service-Request-Types', () => {
   it('Should able to create new REINSTALL_AT_DIFFERENT_ADDRESS', () => {
     fillInNewOrder(
       'The device wearer needs to remain at a second or third address during curfew hours.',
-      'Reinstall at different address',
+      'Changes submitted',
     )
   })
 
   it('Should able to create new REINSTALL_DEVICE', () => {
-    fillInNewOrder('Address Change', 'Reinstall device')
+    fillInNewOrder('Address Change', 'Changes submitted')
   })
 
   it('Should able to create new END_MONITORING', () => {
     fillInNewOrder(
       "The device wearer's circumstances have changed and all monitoring needs to end.",
-      'End all monitoring',
+      'Monitoring ended',
     )
   })
 
   it('Should able to make REVOCATION change', () => {
-    fillInNewOrder('The device wearer has been recalled to prison.', 'Revocation')
+    fillInNewOrder('The device wearer has been recalled to prison.', 'Monitoring ended')
   })
 
   it('Should able to create new VARIATION', () => {
@@ -186,6 +186,6 @@ context('Service-Request-Types', () => {
       variationDate: new Date(new Date(Date.now() + 1000 * 60 * 60 * 24 * 20).setHours(0, 0, 0, 0)), // 20 days
       variationDetails: 'Change to address',
     }
-    fillInNewOrder('I need to change something else in the form', 'Change to an order', fullVariationDetails)
+    fillInNewOrder('I need to change something else in the form', 'Changes submitted', fullVariationDetails)
   })
 })

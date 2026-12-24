@@ -1,7 +1,7 @@
 import paths from '../../constants/paths'
 import { AddressTypeEnum } from '../Address'
-import { OrderListInformation } from '../OrderListInformation'
-import { OrderListView, OrderListViewEnum, orderListViewLabels } from './OrderListView'
+import { OrderListInformation, OrderListInformationPage } from '../OrderListInformation'
+import { emptyListMessages, OrderListView, orderListViewLabels } from './OrderListView'
 import { OrderSearchResult } from '../OrderSearchResult'
 
 type OrderListViewModel = {
@@ -9,12 +9,19 @@ type OrderListViewModel = {
     name: string
     href: string
     statusTags: { text: string; type: string }[]
+    startDate?: string
     lastUpdatedBy?: string | null
     lastUpdatedDateTime: string
     index: number
   }[]
+  emptyListMessage: string
   isPrisonOrYouthUser: boolean
+  showViewFilter: boolean
   viewOptions: { value: OrderListView; text: string; selected: boolean }[]
+  pagination?: {
+    previous?: { text: string; href: string }
+    next?: { text: string; href: string }
+  }
 }
 
 export type OrderSearchViewModel = {
@@ -75,7 +82,7 @@ const getIdList = (order: OrderSearchResult) => {
 }
 
 const createOrderItem = (order: OrderSearchResult) => {
-  const currentAddress = order.addresses.find(address => address.addressType === AddressTypeEnum.Values.PRIMARY)
+  const currentAddress = order.addresses.find(address => address.addressType === AddressTypeEnum.enum.PRIMARY)
 
   return {
     name: formatName(order.deviceWearer.firstName, order.deviceWearer.lastName),
@@ -102,49 +109,90 @@ export const constructSearchViewModel = (
 }
 
 export function constructListViewModel(
-  orders: OrderListInformation[],
+  ordersPage: OrderListInformationPage,
   view: OrderListView,
   isPrisonOrYouthUser: boolean,
 ): OrderListViewModel {
+  const ordersWithTime = ordersPage.content.map(order => {
+    const dateStr = order.monitoringConditions?.startDate
+    return {
+      order,
+      time: dateStr ? Date.parse(dateStr) : null,
+    }
+  })
+
+  ordersWithTime.sort((a, b) => {
+    const aIsReturned = a.order.status === 'REJECTED'
+    const bIsReturned = b.order.status === 'REJECTED'
+    if (aIsReturned !== bIsReturned) return aIsReturned ? -1 : 1
+    if (a.time === null && b.time === null) return 0
+    if (a.time === null) return 1
+    if (b.time === null) return -1
+    return a.time - b.time
+  })
+
+  const pagination = ordersPage.page > 0 || ordersPage.hasNext ? constructPagination(ordersPage, view) : undefined
+
+  const viewOptions: OrderListView[] = ['MY_ORDERS', 'FAILED_ORDERS']
   return {
-    orders: orders.map((order, index) => ({
+    orders: ordersWithTime.map(({ order }, index) => ({
       name: formatName(order.firstName, order.lastName),
       href: order.notifyingOrganisation
         ? paths.ORDER.SUMMARY.replace(':orderId', order.id)
         : paths.INTEREST_PARTIES.NOTIFYING_ORGANISATION.replace(':orderId', order.id),
+      startDate: order.monitoringConditions?.startDate ? formatDateTime(order.monitoringConditions.startDate) : '',
       lastUpdatedBy: order.lastUpdatedBy,
       lastUpdatedDateTime: order.lastUpdatedDateTime ? formatDateTime(order.lastUpdatedDateTime) : '',
       statusTags: getStatusTags(order),
-      index,
+      index: ordersPage.page * ordersPage.size + index,
     })),
     isPrisonOrYouthUser,
-    viewOptions: OrderListViewEnum.options.map(value => ({
+    emptyListMessage: emptyListMessages[view],
+    showViewFilter: view === 'MY_ORDERS' || view === 'FAILED_ORDERS',
+    viewOptions: viewOptions.map(value => ({
       value,
       text: orderListViewLabels[value],
       selected: value === view,
     })),
+    pagination,
+  }
+}
+
+function constructPagination(ordersPage: OrderListInformationPage, view: OrderListView) {
+  const pageHref = (page: number) => `/drafts?view=${view}&page=${page}&size=${ordersPage.size}`
+  return {
+    previous: ordersPage.page > 0 ? { text: 'Previous', href: pageHref(ordersPage.page - 1) } : undefined,
+    next: ordersPage.hasNext ? { text: 'Next', href: pageHref(ordersPage.page + 1) } : undefined,
   }
 }
 
 const getStatusTag = (status: OrderListInformation['status']) => {
-  if (status === 'IN_PROGRESS') {
-    return [{ text: 'Draft', type: 'DRAFT' }]
+  switch (status) {
+    case 'IN_PROGRESS':
+      return [{ text: 'Draft', type: 'DRAFT' }]
+    case 'ERROR':
+      return [{ text: 'Failed to submit', type: 'FAILED' }]
+    case 'SUBMITTED':
+      return [{ text: 'Submitted', type: 'SUBMITTED' }]
+    case 'REJECTED':
+      return [{ text: 'Returned', type: 'RETURNED' }]
+
+    default:
+      return []
   }
-  if (status === 'ERROR') {
-    return [{ text: 'Failed to submit', type: 'FAILED' }]
-  }
-  if (status === 'SUBMITTED') {
-    return [{ text: 'Submitted', type: 'SUBMITTED' }]
-  }
-  return []
 }
 
 const getStatusTags = (order: Pick<OrderListInformation, 'status' | 'type'>) => {
   const statusTags = []
 
-  if (order.type === 'VARIATION') {
-    statusTags.push({ text: 'Change to form', type: 'VARIATION' })
+  if (order.status === 'REJECTED') {
+    statusTags.push({ text: 'Returned', type: 'RETURNED' })
+  } else {
+    if (order.type === 'VARIATION') {
+      statusTags.push({ text: 'Change to form', type: 'VARIATION' })
+    }
+    statusTags.push(...getStatusTag(order.status))
   }
-  statusTags.push(...getStatusTag(order.status))
+
   return statusTags
 }

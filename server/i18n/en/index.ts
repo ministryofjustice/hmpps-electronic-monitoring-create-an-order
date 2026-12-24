@@ -27,6 +27,7 @@ import tertiaryAddressPageContent from './pages/tertiaryAddress'
 import trailMonitoringPageContent from './pages/trailMonitoring'
 import uploadLicencePageContent from './pages/uploadLicence'
 import uploadPhotoIdPageContent from './pages/uploadPhotoId'
+import uploadRevocationPaperworkPageContent from './pages/uploadRevocationPaperwork'
 import variationDetailsPageContent from './pages/variationDetails'
 import probationDeliveryUnitPageContent from './pages/probationDeliveryUnit'
 import pduPageContent from './pages/probationDeliveryUnitPage'
@@ -34,10 +35,8 @@ import installationLocationPageContent from './pages/installationLocation'
 import installationAppointmentPageContent from './pages/installationAppointment'
 import getReferenceData from './reference'
 import havePhotoPageContent from './pages/havePhoto'
-import isRejectionPageContent from './pages/isRejection'
 import serviceRequestTypePageContent from './pages/serviceRequestType'
-import haveCourtOrderPageContent from './pages/haveCourtOrder'
-import uploadCourtOrderPageContent from './pages/uploadCourtOrder'
+import newDocumentPageContent from './pages/newDocument'
 import dapoContent from './pages/dapo'
 import offenceContent from './pages/offence'
 import mappaPageContent from './pages/mappa'
@@ -70,6 +69,7 @@ import manualTagAtSourceAddressPageContent from './pages/manualTagAtSourceAddres
 import manualCurfewAddressPageContent from './pages/manualCurfewAddress'
 import restrictionZonePageContent from './pages/restrictionZone'
 import setSentencingActSelectionPageContent from './pages/setSentencingAct'
+import checkRiskPageContent from './pages/checkRisk'
 
 const getEnglishContent = (ddVersion: DataDictionaryVersion): I18n => {
   return {
@@ -102,16 +102,15 @@ const getEnglishContent = (ddVersion: DataDictionaryVersion): I18n => {
       tertiaryAddress: tertiaryAddressPageContent,
       trailMonitoring: trailMonitoringPageContent,
       uploadLicense: uploadLicencePageContent,
+      uploadRevocationPaperwork: uploadRevocationPaperworkPageContent,
       uploadPhotoId: uploadPhotoIdPageContent,
-      uploadCourtOrder: uploadCourtOrderPageContent,
       havePhoto: havePhotoPageContent,
-      haveCourtOrder: haveCourtOrderPageContent,
+      newDocument: newDocumentPageContent,
       variationDetails: variationDetailsPageContent,
       probationDeliveryUnit: probationDeliveryUnitPageContent,
       pdu: pduPageContent,
       installationLocation: installationLocationPageContent,
       installationAppointment: installationAppointmentPageContent,
-      isRejection: isRejectionPageContent,
       setSentencingAct: setSentencingActSelectionPageContent,
       serviceRequestType: serviceRequestTypePageContent,
       dapo: dapoContent,
@@ -119,6 +118,7 @@ const getEnglishContent = (ddVersion: DataDictionaryVersion): I18n => {
       mappa: mappaPageContent,
       offenceOtherInformation: offenceOtherInformationPageContent,
       isMappa: isMappaPageContent,
+      checkRisk: checkRiskPageContent,
       offenceList: offenceListPageContent,
       dapoClauseList: dapaClauseListPageContent,
       notifyingOrganisation: notifyingOrganisationPageContent,

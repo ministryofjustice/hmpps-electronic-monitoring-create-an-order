@@ -48,11 +48,12 @@ const mockDefaultOrder = {
 const noPilotOptionHintText =
   'To be eligible for tagging the device wearer must either be part of a pathfinder or programme or have Alcohol Monitoring on Licence (AML) as a licence condition.'
 
-const stubGetOrder = order => {
+const stubGetOrder = (order: object, type = 'REQUEST') => {
   cy.task('stubCemoGetOrder', {
     httpStatus: 200,
     id: mockOrderId,
     status: 'IN_PROGRESS',
+    type,
     order,
   })
 }
@@ -64,13 +65,6 @@ context('pilot', () => {
     stubGetOrder({ ...mockDefaultOrder })
 
     cy.signIn()
-
-    const testFlags = {
-      DAPOL_PILOT_PROBATION_REGIONS: 'KENT_SURREY_SUSSEX,WALES',
-      LICENCE_VARIATION_PROBATION_REGIONS: 'YORKSHIRE_AND_THE_HUMBER,EAST_MIDLANDS',
-    }
-
-    cy.task('setFeatureFlags', testFlags)
   })
 
   it('Page accessible', () => {
@@ -111,6 +105,38 @@ context('pilot', () => {
     page.form.pilotField.shouldNotHaveOption('Licence Variation Project')
   })
 
+  it('allows all other pilots for a past-dated probation variation without responsible organisation or region', () => {
+    stubGetOrder(
+      {
+        ...mockDefaultOrder,
+        monitoringConditions: {
+          ...mockDefaultOrder.monitoringConditions,
+          hdc: 'NO',
+          startDate: '2000-01-01T00:00:00Z',
+        },
+        interestedParties: {
+          notifyingOrganisation: 'PROBATION',
+          notifyingOrganisationName: '',
+          notifyingOrganisationEmail: 'notifying@organisation',
+          responsibleOrganisation: null,
+          responsibleOrganisationRegion: '',
+          responsibleOrganisationEmail: '',
+          responsibleOfficerName: 'name',
+          responsibleOfficerPhoneNumber: '01234567891',
+        },
+        isSentencingAct: false,
+      },
+      'VARIATION',
+    )
+
+    const page = Page.visit(PilotPage, { orderId: mockOrderId })
+
+    page.form.pilotField.shouldHaveEnabledOption('Domestic Abuse Perpetrator on Licence (DAPOL)')
+    page.form.pilotField.shouldHaveEnabledOption('GPS acquisitive crime (EMAC)')
+    page.form.pilotField.shouldHaveEnabledOption('They are not part of any of these pathfinders or programmes')
+    page.form.pilotField.shouldNotHaveOption('Licence Variation Project')
+  })
+
   it('Should not show pilot pathfinders hint when order is sentencing act', () => {
     cy.task('stubSignIn', { name: 'john smith', roles: ['ROLE_EM_CEMO__CREATE_ORDER'] })
     stubGetOrder({
@@ -133,7 +159,7 @@ context('pilot', () => {
     page.form.pilotField.element.contains(noPilotOptionHintText).should('not.exist')
   })
 
-  it('Should disable DAPOL option and display message stating why if probation region not in pathfinder or programme', () => {
+  it('Should enable DAPOL option and not hide warning message for any probation region', () => {
     cy.task('stubSignIn', { name: 'john smith', roles: ['ROLE_EM_CEMO__CREATE_ORDER'] })
     mockDefaultOrder.monitoringConditions.hdc = 'YES'
     stubGetOrder({
@@ -150,13 +176,12 @@ context('pilot', () => {
       },
     })
 
-    Page.visit(PilotPage, { orderId: mockOrderId })
+    const page = Page.visit(PilotPage, { orderId: mockOrderId })
 
-    cy.get('input[type="radio"][value="DOMESTIC_ABUSE_PERPETRATOR_ON_LICENCE_HOME_DETENTION_CURFEW_DAPOL_HDC"]').should(
-      'be.disabled',
-    )
+    page.form.pilotField.shouldHaveEnabledOption('Domestic Abuse Perpetrator on Licence (DAPOL)')
 
-    cy.get('.govuk-inset-text').contains(
+    cy.get('body').should(
+      'not.contain',
       'The device wearer is being managed by the Yorkshire and the Humber probation region. To be eligible for the DAPOL pathfinder or programme they must be managed by an in-scope region. Any queries around pathfinder or programme eligibility need to be raised with the appropriate COM.',
     )
   })
@@ -179,14 +204,11 @@ context('pilot', () => {
       isSentencingAct: true,
     })
 
-    Page.visit(PilotPage, { orderId: mockOrderId })
-
-    cy.get('input[type="radio"][value="DOMESTIC_ABUSE_PERPETRATOR_ON_LICENCE_HOME_DETENTION_CURFEW_DAPOL_HDC"]').should(
-      'be.enabled',
-    )
+    const page = Page.visit(PilotPage, { orderId: mockOrderId })
+    page.form.pilotField.shouldHaveEnabledOption('Domestic Abuse Perpetrator on Licence (DAPOL)')
   })
 
-  it('Should enable licence variation project option if probation user and region in pilot and is not sentencing act', () => {
+  it('allows all pilots when the probation region is empty', () => {
     cy.task('stubSignIn', { name: 'john smith', roles: ['ROLE_EM_CEMO__CREATE_ORDER'] })
     mockDefaultOrder.monitoringConditions.hdc = 'YES'
     stubGetOrder({
@@ -197,16 +219,19 @@ context('pilot', () => {
         notifyingOrganisationEmail: 'notifying@organisation',
         responsibleOrganisation: 'PROBATION',
         responsibleOrganisationEmail: 'responsible@organisation',
-        responsibleOrganisationRegion: 'YORKSHIRE_AND_THE_HUMBER',
+        responsibleOrganisationRegion: '',
         responsibleOfficerName: 'name',
         responsibleOfficerPhoneNumber: '01234567891',
       },
       isSentencingAct: false,
     })
 
-    Page.visit(PilotPage, { orderId: mockOrderId })
+    const page = Page.visit(PilotPage, { orderId: mockOrderId })
 
-    cy.get('input[type="radio"][value="LICENCE_VARIATION_PROJECT"]').should('be.enabled')
+    page.form.pilotField.shouldHaveEnabledOption('Domestic Abuse Perpetrator on Licence (DAPOL)')
+    page.form.pilotField.shouldHaveEnabledOption('GPS acquisitive crime (EMAC)')
+    page.form.pilotField.shouldHaveEnabledOption('Licence Variation Project')
+    page.form.pilotField.shouldHaveEnabledOption('They are not part of any of these pathfinders or programmes')
   })
 
   it('dapol option is disabled if not probation user', () => {
@@ -229,7 +254,7 @@ context('pilot', () => {
     page.form.pilotField.shouldHaveDisabledOption('Domestic Abuse Perpetrator on Licence (DAPOL)')
   })
 
-  it('Should disable licence variation option and display message stating why if probation region not in pilot', () => {
+  it('shows licence variation for a probation order with any region', () => {
     cy.task('stubSignIn', { name: 'john smith', roles: ['ROLE_EM_CEMO__CREATE_ORDER'] })
     mockDefaultOrder.monitoringConditions.hdc = 'YES'
     stubGetOrder({
@@ -246,14 +271,14 @@ context('pilot', () => {
       },
     })
 
-    Page.visit(PilotPage, { orderId: mockOrderId })
+    const page = Page.visit(PilotPage, { orderId: mockOrderId })
 
-    cy.get('input[type="radio"][value="LICENCE_VARIATION_PROJECT"]').should('be.disabled')
+    page.form.pilotField.shouldHaveEnabledOption('Licence Variation Project')
 
     cy.contains(
       '.govuk-inset-text',
       'The device wearer is being managed by the London probation region. To be eligible for the Licence Variation pathfinder or programme they must be managed by an in-scope region.',
-    )
+    ).should('not.exist')
   })
 
   it('hdc yes', () => {

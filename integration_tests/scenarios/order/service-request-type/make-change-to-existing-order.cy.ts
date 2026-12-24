@@ -2,6 +2,7 @@ import { v4 as uuidv4 } from 'uuid'
 import Page from '../../../pages/page'
 import IndexPage from '../../../pages/index'
 import OrderSummaryPage from '../../../pages/order/summary'
+import fillInNewOrderWith from '../../../utils/scenario-flows/fill-in-new-order'
 import { createFakeAddress, createFakeAdultDeviceWearer, createFakeInterestedParties } from '../../../mockApis/faker'
 import { stubAttachments } from '../../utils'
 import SubmitSuccessPage from '../../../pages/order/submit-success'
@@ -9,16 +10,17 @@ import SearchPage from '../../../pages/search'
 import ConfirmVariationPage from '../../../pages/order/variation/confirmVariation'
 import ServiceRequestTypePage from '../../../e2e/order/variation/service-request-type/serviceRequestTypePage'
 import DeviceWearerCheckYourAnswersPage from '../../../pages/order/about-the-device-wearer/check-your-answers'
-import MonitoringConditionsCheckYourAnswersPage from '../../../pages/order/monitoring-conditions/check-your-answers'
+import InstallationAndRiskCheckRiskPage from '../../../pages/order/installation-and-risk/check-risk'
 import InstallationAndRiskCheckYourAnswersPage from '../../../pages/order/installation-and-risk/check-your-answers'
 import AttachmentSummaryPage from '../../../pages/order/attachments/summary'
 import VariationSubmitSuccessPage from '../../../pages/order/variation-submit-success'
-import IsRejectionPage from '../../../e2e/order/edit-order/is-rejection/isRejectionPage'
 import ReceiptPage from '../../../pages/order/receipt'
 import IsAddressChangePage from '../../../e2e/order/edit-order/is-address-change/isAddressChangePage'
 import createNewOrder from '../../../utils/scenario-flows/create-new-order.cy'
 import NotifyingOrganisationPage from '../../../e2e/order/interested-parties/notifying-organisation/notifyingOrganisationPage'
-import SentencingActPage from '../../../e2e/order/interested-parties/sentencing-act/sentencingActPage'
+import NewDocumentPage from '../../../pages/order/attachments/newDocument'
+import UploadLicencePage from '../../../pages/order/attachments/uploadLicence'
+import HavePhotoPage from '../../../pages/order/attachments/havePhoto'
 
 context('Service-Request-Types', () => {
   let orderSummaryPage: OrderSummaryPage
@@ -61,7 +63,7 @@ context('Service-Request-Types', () => {
       fileName: 'test.pdf',
     },
   }
-  const interestedParties = createFakeInterestedParties('Prison', 'Probation', undefined, 'Wales')
+  const interestedParties = createFakeInterestedParties('Prison', 'Probation', 'Bedford Prison', 'Wales')
   const probationDeliveryUnit = { unit: 'Wales' }
   const monitoringOrderTypeDescription = {
     sentenceType: 'Standard Determinate Sentence',
@@ -84,7 +86,7 @@ context('Service-Request-Types', () => {
     })
     orderSummaryPage = Page.verifyOnPage(OrderSummaryPage)
 
-    orderSummaryPage.fillInNewOrderWith({
+    fillInNewOrderWith({
       deviceWearerDetails,
       responsibleAdultDetails: undefined,
       primaryAddressDetails,
@@ -122,9 +124,9 @@ context('Service-Request-Types', () => {
 
     Page.verifyOnPage(OrderSummaryPage).makeChanges()
 
+    cy.task('setFeatureFlags', testFlags)
     Page.verifyOnPage(ConfirmVariationPage).confirm()
-
-    Page.verifyOnPage(IsRejectionPage).isNotRejection()
+    Page.verifyOnPage(IsAddressChangePage)
   }
 
   const fillInVariations = (
@@ -145,19 +147,35 @@ context('Service-Request-Types', () => {
     const yourDetailsPage = Page.verifyOnPage(NotifyingOrganisationPage)
     yourDetailsPage.form.continueButton.click()
 
-    const sentencingActPage = Page.verifyOnPage(SentencingActPage)
-    sentencingActPage.form.fillInWith('No')
-    sentencingActPage.continueButton.click()
+    Page.verifyOnPage(OrderSummaryPage)
 
     orderSummaryPage.fillInVariationsDetails({ variationDetails: variation })
     orderSummaryPage.aboutTheDeviceWearerTask.click()
     Page.verifyOnPage(DeviceWearerCheckYourAnswersPage, 'Check your answers').saveAndReturnButton.click()
     orderSummaryPage.riskInformationTask.click()
 
+    if (
+      variationType === 'I need to change something else in the form' &&
+      interestedParties.notifyingOrganisation === 'PROBATION'
+    ) {
+      const checkRiskPage = Page.verifyOnPage(InstallationAndRiskCheckRiskPage)
+      checkRiskPage.form.fillInWith('No')
+      checkRiskPage.form.continueButton.click()
+    }
+
     Page.verifyOnPage(InstallationAndRiskCheckYourAnswersPage, 'Check your answers').saveAndReturnButton.click()
-    orderSummaryPage.electronicMonitoringTask.click()
-    Page.verifyOnPage(MonitoringConditionsCheckYourAnswersPage, 'Check your answers').saveAndReturnButton.click()
-    orderSummaryPage.additionalDocumentsTask.click()
+
+    const newDocumentPage = Page.verifyOnPage(NewDocumentPage)
+    newDocumentPage.form.needNewDocumentField.set('Yes')
+    newDocumentPage.form.saveAndContinueButton.click()
+
+    const uploadLicencePage = Page.verifyOnPage(UploadLicencePage)
+    uploadLicencePage.form.fillInWith({ file: files.licence })
+    uploadLicencePage.form.saveAndContinueButton.click()
+
+    const havePhotoPage = Page.verifyOnPage(HavePhotoPage)
+    havePhotoPage.form.havePhotoField.set('No')
+    havePhotoPage.form.saveAndContinueButton.click()
     Page.verifyOnPage(AttachmentSummaryPage).saveAndReturn()
 
     orderSummaryPage.submitOrderButton.click()
@@ -167,9 +185,9 @@ context('Service-Request-Types', () => {
     receiptPage.orderStatusSection.shouldHaveItems([{ key: 'Type', value: receiptType }])
   }
   beforeEach(() => {
-    cy.task('setFeatureFlags', testFlags)
     cy.task('resetDB')
     cy.task('reset')
+    cy.task('setFeatureFlags', testFlags)
 
     cy.task('stubSignIn', {
       name: 'Cemor Stubs',
@@ -196,6 +214,12 @@ context('Service-Request-Types', () => {
       response: { result: [{ id: uuidv4(), message: '' }] },
     })
 
+    cy.task('stubFMSGetCaseState', {
+      httpStatus: 200,
+      caseId: fmsCaseId,
+      state: '11',
+    })
+
     stubAttachments(files, fmsCaseId, hmppsDocumentId, true)
 
     fillInNewOrder()
@@ -211,23 +235,23 @@ context('Service-Request-Types', () => {
   it('Should able to make REINSTALL_AT_DIFFERENT_ADDRESS change', () => {
     fillInVariations(
       'The device wearer needs to remain at a second or third address during curfew hours.',
-      'Reinstall at different address',
+      'Changes submitted',
     )
   })
 
   it('Should able to make REINSTALL_DEVICE change', () => {
-    fillInVariations('Address Change', 'Reinstall device')
+    fillInVariations('Address Change', 'Changes submitted')
   })
 
   it('Should able to make END_MONITORING change', () => {
     fillInVariations(
       "The device wearer's circumstances have changed and all monitoring needs to end.",
-      'End all monitoring',
+      'Monitoring ended',
     )
   })
 
   it('Should able to make REVOCATION change', () => {
-    fillInVariations('The device wearer has been recalled to prison.', 'Revocation')
+    fillInVariations('The device wearer has been recalled to prison.', 'Monitoring ended')
   })
 
   it('Should able to make VARIATION change', () => {
@@ -237,7 +261,7 @@ context('Service-Request-Types', () => {
       variationDetails: 'Change to address',
     }
 
-    fillInVariations('I need to change something else in the form', 'Change to an order', true, fullVariationDetails)
+    fillInVariations('I need to change something else in the form', 'Changes submitted', true, fullVariationDetails)
   })
 
   it('Creating a variation from a variation skips is rejection page', () => {
@@ -247,7 +271,7 @@ context('Service-Request-Types', () => {
       variationDetails: 'Change to address',
     }
 
-    fillInVariations('I need to change something else in the form', 'Change to an order', true, fullVariationDetails)
+    fillInVariations('I need to change something else in the form', 'Changes submitted', true, fullVariationDetails)
 
     const indexPage = Page.visit(IndexPage)
     indexPage.searchNav.click()
@@ -258,6 +282,7 @@ context('Service-Request-Types', () => {
     searchPage.ordersList.contains(deviceWearerDetails.firstName).click()
 
     const summaryPage = Page.verifyOnPage(OrderSummaryPage)
+    cy.task('setFeatureFlags', testFlags)
     summaryPage.makeChangesButton.click()
 
     Page.verifyOnPage(ConfirmVariationPage).confirm()

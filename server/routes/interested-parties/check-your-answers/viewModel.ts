@@ -2,10 +2,11 @@ import paths from '../../../constants/paths'
 import { Order } from '../../../models/Order'
 import I18n from '../../../types/i18n'
 import { ReferenceCatalogDDv6 } from '../../../types/i18n/reference'
-import { AnswerOptions, createAnswer } from '../../../utils/checkYourAnswers'
-import isOrderDataDictionarySameOrAbove from '../../../utils/dataDictionaryVersionComparer'
-import isVariationType from '../../../utils/isVariationType'
-import { formatDateTime, lookup } from '../../../utils/utils'
+import { AnswerOptions, createAnswer } from '../../../utils/views/checkYourAnswers'
+import isOrderDataDictionarySameOrAbove from '../../../utils/order/dataDictionaryVersionComparer'
+import { isPastDatedVariation } from '../../../utils/order/orderStartDate'
+import { formatDateTime } from '../../../utils/dateTime'
+import { lookup } from '../../../utils/views/displayHelpers'
 
 const getResponsibleOrganisationRegionAnswer = (
   order: Order,
@@ -54,7 +55,7 @@ const getResponsibleOrganisationRegionAnswer = (
 
 const createInterestedPartiesAnswers = (order: Order, content: I18n, answerOpts: AnswerOptions) => {
   const resOfficerUri = paths.INTEREST_PARTIES.RESPONSIBLE_OFFICER.replace(':orderId', order.id)
-  const resOrgUri = paths.INTEREST_PARTIES.RESPONSBILE_ORGANISATION.replace(':orderId', order.id)
+  const resOrgUri = paths.INTEREST_PARTIES.RESPONSIBLE_ORGANISATION.replace(':orderId', order.id)
 
   const responsibleOfficerQuestions = content.pages.responsibleOfficer.questions
   const responsibleOrganisationQuestions = content.pages.responsibleOrganisation.questions
@@ -97,7 +98,9 @@ const createInterestedPartiesAnswers = (order: Order, content: I18n, answerOpts:
       ),
       ...getResponsibleOrganisationRegionAnswer(order, content, resOrgUri, answerOpts),
       createAnswer(
-        responsibleOrganisationQuestions.responsibleOrganisationEmail.text,
+        order.interestedParties?.responsibleOrganisation === 'POLICE'
+          ? responsibleOrganisationQuestions.courtPoliceEmail.text
+          : responsibleOrganisationQuestions.responsibleOrganisationEmail.text,
         order.interestedParties?.responsibleOrganisationEmail,
         resOrgUri,
         answerOpts,
@@ -114,18 +117,10 @@ const createProbationDeliveryUnitAnswer = (order: Order, content: I18n, answerOp
   const { questions } = content.pages.probationDeliveryUnit
   const answers = []
 
-  const startDate = order.monitoringConditions.startDate
-    ? new Date(order.monitoringConditions.startDate)
-    : new Date(1900, 0, 0)
-
-  const isStartDateInPast = startDate < new Date()
-
-  const isPastDatedVariation = isVariationType(order.type) && isStartDateInPast
-
   if (
     isOrderDataDictionarySameOrAbove('DDV5', order) &&
     order.interestedParties?.responsibleOrganisation === 'PROBATION' &&
-    !(order.status === 'SUBMITTED' && isPastDatedVariation)
+    !(order.status === 'SUBMITTED' && isPastDatedVariation(order, { treatMissingAsPast: true }))
   ) {
     answers.push(
       createAnswer(
@@ -141,7 +136,7 @@ const createProbationDeliveryUnitAnswer = (order: Order, content: I18n, answerOp
 
 const construct = (order: Order, content: I18n, goToNextSectionNavigation: boolean) => {
   const answerOpts = {
-    ignoreActions: order.status === 'SUBMITTED' || order.status === 'ERROR' || !order.isOwner,
+    ignoreActions: order.status !== 'IN_PROGRESS' || !order.isOwner,
   }
 
   const interestedParties = createInterestedPartiesAnswers(order, content, answerOpts)

@@ -1,15 +1,17 @@
 import { Order } from '../models/Order'
 import paths from '../constants/paths'
 import { AddressType } from '../models/Address'
-import { convertBooleanToEnum, isNotNullOrEmptyString, isNotNullOrUndefined, isNullOrUndefined } from '../utils/utils'
 import AttachmentType from '../models/AttachmentType'
 import FeatureFlags from '../utils/featureFlags'
-import isVariationType from '../utils/isVariationType'
-import isOrderDataDictionarySameOrAbove from '../utils/dataDictionaryVersionComparer'
+import isVariationType from '../utils/order/isVariationType'
 import { getOrderCohort } from '../models/OrderCohort'
 import { getRiskInformationTasks } from '../routes/installation-and-risk/riskInformationTasks'
 import { TaskListCohortDefinition, taskListCohortDefinitions } from './taskListCohorts'
-import shouldShowCurfewDayOfRelease from '../utils/curfewDayOfReleaseEligibility'
+import hasOptionalVariationSectionIsHOCourt from '../utils/order/optionalVariationSections'
+import { convertBooleanToEnum, isNotNullOrEmptyString, isNotNullOrUndefined } from '../utils/values'
+import { isPastDatedLicenceVariation } from '../utils/order/orderStartDate'
+import { shouldAskResponsibleAdultQuestion } from '../utils/order/responsibleAdultQuestion'
+import { Cohort } from '../models/UserCohort'
 
 const CYA_PREFIX = 'CHECK_ANSWERS'
 
@@ -61,8 +63,7 @@ const PAGES = {
   licenceUpload: 'LICENCE_ATTACHMENT',
   photoUpload: 'PHOTO_ATTACHMENT',
   havePhoto: 'ATTACHMENTS_HAVE_PHOTO',
-  courtOrderUpload: 'COURT_ORDER_ATTACHMENT',
-  haveCourtOrder: 'ATTACHMENTS_HAVE_COURT_ORDER',
+  newDocument: 'ATTACHMENTS_NEW_DOCUMENT',
   attachments: 'CHECK_ANSWERS_ATTACHMENTS',
   variationDetails: 'VARIATION_DETAILS',
   installationLocation: 'INSTALLATION_LOCATION',
@@ -70,6 +71,8 @@ const PAGES = {
   responsibleOrganisation: 'RESPONSIBLE_ORGANISATION',
   responsibleOfficer: 'RESPONSIBLE_OFFICER',
   sentencingAct: 'SENTENCING_ACT',
+  riskAssessment: 'RISK_ASSESSMENT',
+  cvlImportCheck: 'CVL_IMPORT_CHECK',
 } as const
 
 type Page = (typeof PAGES)[keyof typeof PAGES]
@@ -143,12 +146,16 @@ const getInterestedPartiesTasks = (order: Order, cohortDefinition: TaskListCohor
   const tasks: Task[] = [
     {
       section: SECTIONS.interestedParties,
+      name: PAGES.interestedParties,
+      path: paths.INTEREST_PARTIES.NOTIFYING_ORGANISATION,
+      state: STATES.required,
+      completed: isNotNullOrEmptyString(order.interestedParties?.notifyingOrganisation),
+    },
+    {
+      section: SECTIONS.interestedParties,
       name: PAGES.sentencingAct,
       path: paths.INTEREST_PARTIES.SENTENCING_ACT_SELECTION,
-      state:
-        order.interestedParties?.notifyingOrganisation === 'PRISON' && isNullOrUndefined(order.isSentencingAct)
-          ? STATES.required
-          : STATES.disabled,
+      state: STATES.disabled,
       completed: isNotNullOrUndefined(order.isSentencingAct),
     },
   ]
@@ -157,7 +164,7 @@ const getInterestedPartiesTasks = (order: Order, cohortDefinition: TaskListCohor
     tasks.push({
       section: SECTIONS.interestedParties,
       name: PAGES.responsibleOrganisation,
-      path: paths.INTEREST_PARTIES.RESPONSBILE_ORGANISATION,
+      path: paths.INTEREST_PARTIES.RESPONSIBLE_ORGANISATION,
       state: STATES.required,
       completed: isNotNullOrEmptyString(order.interestedParties?.responsibleOrganisation),
     })
@@ -185,35 +192,34 @@ const getInterestedPartiesTasks = (order: Order, cohortDefinition: TaskListCohor
 const getAdditionalDocumentTasks = (order: Order, cohortDefinition: TaskListCohortDefinition): Task[] => {
   const tasks: Task[] = []
 
-  if (cohortDefinition.attachment === 'COURT_ORDER') {
+  if (isPastDatedLicenceVariation(order)) {
     tasks.push(
       {
         section: SECTIONS.additionalDocuments,
-        name: PAGES.haveCourtOrder,
-        path: paths.ATTACHMENT.HAVE_COURT_ORDER,
+        name: PAGES.newDocument,
+        path: paths.ATTACHMENT.NEW_DOCUMENT,
         state: STATES.required,
-        completed: isNotNullOrUndefined(order.orderParameters?.haveCourtOrder),
+        completed: isNotNullOrUndefined(order.orderParameters?.haveLicence),
       },
       {
         section: SECTIONS.additionalDocuments,
-        name: PAGES.courtOrderUpload,
-        path: paths.ATTACHMENT.FILE_VIEW.replace(':fileType(photo_Id|licence|court_order)', 'court_order'),
+        name: PAGES.licenceUpload,
+        path: paths.ATTACHMENT.FILE_VIEW.replace(':fileType(photo_Id|licence)', 'licence'),
         state: convertBooleanToEnum<State>(
-          order.orderParameters?.haveCourtOrder || null,
+          order.orderParameters?.haveLicence ?? null,
           STATES.cantBeStarted,
           STATES.required,
           STATES.notRequired,
         ),
-        completed:
-          doesOrderHaveDocument(order, AttachmentType.COURT_ORDER) || order.orderParameters?.haveCourtOrder === false,
+        completed: doesOrderHaveDocument(order, AttachmentType.LICENCE) || order.orderParameters?.haveLicence === false,
       },
     )
   } else if (cohortDefinition.attachment === 'LICENCE') {
     tasks.push({
       section: SECTIONS.additionalDocuments,
       name: PAGES.licenceUpload,
-      path: paths.ATTACHMENT.FILE_VIEW.replace(':fileType(photo_Id|licence|court_order)', 'licence'),
-      state: STATES.required,
+      path: paths.ATTACHMENT.FILE_VIEW.replace(':fileType(photo_Id|licence)', 'licence'),
+      state: hasOptionalVariationSectionIsHOCourt(order) ? 'OPTIONAL' : 'REQUIRED',
       completed: doesOrderHaveDocument(order, AttachmentType.LICENCE),
     })
   }
@@ -223,13 +229,13 @@ const getAdditionalDocumentTasks = (order: Order, cohortDefinition: TaskListCoho
       section: SECTIONS.additionalDocuments,
       name: PAGES.havePhoto,
       path: paths.ATTACHMENT.HAVE_PHOTO,
-      state: STATES.required,
+      state: hasOptionalVariationSectionIsHOCourt(order) ? 'OPTIONAL' : 'REQUIRED',
       completed: isNotNullOrUndefined(order.orderParameters?.havePhoto),
     },
     {
       section: SECTIONS.additionalDocuments,
       name: PAGES.photoUpload,
-      path: paths.ATTACHMENT.FILE_VIEW.replace(':fileType(photo_Id|licence|court_order)', 'photo_Id'),
+      path: paths.ATTACHMENT.FILE_VIEW.replace(':fileType(photo_Id|licence)', 'photo_Id'),
       state: convertBooleanToEnum<State>(
         order.orderParameters?.havePhoto || null,
         STATES.cantBeStarted,
@@ -241,7 +247,7 @@ const getAdditionalDocumentTasks = (order: Order, cohortDefinition: TaskListCoho
     {
       section: SECTIONS.additionalDocuments,
       name: PAGES.attachments,
-      path: paths.ATTACHMENT.ATTACHMENTS,
+      path: paths.ATTACHMENT.BASE_URL,
       state: STATES.hidden,
       completed: true,
     },
@@ -253,7 +259,7 @@ const getAdditionalDocumentTasks = (order: Order, cohortDefinition: TaskListCoho
 export default class TaskListService {
   constructor() {}
 
-  getTasks(order: Order): Array<Task> {
+  getTasks(order: Order, userCohort?: Cohort): Array<Task> {
     const tasks: Array<Task> = []
     const cohort = getOrderCohort(order.interestedParties?.notifyingOrganisation)
     const cohortDefinition = taskListCohortDefinitions[cohort]
@@ -279,7 +285,7 @@ export default class TaskListService {
     tasks.push({
       section: SECTIONS.aboutTheDeviceWearer,
       name: PAGES.deviceWearer,
-      path: paths.ABOUT_THE_DEVICE_WEARER.DEVICE_WEARER,
+      path: paths.ABOUT_THE_DEVICE_WEARER.DEVICE_WEARER_DETAILS,
       state: STATES.required,
       completed: isNotNullOrUndefined(order.deviceWearer.firstName),
     })
@@ -288,12 +294,14 @@ export default class TaskListService {
       section: SECTIONS.aboutTheDeviceWearer,
       name: PAGES.responsibleAdult,
       path: paths.ABOUT_THE_DEVICE_WEARER.RESPONSIBLE_ADULT,
-      state: convertBooleanToEnum<State>(
-        order.deviceWearer.adultAtTimeOfInstallation,
-        STATES.cantBeStarted,
-        STATES.notRequired,
-        STATES.required,
-      ),
+      state: shouldAskResponsibleAdultQuestion(order)
+        ? convertBooleanToEnum<State>(
+            order.deviceWearer.adultAtTimeOfInstallation,
+            STATES.cantBeStarted,
+            STATES.notRequired,
+            STATES.required,
+          )
+        : STATES.notRequired,
       completed: isNotNullOrUndefined(order.deviceWearerResponsibleAdult),
     })
 
@@ -333,8 +341,6 @@ export default class TaskListService {
       completed: true,
     })
 
-    tasks.push(...getRiskInformationTasks(order))
-
     tasks.push({
       section: SECTIONS.electronicMonitoringCondition,
       name: PAGES.monitoringConditions,
@@ -343,117 +349,6 @@ export default class TaskListService {
       completed: order.monitoringConditions.isValid,
     })
 
-    tasks.push({
-      section: SECTIONS.electronicMonitoringCondition,
-      name: PAGES.curfewConditions,
-      path: paths.MONITORING_CONDITIONS.CURFEW_CONDITIONS,
-      state: convertBooleanToEnum<State>(
-        order.monitoringConditions.curfew && order.curfewConditions?.startDate === undefined,
-        STATES.cantBeStarted,
-        STATES.required,
-        STATES.notRequired,
-      ),
-      completed: isNotNullOrUndefined(order.curfewConditions),
-    })
-
-    tasks.push({
-      section: SECTIONS.electronicMonitoringCondition,
-      name: PAGES.curfewDayOfRelease,
-      path: paths.MONITORING_CONDITIONS.CURFEW_DAY_OF_RELEASE,
-      state: convertBooleanToEnum<State>(
-        order.monitoringConditions.curfew &&
-          shouldShowCurfewDayOfRelease(order) &&
-          order.curfewReleaseDateConditions?.releaseDate === undefined,
-        STATES.cantBeStarted,
-        STATES.required,
-        STATES.notRequired,
-      ),
-      completed: isNotNullOrUndefined(order.curfewReleaseDateConditions),
-    })
-
-    if (isOrderDataDictionarySameOrAbove('DDV5', order)) {
-      tasks.push({
-        section: SECTIONS.electronicMonitoringCondition,
-        name: PAGES.curfewAdditionalDetails,
-        path: paths.MONITORING_CONDITIONS.CURFEW_ADDITIONAL_DETAILS,
-        state: convertBooleanToEnum<State>(
-          order.monitoringConditions.curfew && isNullOrUndefined(order.curfewConditions?.curfewAdditionalDetails),
-          STATES.cantBeStarted,
-          STATES.required,
-          STATES.notRequired,
-        ),
-        completed:
-          isNotNullOrUndefined(order.curfewConditions) &&
-          isNotNullOrUndefined(order.curfewConditions.curfewAdditionalDetails),
-      })
-    }
-
-    tasks.push({
-      section: SECTIONS.electronicMonitoringCondition,
-      name: PAGES.curfewTimetable,
-      path: paths.MONITORING_CONDITIONS.CURFEW_TIMETABLE,
-      state: convertBooleanToEnum<State>(
-        order.monitoringConditions.curfew &&
-          (order.curfewTimeTable?.length === 0 || order.curfewTimeTable === undefined),
-        STATES.cantBeStarted,
-        STATES.required,
-        STATES.notRequired,
-      ),
-      completed: isNotNullOrUndefined(order.curfewTimeTable) && order.curfewTimeTable.length > 0,
-    })
-
-    tasks.push({
-      section: SECTIONS.electronicMonitoringCondition,
-      name: PAGES.enforcementZoneMonitoring,
-      path: paths.MONITORING_CONDITIONS.ZONE_NEW_ITEM.replace(':zoneType', 'exclusion'),
-      state: convertBooleanToEnum<State>(
-        order.monitoringConditions.exclusionZone && order.enforcementZoneConditions?.length === 0,
-        STATES.cantBeStarted,
-        STATES.required,
-        STATES.notRequired,
-      ),
-      completed: order.enforcementZoneConditions.length > 0,
-    })
-
-    tasks.push({
-      section: SECTIONS.electronicMonitoringCondition,
-      name: PAGES.trailMonitoring,
-      path: paths.MONITORING_CONDITIONS.TRAIL,
-      state: convertBooleanToEnum<State>(
-        order.monitoringConditions.trail && order.monitoringConditionsTrail?.startDate === undefined,
-        STATES.cantBeStarted,
-        STATES.required,
-        STATES.notRequired,
-      ),
-      completed: isNotNullOrUndefined(order.monitoringConditionsTrail),
-    })
-
-    tasks.push({
-      section: SECTIONS.electronicMonitoringCondition,
-      name: PAGES.attendanceMonitoring,
-      path: paths.MONITORING_CONDITIONS.ATTENDANCE,
-      state: convertBooleanToEnum<State>(
-        order.monitoringConditions.mandatoryAttendance && order.mandatoryAttendanceConditions?.length === 0,
-        STATES.cantBeStarted,
-        STATES.required,
-        STATES.notRequired,
-      ),
-      completed:
-        isNotNullOrUndefined(order.mandatoryAttendanceConditions) && order.mandatoryAttendanceConditions.length > 0,
-    })
-
-    tasks.push({
-      section: SECTIONS.electronicMonitoringCondition,
-      name: PAGES.alcoholMonitoring,
-      path: paths.MONITORING_CONDITIONS.ALCOHOL,
-      state: convertBooleanToEnum<State>(
-        order.monitoringConditions.alcohol && order.monitoringConditionsAlcohol?.startDate === undefined,
-        STATES.cantBeStarted,
-        STATES.required,
-        STATES.notRequired,
-      ),
-      completed: isNotNullOrUndefined(order.monitoringConditionsAlcohol),
-    })
     tasks.push({
       section: SECTIONS.electronicMonitoringCondition,
       name: PAGES.installationLocation,
@@ -509,6 +404,8 @@ export default class TaskListService {
       state: STATES.hidden,
       completed: true,
     })
+
+    tasks.push(...getRiskInformationTasks(order, userCohort))
 
     tasks.push(...getAdditionalDocumentTasks(order, cohortDefinition))
 

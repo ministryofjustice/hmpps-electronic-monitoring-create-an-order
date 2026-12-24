@@ -1,16 +1,13 @@
 import { ValidationResult } from '../../../models/Validation'
 import { ViewModel } from '../../../models/view-models/utils'
-import { createGovukErrorSummary } from '../../../utils/errors'
-import { getError } from '../../../utils/utils'
+import { createGovukErrorSummary } from '../../../utils/validation/errors'
 import { MonitoringConditions } from '../model'
 import { Order } from '../../../models/Order'
-import FeatureFlags from '../../../utils/featureFlags'
-import probationRegions from '../../../i18n/en/reference/ddv5/probationRegions'
+import isVariationType from '../../../utils/order/isVariationType'
+import { getError } from '../../../utils/validation/errorMessages'
 
 export type PilotModel = ViewModel<Pick<MonitoringConditions, 'pilot'>> & {
   items: Item[]
-  dapolMessage?: string
-  licenceMessage?: string
 }
 
 interface Option {
@@ -28,83 +25,44 @@ interface Divider {
 
 type Item = Option | Divider
 
-const getLicencePilotProbationRegionStatus = (order: Order): boolean => {
+const isEligibleForDapol = (order: Order): boolean => {
   if (order.isSentencingAct === true) {
     return true
   }
 
-  if (order.interestedParties?.responsibleOrganisation === 'PROBATION') {
-    if (order.interestedParties?.responsibleOrganisationRegion) {
-      const listOfProbationRegions = FeatureFlags.getInstance()
-        .getValue('LICENCE_VARIATION_PROBATION_REGIONS')
-        .split(',')
-      return listOfProbationRegions?.indexOf(order.interestedParties.responsibleOrganisationRegion) !== -1
-    }
-  }
-  return false
+  return order.interestedParties?.responsibleOrganisation === 'PROBATION'
 }
 
-const getLicenceMessage = (order: Order): string => {
-  if (order.isSentencingAct === true) {
-    return ''
-  }
-
-  const isLicencePilotProbationRegion = getLicencePilotProbationRegionStatus(order)
-  if (
-    order.interestedParties?.notifyingOrganisation === 'PROBATION' &&
-    order.interestedParties?.responsibleOrganisation === 'PROBATION'
-  ) {
-    if (isLicencePilotProbationRegion) {
-      return ''
-    }
-    return `The device wearer is being managed by the ${probationRegions[order.interestedParties?.responsibleOrganisationRegion as keyof typeof probationRegions]} probation region. To be eligible for the Licence Variation pathfinder or programme they must be managed by an in-scope region.`
-  }
-  return ''
+const isLicenceVariationEligible = (order: Order): boolean => {
+  return order.isSentencingAct === true || order.interestedParties?.responsibleOrganisation === 'PROBATION'
 }
 
-const getDapolPilotProbationRegionStatus = (order: Order): boolean => {
-  if (order.isSentencingAct === true) {
-    return true
-  }
-
-  if (order.interestedParties?.responsibleOrganisation === 'PROBATION') {
-    if (order.interestedParties?.responsibleOrganisationRegion) {
-      const listOfProbationRegions = FeatureFlags.getInstance().getValue('DAPOL_PILOT_PROBATION_REGIONS').split(',')
-      return listOfProbationRegions?.indexOf(order.interestedParties.responsibleOrganisationRegion) !== -1
-    }
-  }
-  return false
-}
-
-const getDapolMessage = (order: Order): string => {
-  const isDapolPilotProbationRegion = getDapolPilotProbationRegionStatus(order)
-  if (order.interestedParties?.responsibleOrganisation === 'PROBATION') {
-    if (isDapolPilotProbationRegion) {
-      return ''
-    }
-    return `The device wearer is being managed by the ${probationRegions[order.interestedParties?.responsibleOrganisationRegion as keyof typeof probationRegions]} probation region. To be eligible for the DAPOL pathfinder or programme they must be managed by an in-scope region. Any queries around pathfinder or programme eligibility need to be raised with the appropriate COM.`
-  }
-  return ''
+const isPastDatedVariationOrder = (order: Order): boolean => {
+  const { startDate } = order.monitoringConditions
+  return (
+    isVariationType(order.type) && startDate !== null && startDate !== undefined && new Date(startDate) < new Date()
+  )
 }
 
 const constructModel = (order: Order, data: MonitoringConditions, errors: ValidationResult): PilotModel => {
-  const isDapolPilotProbationRegion = getDapolPilotProbationRegionStatus(order)
-  const isLicenceProbationRegion = getLicencePilotProbationRegionStatus(order)
+  const isPastDatedVariation = isPastDatedVariationOrder(order)
+  const isDapolEligible = isPastDatedVariation || isEligibleForDapol(order)
+  const isLicenceEligible = isLicenceVariationEligible(order)
   const isSentencingAct = order?.isSentencingAct ?? false
   const model: PilotModel = {
     pilot: {
       value: data.pilot || '',
     },
     items: getItems(
-      isDapolPilotProbationRegion,
-      isLicenceProbationRegion,
+      isDapolEligible,
+      isLicenceEligible,
       data.hdc,
       order.interestedParties?.notifyingOrganisation,
       isSentencingAct,
+      isPastDatedVariation,
+      order.addresses.some(address => address.addressType === 'PRIMARY'),
     ),
-    dapolMessage: getDapolMessage(order),
     errorSummary: null,
-    licenceMessage: getLicenceMessage(order),
   }
   if (errors && errors.length > 0) {
     model.pilot!.error = getError(errors, 'pilot')
@@ -114,11 +72,13 @@ const constructModel = (order: Order, data: MonitoringConditions, errors: Valida
 }
 
 const getItems = (
-  isDapolPilotProbationRegion: boolean,
-  isLicencePilotProbationRegion: boolean,
+  isDapolEligible: boolean,
+  isLicenceEligible: boolean,
   hdc?: string | null,
   notifyingOrganisation?: string | null,
   isSentencingAct: boolean = false,
+  isPastDatedVariation: boolean = false,
+  hasFixedAddress: boolean = false,
 ): Item[] => {
   let items: Item[]
   if (hdc === 'NO') {
@@ -126,7 +86,7 @@ const getItems = (
       {
         text: 'Domestic Abuse Perpetrator on Licence (DAPOL)',
         value: 'DOMESTIC_ABUSE_PERPETRATOR_ON_LICENCE_DAPOL',
-        disabled: !isDapolPilotProbationRegion,
+        disabled: !isDapolEligible,
       },
       { text: 'GPS acquisitive crime (EMAC)', value: 'GPS_ACQUISITIVE_CRIME_PAROLE' },
       { divider: 'or' },
@@ -134,9 +94,10 @@ const getItems = (
         text: 'They are not part of any of these pathfinders or programmes',
         value: 'UNKNOWN',
         conditional: {
-          html: isSentencingAct
-            ? ''
-            : 'To be eligible for tagging the device wearer must either be part of a pathfinder or programme or have Alcohol Monitoring on Licence (AML) as a licence condition.',
+          html:
+            isSentencingAct || hasFixedAddress
+              ? ''
+              : 'To be eligible for tagging the device wearer must either be part of a pathfinder or programme or have Alcohol Monitoring on Licence (AML) as a licence condition.',
         },
       },
     ]
@@ -145,7 +106,7 @@ const getItems = (
       {
         text: 'Domestic Abuse Perpetrator on Licence (DAPOL)',
         value: 'DOMESTIC_ABUSE_PERPETRATOR_ON_LICENCE_HOME_DETENTION_CURFEW_DAPOL_HDC',
-        disabled: !isDapolPilotProbationRegion,
+        disabled: !isDapolEligible,
       },
       { text: 'GPS acquisitive crime (EMAC)', value: 'GPS_ACQUISITIVE_CRIME_HOME_DETENTION_CURFEW' },
       { divider: 'or' },
@@ -156,14 +117,14 @@ const getItems = (
     ]
   }
 
-  if (notifyingOrganisation === 'PROBATION' && !isSentencingAct) {
+  if (!isPastDatedVariation && notifyingOrganisation === 'PROBATION' && !isSentencingAct) {
     items.splice(2, 0, {
+      disabled: !isLicenceEligible,
       text: 'Licence Variation Project',
       value: 'LICENCE_VARIATION_PROJECT',
       conditional: {
         html: 'The pathfinder or programme is only for probation practitioners varying a licence in response to an escalation of risk or as an alternative to recall.',
       },
-      disabled: !isLicencePilotProbationRegion,
     })
   }
 

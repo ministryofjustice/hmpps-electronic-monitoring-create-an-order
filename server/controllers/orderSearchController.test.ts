@@ -3,6 +3,7 @@ import { createMonitoringConditions, getMockOrder, getMockOrderListInformation }
 import HmppsAuditClient from '../data/hmppsAuditClient'
 import RestClient from '../data/restClient'
 import { Order, OrderStatusEnum, OrderTypeEnum } from '../models/Order'
+import { OrderListInformation } from '../models/OrderListInformation'
 import { SanitisedError } from '../sanitisedError'
 import AuditService from '../services/auditService'
 import OrderSearchService from '../services/orderSearchService'
@@ -14,6 +15,13 @@ jest.mock('../services/orderSearchService')
 jest.mock('../data/hmppsAuditClient')
 
 const mockDate = new Date(2000, 10, 20).toISOString()
+
+const mockOrderPage = (content: OrderListInformation[] = []) => ({
+  content,
+  page: 0,
+  size: 20,
+  hasNext: false,
+})
 
 const mock500Error: SanitisedError = {
   message: 'Internal Server Error',
@@ -35,8 +43,8 @@ describe('OrderSearchController', () => {
 
   beforeEach(() => {
     mockSubmittedOrder = getMockOrder({
-      status: OrderStatusEnum.Enum.SUBMITTED,
-      type: OrderTypeEnum.Enum.VARIATION,
+      status: OrderStatusEnum.enum.SUBMITTED,
+      type: OrderTypeEnum.enum.VARIATION,
       deviceWearer: {
         nomisId: null,
         pncId: 'some id number',
@@ -121,10 +129,16 @@ describe('OrderSearchController', () => {
     it('should render a view containing users orders', async () => {
       const draftWithoutOrg = getMockOrderListInformation()
       const draftWithOrg = getMockOrderListInformation({ notifyingOrganisation: 'PRISON', lastUpdatedBy: 'Bob' })
-      mockOrderService.listOrders.mockResolvedValue([draftWithoutOrg, draftWithOrg])
+      mockOrderService.listOrders.mockResolvedValue(mockOrderPage([draftWithoutOrg, draftWithOrg]))
 
       await orderController.list(req, res, next)
 
+      expect(mockOrderService.listOrders).toHaveBeenCalledWith(
+        { accessToken: res.locals.user.token },
+        'MY_ORDERS',
+        0,
+        20,
+      )
       expect(res.render).toHaveBeenCalledWith(
         'pages/index',
         expect.objectContaining({
@@ -133,6 +147,7 @@ describe('OrderSearchController', () => {
               href: `/order/${draftWithoutOrg.id}/interest-parties/notifying-organisation`,
               index: 0,
               name: 'Not supplied',
+              startDate: '',
               lastUpdatedBy: null,
               lastUpdatedDateTime: '',
               statusTags: [{ type: 'DRAFT', text: 'Draft' }],
@@ -141,6 +156,7 @@ describe('OrderSearchController', () => {
               href: `/order/${draftWithOrg.id}/summary`,
               index: 1,
               name: 'Not supplied',
+              startDate: '',
               lastUpdatedBy: 'Bob',
               lastUpdatedDateTime: '',
               statusTags: [{ type: 'DRAFT', text: 'Draft' }],
@@ -167,21 +183,30 @@ describe('OrderSearchController', () => {
       // Youth??
       'should pass the requested view to the service and show the filter for %s users',
       async cohort => {
-        mockOrderService.listOrders.mockResolvedValue([])
+        mockOrderService.listOrders.mockResolvedValue(mockOrderPage())
         res.locals.user.cohort = { cohort }
-        req.query = { view: 'FAILED_ORDERS' }
+        req.query = { view: 'FAILED_ORDERS', page: '2', size: '15' }
 
         await orderController.list(req, res, next)
 
-        expect(mockOrderService.listOrders).toHaveBeenCalledWith({ accessToken: 'fakeUserToken' }, 'FAILED_ORDERS')
+        expect(mockOrderService.listOrders).toHaveBeenCalledWith(
+          { accessToken: 'fakeUserToken' },
+          'FAILED_ORDERS',
+          2,
+          15,
+        )
         expect(res.render).toHaveBeenCalledWith(
           'pages/index',
           expect.objectContaining({
+            tabs: [
+              { active: true, text: 'My forms', href: '/drafts?view=MY_ORDERS' },
+              { active: false, text: 'My team', href: '/drafts?view=MY_TEAM' },
+              { active: false, href: '/search', text: 'Search for a form' },
+            ],
             isPrisonOrYouthUser: true,
             viewOptions: [
-              { value: 'MY_ORDERS', text: 'My drafts', selected: false },
+              { value: 'MY_ORDERS', text: 'My forms', selected: false },
               { value: 'FAILED_ORDERS', text: 'My failed to submit', selected: true },
-              { value: 'PRISON_ORDERS', text: 'My prison drafts', selected: false },
             ],
           }),
         )
@@ -189,13 +214,13 @@ describe('OrderSearchController', () => {
     )
 
     it('should ignore the requested view and hide the filter for other users', async () => {
-      mockOrderService.listOrders.mockResolvedValue([])
+      mockOrderService.listOrders.mockResolvedValue(mockOrderPage())
       res.locals.user.cohort = { cohort: 'PROBATION' }
       req.query = { view: 'PRISON_ORDERS' }
 
       await orderController.list(req, res, next)
 
-      expect(mockOrderService.listOrders).toHaveBeenCalledWith({ accessToken: 'fakeUserToken' }, 'MY_ORDERS')
+      expect(mockOrderService.listOrders).toHaveBeenCalledWith({ accessToken: 'fakeUserToken' }, 'MY_ORDERS', 0, 20)
       expect(res.render).toHaveBeenCalledWith(
         'pages/index',
         expect.objectContaining({
@@ -204,14 +229,38 @@ describe('OrderSearchController', () => {
       )
     })
 
+    it('should show only Home Office views to Home Office users', async () => {
+      mockOrderService.listOrders.mockResolvedValue(mockOrderPage())
+      res.locals.user.cohort = { cohort: 'HOME_OFFICE' }
+
+      await orderController.list(req, res, next)
+
+      expect(mockOrderService.listOrders).toHaveBeenCalledWith({ accessToken: 'fakeUserToken' }, 'MY_ORDERS', 0, 20)
+      expect(res.render).toHaveBeenCalledWith(
+        'pages/index',
+        expect.objectContaining({
+          tabs: [
+            { active: true, text: 'My forms', href: '/drafts?view=MY_ORDERS' },
+            { active: false, text: 'My team', href: '/drafts?view=MY_TEAM' },
+            { active: false, text: 'Search for a form', href: '/search' },
+          ],
+          showViewFilter: true,
+          viewOptions: [
+            { value: 'MY_ORDERS', text: 'My forms', selected: true },
+            { value: 'FAILED_ORDERS', text: 'My failed to submit', selected: false },
+          ],
+        }),
+      )
+    })
+
     it('should fall back to MY_ORDERS when the requested view is not recognised', async () => {
-      mockOrderService.listOrders.mockResolvedValue([])
+      mockOrderService.listOrders.mockResolvedValue(mockOrderPage())
       res.locals.user.cohort = { cohort: 'PRISON' }
       req.query = { view: 'NOT_A_VIEW' }
 
       await orderController.list(req, res, next)
 
-      expect(mockOrderService.listOrders).toHaveBeenCalledWith({ accessToken: 'fakeUserToken' }, 'MY_ORDERS')
+      expect(mockOrderService.listOrders).toHaveBeenCalledWith({ accessToken: 'fakeUserToken' }, 'MY_ORDERS', 0, 20)
     })
   })
   describe('search orders', () => {
@@ -325,6 +374,10 @@ describe('OrderSearchController', () => {
         'pages/search',
         expect.objectContaining({
           orders: [],
+          tabs: [
+            { active: false, text: 'My forms', href: '/drafts?view=MY_ORDERS' },
+            { active: true, text: 'Search for a form', href: '/search' },
+          ],
           emptySearch: true,
         }),
       )
@@ -337,6 +390,10 @@ describe('OrderSearchController', () => {
       await orderController.search(req, res, next)
 
       expect(res.render).toHaveBeenCalledWith('pages/search', {
+        tabs: [
+          { active: false, text: 'My forms', href: '/drafts?view=MY_ORDERS' },
+          { active: true, text: 'Search for a form', href: '/search' },
+        ],
         orders: [],
       })
     })

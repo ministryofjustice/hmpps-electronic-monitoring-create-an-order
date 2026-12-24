@@ -28,7 +28,8 @@ export default class SentenceTypeController extends MonitoringConditionsBaseCont
     }
 
     const errors = req.flash('validationErrors') as unknown as ValidationResult
-    const model = constructModel(monitoringConditions.orderType, monitoringConditions, errors)
+    const notifyingOrganisation = order.interestedParties?.notifyingOrganisation || undefined
+    const model = constructModel(monitoringConditions.orderType, monitoringConditions, errors, notifyingOrganisation)
 
     res.render('pages/order/monitoring-conditions/order-type-description/sentence-type', model)
   }

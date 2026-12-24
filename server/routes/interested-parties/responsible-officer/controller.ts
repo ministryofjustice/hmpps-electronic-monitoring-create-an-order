@@ -1,7 +1,7 @@
 import { Request, RequestHandler, Response } from 'express'
 import paths from '../../../constants/paths'
 import ResponsibleOfficerFormModel, { ResponsibleOfficer, ResponsibleOfficerFormValidator } from './formModel'
-import { convertZodErrorToValidationError } from '../../../utils/errors'
+import { convertZodErrorToValidationError } from '../../../utils/validation/errors'
 import { ValidationResult } from '../../../models/Validation'
 import ViewModel from './viewModel'
 import InterestedPartiesStoreService from '../interestedPartiesStoreService'
@@ -33,6 +33,6 @@ export default class ResponsibleOfficerController {
     }
 
     await this.store.UpdateResponsibleOfficer(order, formData)
-    res.redirect(paths.INTEREST_PARTIES.RESPONSBILE_ORGANISATION.replace(':orderId', order.id))
+    res.redirect(paths.INTEREST_PARTIES.RESPONSIBLE_ORGANISATION.replace(':orderId', order.id))
   }
 }

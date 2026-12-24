@@ -197,7 +197,7 @@ context('Order type descriptions', () => {
   it('Notification org is Probation, order type Post Release, sentence Section SDS, Pilot DAPOL, HDC no', () => {
     stubGetOrder()
     const monitoringOrderTypeDescription = {
-      orderType: 'Release from prison',
+      orderType: 'License',
       sentenceType: 'Standard Determinate Sentence',
       hdc: 'No',
       prarr: 'Yes',
@@ -227,13 +227,11 @@ context('Order type descriptions', () => {
     }).should('be.true')
   })
 
-  // Order type communities disabled ELM-4495 skipping test until the option is enabled again
-  it.skip('Notification org is Probation, ordertype community, sentence Section SDS, Pilot DAPOL, HDC no', () => {
+  it('Notification org is Probation, order type community, sentence Section SDS, Pilot DAPOL, HDC no', () => {
     stubGetOrder()
     const monitoringOrderTypeDescription = {
-      orderType: 'Community',
-      sentenceType: 'Youth Rehabilitation Order (YRO)',
-      issp: 'Yes',
+      orderType: 'Court order',
+      sentenceType: 'Supervision Default Order',
       monitoringCondition: 'Trail monitoring',
     }
 
@@ -244,7 +242,7 @@ context('Order type descriptions', () => {
       body: {
         orderType: 'COMMUNITY',
         conditionType: 'REQUIREMENT_OF_A_COMMUNITY_ORDER',
-        sentenceType: 'COMMUNITY_YRO',
+        sentenceType: 'COMMUNITY_SDO',
         curfew: null,
         exclusionZone: null,
         trail: null,
@@ -252,15 +250,14 @@ context('Order type descriptions', () => {
         alcohol: null,
         startDate: null,
         endDate: null,
-        issp: 'YES',
       },
     }).should('be.true')
   })
-  // Order type communities disabled ELM-4495 skipping test until the option is enabled again
-  it.skip('Notification org is Probation, ordertype community, sentence Section SDS, Pilot DAPOL, HDC no', () => {
+
+  it('Notification org is Probation, order type community, sentence Section SDS, Pilot DAPOL, HDC no', () => {
     stubGetOrder()
     const monitoringOrderTypeDescription = {
-      orderType: 'Community',
+      orderType: 'Court order',
       sentenceType: 'Suspended Sentence',
       monitoringCondition: 'Trail monitoring',
     }
@@ -410,7 +407,7 @@ context('Order type descriptions', () => {
     it('Notification org is Probation, order type Post Release, sentence Section SDS, Pilot DAPOL, HDC no', () => {
       stubGetOrder('PROBATION', 'DDV6')
       const monitoringOrderTypeDescription = {
-        orderType: 'Release from prison',
+        orderType: 'License',
         sentenceType: 'Standard Determinate Sentence',
         hdc: 'No',
         prarr: 'Yes',

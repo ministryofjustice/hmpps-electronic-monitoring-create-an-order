@@ -4,13 +4,14 @@ import HdcPage from '../../e2e/order/monitoring-conditions/order-type-descriptio
 import IsspPage from '../../e2e/order/monitoring-conditions/order-type-description/issp/isspPage'
 import MonitoringTypePage from '../../e2e/order/monitoring-conditions/order-type-description/monitoring-type/MonitoringTypesPage'
 import OffenceTypePage from '../../e2e/order/monitoring-conditions/order-type-description/offence-type/OffenceTypePage'
-// commented out due to ELM-4526
-// import OrderTypePage from '../../e2e/order/monitoring-conditions/order-type-description/order-type/OrderTypePage'
+import OrderTypePage from '../../e2e/order/monitoring-conditions/order-type-description/order-type/OrderTypePage'
 import PilotPage from '../../e2e/order/monitoring-conditions/order-type-description/pilot/PilotPage'
 import PoliceAreaPage from '../../e2e/order/monitoring-conditions/order-type-description/police-area/PoliceAreaPage'
 import PrarrPage from '../../e2e/order/monitoring-conditions/order-type-description/prarr/PrarrPage'
 import SentenceTypePage from '../../e2e/order/monitoring-conditions/order-type-description/sentence-type/SentenceTypePage'
+import TypesOfMonitoringNeededPage from '../../e2e/order/monitoring-conditions/order-type-description/types-of-monitoring-needed/TypesOfMonitoringNeededPage'
 import SingleQuestionFormComponent from '../../pages/components/SingleQuestionFormComponent'
+import CvlLicenceCheckPage from '../../pages/order/monitoring-conditions/cvl-licence-check'
 import Page from '../../pages/page'
 
 const fillinSingleQuestionFormWith = (form: SingleQuestionFormComponent, value: string) => {
@@ -19,8 +20,7 @@ const fillinSingleQuestionFormWith = (form: SingleQuestionFormComponent, value: 
 }
 
 export default function fillInOrderTypeDescriptionsWith({
-  // commented out due to ELM-4526
-  // orderType = undefined,
+  orderType = undefined,
   sentenceType = undefined,
   issp = undefined,
   hdc = undefined,
@@ -31,13 +31,12 @@ export default function fillInOrderTypeDescriptionsWith({
   monitoringCondition = undefined,
   dapolMissedInError = undefined,
   hdcPause = undefined,
+  cvlCheck = undefined,
 }): void {
-  // commented out due to ELM-4526, page is always redirected from
-  // Order type page
-  // if (orderType) {
-  //   const orderTypePage = Page.verifyOnPage(OrderTypePage)
-  //   fillinSingleQuestionFormWith(orderTypePage.form, orderType)
-  // }
+  if (orderType) {
+    const orderTypePage = Page.verifyOnPage(OrderTypePage)
+    fillinSingleQuestionFormWith(orderTypePage.form, orderType)
+  }
 
   // sentence type page
   if (sentenceType) {
@@ -101,8 +100,15 @@ export default function fillInOrderTypeDescriptionsWith({
     fillinSingleQuestionFormWith(prarrPage.form, prarr)
   }
 
+  // CVL Check
+  if (cvlCheck) {
+    const cvlCheckPage = Page.verifyOnPage(CvlLicenceCheckPage)
+    cvlCheckPage.continueButton.click()
+    Page.verifyOnPage(TypesOfMonitoringNeededPage)
+  }
+
   // Monitoring conditions
-  if (monitoringCondition && typeof monitoringCondition === 'string') {
+  if (monitoringCondition && typeof monitoringCondition === 'string' && !cvlCheck) {
     const monitoringConditionPage = Page.verifyOnPage(MonitoringTypePage)
     fillinSingleQuestionFormWith(monitoringConditionPage.form, monitoringCondition)
   }
