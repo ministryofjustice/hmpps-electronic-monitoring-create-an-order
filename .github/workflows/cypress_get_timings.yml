@@ -32,7 +32,7 @@ jobs:
         with:
           repository: ${{ inputs.repository }}
       - name: Restore timing cache
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v6
         with:
           path: timings-cache.json
           key: ${{ inputs.timings-cache-key }}
